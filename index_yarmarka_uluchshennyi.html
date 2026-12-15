@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ярмарка растений России</title>
+<style>
+:root{--green:#1b6b3a;--green2:#14522c;--gold:#c5a45b;--bg:#f6f8f5;--ink:#203027;--muted:#66736a;--line:#dce5dc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px;text-decoration:none}.logo small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em}.logo-mark{width:39px;height:39px;flex:none}
+.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}.btn:hover{background:var(--green2)}.btn.secondary{background:#edf4ed;color:var(--green);border:1px solid var(--line)}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:38px 0 30px;color:white;text-align:center;background:radial-gradient(ellipse at 12% 25%,#72a66b 0,transparent 32%),radial-gradient(ellipse at 88% 18%,#b5d7a2 0,transparent 30%),linear-gradient(120deg,#174f30 0%,#2e8050 48%,#174b30 100%)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #e8d39a66;border-radius:50%;width:440px;height:440px;top:-260px}.hero:before{left:-160px}.hero:after{right:-170px;top:auto;bottom:-330px;width:560px;height:560px}
+.hero-inner{position:relative;max-width:1050px;margin:auto;padding:0 18px}.hero-brand{display:flex;align-items:center;justify-content:center;gap:20px;margin:0 auto 8px;max-width:900px}.hero-leaf{width:82px;height:82px;flex:none;filter:drop-shadow(0 5px 8px #082c1d66)}.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(31px,5vw,58px);line-height:1.02;letter-spacing:-.025em;margin:0;text-shadow:0 2px 9px #082c1d55}.hero h1 span{display:block}.gold-line{height:4px;width:min(390px,65%);margin:13px auto 15px;border-radius:100%;background:linear-gradient(90deg,transparent,#e6ca82,#fff0be,#e6ca82,transparent);transform:skewY(-2deg)}.hero p{max-width:760px;margin:0 auto 22px;color:#f1f8ed;font-size:clamp(15px,2vw,20px);line-height:1.35}.hero-map{position:absolute;right:2%;top:6px;width:210px;height:125px;opacity:.88;filter:drop-shadow(0 4px 7px #082c1d55)}
+.trust-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 20px}.trust-item{min-width:145px;padding:9px 14px;border:1px solid #ffffff55;border-radius:12px;background:#ffffffdf;color:#244b34;font-size:13px;font-weight:650;box-shadow:0 5px 18px #092b1b22}.trust-item b{display:block;font-size:23px;line-height:1.2}.hero .search{position:relative;z-index:1}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:white;padding:12px;border-radius:13px;max-width:1000px;margin:auto;box-shadow:0 8px 25px #102e1d30}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+main{padding-top:24px;padding-bottom:45px}.tabs{display:flex;gap:9px;overflow:auto;padding:4px 0 18px}
+.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:650;color:var(--ink)}
+.tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:17px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #163b2012;transition:transform .18s ease,box-shadow .18s ease}.card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #163b2020}
+.cover{height:145px;display:grid;place-items:center;background:linear-gradient(120deg,#e1f0e2,#b8d9bf);font-size:52px;overflow:hidden}.cover img{display:block;width:100%;height:145px;object-fit:cover}
+.cardbody{padding:17px}.pill{display:inline-block;border-radius:6px;padding:4px 9px;background:#edf5ed;color:var(--green);font-size:12px;font-weight:750;margin:0 5px 8px 0}
+.card h3{margin:2px 0 5px;font-size:19px}.muted{color:var(--muted);font-size:14px}.desc{font-size:14px;margin:12px 0}.contacts{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.contact{font-size:13px;background:#eef3ef;border-radius:7px;padding:6px 9px;text-decoration:none;color:var(--green);font-weight:650}
+.forms{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:35px}.formbox{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 5px 18px #163b2010}
+.formbox h2{margin:0 0 5px}.formbox p{color:var(--muted);font-size:14px;margin:0 0 16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.full{grid-column:1/-1}
+.status{margin-top:12px;font-size:14px;min-height:22px;padding:0}.status.success{color:#176b37;font-weight:700}.status.error{color:#b42318;font-weight:700}.status.info{color:#526257}.note{font-size:12px;color:var(--muted);margin-top:8px}.empty-state{grid-column:1/-1;background:#fff;border:1px dashed #b9cbb9;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}.btn:disabled{opacity:.65;cursor:wait}.formbox input:focus,.formbox select:focus,.formbox textarea:focus,.search input:focus,.search select:focus{outline:3px solid #1b6b3a22;border-color:var(--green)}
+footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size:13px}
+@media(max-width:900px){.hero-map{width:150px;right:0;top:0;opacity:.45}.hero-leaf{width:65px;height:65px}}
+@media(max-width:760px){.search{grid-template-columns:1fr}.forms{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:34px 0 26px}.hero-brand{gap:9px;padding:0 25px}.hero-leaf{width:48px;height:48px}.hero h1{font-size:clamp(27px,7vw,39px)}.hero-map{width:105px;height:80px;right:-5px;top:-3px;opacity:.25}.trust-item{min-width:calc(33.333% - 8px);padding:8px 5px;font-size:11px}.trust-item b{font-size:19px}.nav .btn{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="logo" href="#"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#1b6b3a"/><path d="M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z" fill="#f4f7e9"/><path d="M31 43c2-9 7-16 15-22" fill="none" stroke="#d8c17c" stroke-width="2.5" stroke-linecap="round"/></svg><span>Ярмарка растений России<small>ПИТОМНИКИ • ТЕПЛИЦЫ • САЖЕНЦЫ</small></span></a>
+<a class="btn" href="#forms">Разместить объявление</a>
+</div></header>
+<section class="hero"><div class="hero-inner">
+<svg class="hero-map" viewBox="0 0 420 220" role="img" aria-label="Карта России"><path d="M18 88 37 66 64 71 78 48 108 54 124 35 151 47 170 31 196 42 218 25 245 37 267 24 288 39 315 31 332 48 365 44 390 62 376 83 397 96 378 113 351 111 335 132 309 124 291 145 265 137 245 155 223 142 201 161 178 148 158 166 135 151 113 164 92 146 69 151 55 130 30 130Z" fill="#d9e8cf" stroke="#f1d68b" stroke-width="4" stroke-linejoin="round"/><path d="M40 95Q105 52 166 94T286 91T376 78" fill="none" stroke="#1b6b3a" stroke-width="3" stroke-dasharray="5 7"/><circle cx="40" cy="95" r="5" fill="#c5a45b"/><circle cx="376" cy="78" r="5" fill="#c5a45b"/></svg>
+<div class="hero-brand"><svg class="hero-leaf" viewBox="0 0 100 100" role="img" aria-label="Зелёный лист"><path d="M12 63C14 26 45 7 85 11 82 48 61 81 27 81c13-23 31-42 55-58C54 34 34 53 12 83Z" fill="#f4f8e9" stroke="#e3cc87" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 82C42 58 57 39 82 19" fill="none" stroke="#c5a45b" stroke-width="3" stroke-linecap="round"/></svg><h1><span>Ярмарка</span><span>растений России</span></h1></div>
+<div class="gold-line"></div>
+<p>Единый каталог питомников, теплиц и садовых центров России<br>Питомники и производители растений со всей страны</p>
+<div class="trust-row"><div class="trust-item"><b>🌱</b>Надёжные<br>питомники</div><div class="trust-item"><b>🛡</b>Проверенные<br>поставщики</div><div class="trust-item"><b>📍</b>По всей<br>России</div></div>
+<div class="search">
+<input id="q" placeholder="Поиск: розы, туя, яблоня, рассада…">
+<select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
+<select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
+<button class="btn" id="searchBtn">Найти</button>
+</div></div></section>
+<main class="wrap">
+<div class="tabs" id="tabs">
+<button class="tab active" data-cat="">Все категории</button><button class="tab" data-cat="Питомники">Питомники</button><button class="tab" data-cat="Теплицы">Теплицы</button><button class="tab" data-cat="Садовые центры">Садовые центры</button><button class="tab" data-cat="Саженцы и рассада">Саженцы и рассада</button><button class="tab" data-cat="Комнатные растения">Комнатные растения</button><button class="tab" data-cat="Семена и луковицы">Семена и луковицы</button>
+</div>
+<div class="section-head"><h2 id="listTitle">Каталог</h2><span class="muted" id="counter"></span></div>
+<div class="grid" id="catalog"><p class="muted">Загружаем каталог…</p></div>
+<section class="forms" id="forms">
+<div class="formbox"><h2>Разместить компанию</h2><p>Заполните данные организации. Заявка сохранится в базе и поступит на проверку модератору. После одобрения компания появится в каталоге.</p>
+<form id="companyForm" class="formgrid">
+<input class="full" name="name" placeholder="Название компании или питомника *" required>
+<select name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
+<select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
+<input name="region" placeholder="Регион и город *" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт / соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
+</form><div class="status" id="companyStatus" aria-live="polite"></div></div>
+<div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите конкретный товар, сорт или культуру, регион и контакты продавца. Публикация появится после проверки.</p>
+<form id="productForm" class="formgrid">
+<input name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
+<input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="photo_url" type="url" placeholder="Ссылка на фото (необязательно)"><textarea class="full" name="description" rows="3" placeholder="Описание, размер, наличие *" required></textarea><button class="btn full" type="submit">Добавить товар</button>
+</form><div class="status" id="productStatus" aria-live="polite"></div></div>
+</section>
+<p class="note">Объявления публикуются после проверки модератором. Не вводите в формы пароли и платёжные данные. Если заявка отправлена, дождитесь сообщения под формой и не нажимайте кнопку повторно.</p>
+</main>
+<footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников и продавцов растений</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Публичный ключ Supabase предназначен для браузера. Секретный service_role сюда НЕ вставлять. */
+const SUPABASE_URL = "https://oufgkfqmbdvotxjbsler.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
+const EMAIL_TO = "rose111111@yandex.ru";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let activeCategory = "";
+let searchTimer = null;
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanPhone = v => String(v || "").replace(/[^\d+]/g, "");
+function formObject(form) {
+  return Object.fromEntries(new FormData(form).entries());
+}
+function showStatus(element, message, type = "info") {
+  element.textContent = message;
+  element.className = "status " + type;
+}
+function emailNotify(subject, data) {
+  const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
+  return fetch("https://formsubmit.co/ajax/" + encodeURIComponent(EMAIL_TO), {
+    method: "POST",
+    headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify(payload)
+  }).then(async response => {
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || result.success === false) {
+      throw new Error(result.message || "Не удалось отправить уведомление на почту");
+    }
+    return result;
+  });
+}
+function cardCompany(c) {
+  return `<article class="card">
+    <div class="cover">🌳</div>
+    <div class="cardbody">
+      <span class="pill">${esc(c.category)}</span>
+      <span class="pill">${esc(c.sale_type || "Опт и розница")}</span>
+      <h3>${esc(c.name)}</h3>
+      <div class="muted">📍 ${esc(c.region)}</div>
+      <p class="desc">${esc(c.description)}</p>
+      <div class="contacts">
+        <a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>
+        ${c.telegram ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.telegram.startsWith("@") ? "https://t.me/" + c.telegram.slice(1) : c.telegram)}">Telegram</a>` : ""}
+        ${c.website ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>` : ""}
+      </div>
+    </div>
+  </article>`;
+}
+function cardProduct(p) {
+  return `<article class="card">
+    <div class="cover">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.textContent='🌱'">` : "🌱"}</div>
+    <div class="cardbody">
+      <span class="pill">${esc(p.category)}</span>
+      <h3>${esc(p.title)}</h3>
+      <div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>
+      ${p.price ? `<strong>${esc(p.price)}</strong>` : ""}
+      <p class="desc">${esc(p.description)}</p>
+      <div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div>
+    </div>
+  </article>`;
+}
+async function loadCatalog() {
+  const root = document.getElementById("catalog");
+  const counter = document.getElementById("counter");
+  const kind = document.getElementById("kind").value;
+  const query = document.getElementById("q").value.trim();
+  const region = document.getElementById("region").value;
+
+  root.innerHTML = '<p class="muted">Загружаем каталог…</p>';
+  counter.textContent = "";
+
+  try {
+    const items = [];
+
+    if (kind !== "product") {
+      let request = db.from("companies").select("*").eq("status", "approved").order("created_at", {ascending: false});
+      if (activeCategory) request = request.eq("category", activeCategory);
+      if (region) request = request.ilike("region", `%${region}%`);
+      if (query) request = request.or(`name.ilike.%${query}%,description.ilike.%${query}%,region.ilike.%${query}%`);
+      const {data, error} = await request;
+      if (error) throw error;
+      items.push(...(data || []).map(item => ({...item, _type: "company"})));
+    }
+
+    if (kind !== "company") {
+      let request = db.from("products").select("*").eq("status", "approved").order("created_at", {ascending: false});
+      if (activeCategory) {
+        const productCategory = activeCategory === "Саженцы и рассада" ? "сажен" : activeCategory;
+        request = request.ilike("category", `%${productCategory}%`);
+      }
+      if (region) request = request.ilike("region", `%${region}%`);
+      if (query) request = request.or(`title.ilike.%${query}%,description.ilike.%${query}%,seller_name.ilike.%${query}%,region.ilike.%${query}%`);
+      const {data, error} = await request;
+      if (error) throw error;
+      items.push(...(data || []).map(item => ({...item, _type: "product"})));
+    }
+
+    items.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    counter.textContent = `${items.length} объявлений`;
+    document.getElementById("listTitle").textContent =
+      kind === "company" ? "Компании" : kind === "product" ? "Саженцы и товары" : "Каталог";
+
+    root.innerHTML = items.length
+      ? items.map(item => item._type === "company" ? cardCompany(item) : cardProduct(item)).join("")
+      : '<div class="empty-state"><strong>Пока нет опубликованных объявлений</strong><br>Вы можете добавить компанию или товар через формы ниже.</div>';
+  } catch (error) {
+    console.error("Ошибка загрузки каталога:", error);
+    root.innerHTML = '<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Проверьте подключение к интернету и настройки Supabase. Попробуйте обновить страницу.</div>';
+    counter.textContent = "";
+  }
+}
+
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+    button.classList.add("active");
+    activeCategory = button.dataset.cat;
+    loadCatalog();
+  });
+});
+document.getElementById("searchBtn").addEventListener("click", loadCatalog);
+document.getElementById("q").addEventListener("keydown", event => {
+  if (event.key === "Enter") loadCatalog();
+});
+document.getElementById("q").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(loadCatalog, 450);
+});
+["region", "kind"].forEach(id => document.getElementById(id).addEventListener("change", loadCatalog));
+
+async function submitForm(form, table, statusId, subject) {
+  const status = document.getElementById(statusId);
+  const button = form.querySelector('button[type="submit"]');
+  const data = formObject(form);
+
+  if (!form.reportValidity()) return;
+  const phone = cleanPhone(data.phone);
+  if (phone.replace(/\D/g, "").length < 6) {
+    showStatus(status, "Проверьте номер телефона: укажите полный номер.", "error");
+    form.querySelector('[name="phone"]').focus();
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Отправляем…";
+  showStatus(status, "Сохраняем заявку…", "info");
+
+  try {
+    const {error} = await db.from(table).insert([{...data, status: "pending"}]);
+    if (error) throw error;
+
+    let emailSent = true;
+    try {
+      await emailNotify(subject, data);
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Ошибка email-уведомления:", emailError);
+    }
+
+    form.reset();
+    if (emailSent) {
+      showStatus(status, "Заявка успешно сохранена и отправлена на модерацию. Уведомление отправлено на почту администратора.", "success");
+    } else {
+      showStatus(status, "Заявка сохранена и отправлена на модерацию, но письмо не отправилось. Проверьте подтверждение FormSubmit и настройки почты.", "info");
+    }
+  } catch (error) {
+    console.error("Ошибка отправки заявки:", error);
+    const message = error && error.message ? error.message : "Проверьте подключение и настройки базы данных";
+    showStatus(status, "Не удалось сохранить заявку: " + message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = table === "companies" ? "Отправить заявку" : "Добавить товар";
+  }
+}
+
+document.getElementById("companyForm").addEventListener("submit", event => {
+  event.preventDefault();
+  submitForm(event.currentTarget, "companies", "companyStatus", "Новая заявка на размещение компании");
+});
+document.getElementById("productForm").addEventListener("submit", event => {
+  event.preventDefault();
+  submitForm(event.currentTarget, "products", "productStatus", "Новое объявление: саженцы или товар");
+});
+
+loadCatalog();
+</script>
+</body></html>
