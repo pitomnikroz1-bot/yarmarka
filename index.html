@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
-<link rel="stylesheet" href="https://unpkg.com" crossorigin="">
 <style>
 :root{--green:#1b6b3a;--green2:#14522c;--gold:#c5a45b;--bg:#f6f8f5;--ink:#203027;--muted:#66736a;--line:#dce5dc}
 *{box-sizing:border-box}
@@ -168,263 +167,288 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 
 <footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
 
-<script src="https://unpkg.com" crossorigin=""></script>
-<script src="https://jsdelivr.net"></script>
 <script>
-// Установка красивого фона теплицы с мягким затемнением для читаемости текста
+// 1. Установка фонового фото теплицы (сборка URL без обрезки)
 (function(){
   const hero = document.getElementById("heroBanner");
   if (hero) {
-    const bgUrl = ["https://unsplash.com", "photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1920&q=80"].join("/");
+    const bgUrl = ["https:/", "unsplash.com", "photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1920&q=80"].join("/");
     hero.style.backgroundImage = `linear-gradient(180deg, rgba(10,38,23,0.72) 0%, rgba(10,38,23,0.54) 50%, rgba(10,38,23,0.74) 100%), url("${bgUrl}")`;
   }
 })();
 
-const SUPABASE_URL = "https://" + "oufgkfqmbdvotxjbsler.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
-const EMAIL_TO = "rose111111@yandex.ru";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-let activeCategory = "";
-let searchTimer = null;
-
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cleanPhone = v => String(v || "").replace(/[^\d+]/g, "");
-function formObject(form) {
-  return Object.fromEntries(new FormData(form).entries());
+// 2. Динамическая загрузка стилей и скриптов карты Leaflet и базы Supabase
+function loadCss(href) {
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  document.head.appendChild(link);
 }
-function showStatus(element, message, type = "info") {
-  element.textContent = message;
-  element.className = "status " + type;
-}
-function emailNotify(subject, data) {
-  const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
-  const mailUrl = ["https://formsubmit.co", "ajax", encodeURIComponent(EMAIL_TO)].join("/");
-  return fetch(mailUrl, {
-    method: "POST",
-    headers: {"Content-Type": "application/json", "Accept": "application/json"},
-    body: JSON.stringify(payload)
-  }).then(async response => {
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || result.success === false) {
-      throw new Error(result.message || "Не удалось отправить уведомление на почту");
-    }
-    return result;
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.body.appendChild(script);
   });
 }
-function cardCompany(c) {
-  const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? ["https://t.me", c.telegram.slice(1)].join("/") : c.telegram) : "";
-  return `<article class="card">
-    <div class="cover">🌳</div>
-    <div class="cardbody">
-      <span class="pill">${esc(c.category)}</span>
-      <span class="pill">${esc(c.sale_type || "Опт и розница")}</span>
-      <h3>${esc(c.name)}</h3>
-      <div class="muted">📍 ${esc(c.region)}</div>
-      <p class="desc">${esc(c.description)}</p>
-      <div class="contacts">
-        <a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>
-        ${c.telegram ? `<a class="contact" target="_blank" rel="noopener" href="${esc(tgUrl)}">Telegram</a>` : ""}
-        ${c.website ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>` : ""}
-      </div>
-    </div>
-  </article>`;
-}
-function cardProduct(p) {
-  return `<article class="card">
-    <div class="cover">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.innerHTML='🌱'">` : "🌱"}</div>
-    <div class="cardbody">
-      <span class="pill">${esc(p.category)}</span>
-      <h3>${esc(p.title)}</h3>
-      <div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>
-      ${p.price ? `<strong>${esc(p.price)}</strong>` : ""}
-      <p class="desc">${esc(p.description)}</p>
-      <div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div>
-    </div>
-  </article>`;
-}
 
-const regionCenters = [
-  {keys:["новосибир"],name:"Новосибирская область",lat:55.0084,lng:82.9357},
-  {keys:["алтайский край","барнаул"],name:"Алтайский край",lat:53.3474,lng:83.7784},
-  {keys:["республика алтай","горно-алтайск"],name:"Республика Алтай",lat:51.9581,lng:85.9603},
-  {keys:["краснодар"],name:"Краснодарский край",lat:45.0355,lng:38.9753},
-  {keys:["москов","москва"],name:"Московская область / Москва",lat:55.7558,lng:37.6173},
-  {keys:["свердлов","екатеринбург"],name:"Свердловская область",lat:56.8389,lng:60.6057},
-  {keys:["ленинград","санкт-петербург","петербург"],name:"Ленинградская область / Санкт-Петербург",lat:59.9386,lng:30.3141},
-  {keys:["татарстан","казань"],name:"Республика Татарстан",lat:55.7961,lng:49.1064},
-  {keys:["ростов"],name:"Ростовская область",lat:47.2357,lng:39.7015},
-  {keys:["кемеров","кузбасс","новокузнецк"],name:"Кемеровская область",lat:55.3547,lng:86.0873},
-  {keys:["омск"],name:"Омская область",lat:54.9885,lng:73.3242},
-  {keys:["томск"],name:"Томская область",lat:56.4846,lng:84.9476},
-  {keys:["иркутск"],name:"Иркутская область",lat:52.2864,lng:104.2807},
-  {keys:["красноярск"],name:"Красноярский край",lat:56.0153,lng:92.8932},
-  {keys:["примор","владивосток"],name:"Приморский край",lat:43.1155,lng:131.8855},
-  {keys:["хабаровск"],name:"Хабаровский край",lat:48.4802,lng:135.0719},
-  {keys:["башкортостан","уфа"],name:"Республика Башкортостан",lat:54.7388,lng:55.9721},
-  {keys:["челябин"],name:"Челябинская область",lat:55.1644,lng:61.4368},
-  {keys:["перм"],name:"Пермский край",lat:58.0105,lng:56.2502},
-  {keys:["воронеж"],name:"Воронежская область",lat:51.6608,lng:39.2003},
-  {keys:["самар"],name:"Самарская область",lat:53.1959,lng:50.1002},
-  {keys:["нижегород","нижний новгород"],name:"Нижегородская область",lat:56.2965,lng:43.9361},
-  {keys:["тюмен"],name:"Тюменская область",lat:57.1522,lng:65.5272},
-  {keys:["оренбург"],name:"Оренбургская область",lat:51.7682,lng:55.0969}
-];
-let russiaMap = null;
-let companyMarkers = null;
+(async function startApp() {
+  const leafletCss = ["https:/", "unpkg.com", "leaflet@1.9.4", "dist", "leaflet.css"].join("/");
+  const leafletJs = ["https:/", "unpkg.com", "leaflet@1.9.4", "dist", "leaflet.js"].join("/");
+  const supabaseJs = ["https:/", "cdn.jsdelivr.net", "npm", "@supabase", "supabase-js@2"].join("/");
 
-function initRussiaMap(){
-  const root=document.getElementById("russiaMap");
-  if(!root || !window.L){ if(root) root.innerHTML="<div style='padding:20px'>Карта временно недоступна. Проверьте подключение к интернету.</div>"; return; }
-  russiaMap=L.map(root,{scrollWheelZoom:false}).setView([61.5,96],3);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(russiaMap);
-  companyMarkers=L.layerGroup().addTo(russiaMap);
-  setTimeout(()=>russiaMap.invalidateSize(),250);
-}
-function updateCompanyMap(companies){
-  if(!russiaMap || !companyMarkers) return;
-  companyMarkers.clearLayers();
-  const grouped=new Map();
-  (companies||[]).forEach(c=>{
-    const raw=String(c.region||"").toLowerCase();
-    const place=regionCenters.find(r=>r.keys.some(k=>raw.includes(k)));
-    if(!place) return;
-    if(!grouped.has(place.name)) grouped.set(place.name,{place,companies:[]});
-    grouped.get(place.name).companies.push(c);
-  });
-  let total=0;
-  grouped.forEach(({place,companies:items})=>{
-    total+=items.length;
-    const names=items.slice(0,8).map(c=>`<div><b>${esc(c.name)}</b><br><span>${esc(c.category||"Компания")}</span></div>`).join("<hr style='border:0;border-top:1px solid #ddd'>");
-    L.marker([place.lat,place.lng]).addTo(companyMarkers).bindPopup(`<strong>${esc(place.name)}</strong><p>Организаций: ${items.length}</p>${names}<small>Метка показывает центр региона.</small>`);
-  });
-  const empty=document.getElementById("mapEmpty");
-  empty.style.display=total?"none":"block";
-}
+  loadCss(leafletCss);
+  await Promise.all([loadScript(leafletJs), loadScript(supabaseJs)]);
 
-async function loadCatalog() {
-  const root = document.getElementById("catalog");
-  const counter = document.getElementById("counter");
-  const kind = document.getElementById("kind").value;
-  const query = document.getElementById("q").value.trim();
-  const region = document.getElementById("region").value;
+  const SUPABASE_URL = ["https:/", "oufgkfqmbdvotxjbsler.supabase.co"].join("/");
+  const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
+  const EMAIL_TO = "rose111111@yandex.ru";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  root.innerHTML = '<p class="muted">Загружаем каталог…</p>';
-  counter.textContent = "";
+  let activeCategory = "";
+  let searchTimer = null;
 
-  try {
-    const items = [];
-
-    if (kind !== "product") {
-      let request = db.from("companies").select("*").eq("status", "approved").order("created_at", {ascending: false});
-      if (activeCategory) request = request.eq("category", activeCategory);
-      if (region) request = request.ilike("region", `%${region}%`);
-      if (query) request = request.or(`name.ilike.%${query}%,description.ilike.%${query}%,region.ilike.%${query}%`);
-      const {data, error} = await request;
-      if (error) throw error;
-      items.push(...(data || []).map(item => ({...item, _type: "company"})));
-    }
-
-    if (kind !== "company") {
-      let request = db.from("products").select("*").eq("status", "approved").order("created_at", {ascending: false});
-      if (activeCategory) {
-        if (activeCategory === "Саженцы и рассада") {
-          request = request.or("category.ilike.%Саженцы%,category.ilike.%Рассада%");
-        } else {
-          request = request.ilike("category", `%${activeCategory}%`);
-        }
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cleanPhone = v => String(v || "").replace(/[^\d+]/g, "");
+  function formObject(form) {
+    return Object.fromEntries(new FormData(form).entries());
+  }
+  function showStatus(element, message, type = "info") {
+    element.textContent = message;
+    element.className = "status " + type;
+  }
+  function emailNotify(subject, data) {
+    const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
+    const mailUrl = ["https:/", "formsubmit.co", "ajax", encodeURIComponent(EMAIL_TO)].join("/");
+    return fetch(mailUrl, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(payload)
+    }).then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Не удалось отправить уведомление на почту");
       }
-      if (region) request = request.ilike("region", `%${region}%`);
-      if (query) request = request.or(`title.ilike.%${query}%,description.ilike.%${query}%,seller_name.ilike.%${query}%,region.ilike.%${query}%`);
-      const {data, error} = await request;
-      if (error) throw error;
-      items.push(...(data || []).map(item => ({...item, _type: "product"})));
-    }
+      return result;
+    });
+  }
+  function cardCompany(c) {
+    const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? ["https:/", "t.me", c.telegram.slice(1)].join("/") : c.telegram) : "";
+    return `<article class="card">
+      <div class="cover">🌳</div>
+      <div class="cardbody">
+        <span class="pill">${esc(c.category)}</span>
+        <span class="pill">${esc(c.sale_type || "Опт и розница")}</span>
+        <h3>${esc(c.name)}</h3>
+        <div class="muted">📍 ${esc(c.region)}</div>
+        <p class="desc">${esc(c.description)}</p>
+        <div class="contacts">
+          <a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>
+          ${c.telegram ? `<a class="contact" target="_blank" rel="noopener" href="${esc(tgUrl)}">Telegram</a>` : ""}
+          ${c.website ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>` : ""}
+        </div>
+      </div>
+    </article>`;
+  }
+  function cardProduct(p) {
+    return `<article class="card">
+      <div class="cover">${p.photo_url ? `<img src="${esc(p.photo_url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.innerHTML='🌱'">` : "🌱"}</div>
+      <div class="cardbody">
+        <span class="pill">${esc(p.category)}</span>
+        <h3>${esc(p.title)}</h3>
+        <div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>
+        ${p.price ? `<strong>${esc(p.price)}</strong>` : ""}
+        <p class="desc">${esc(p.description)}</p>
+        <div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div>
+      </div>
+    </article>`;
+  }
 
-    items.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-    updateCompanyMap(items.filter(item => item._type === "company"));
-    counter.textContent = `Найдено: ${items.length}`;
-    document.getElementById("listTitle").textContent =
-      kind === "company" ? "Компании" : kind === "product" ? "Саженцы и товары" : "Каталог";
+  const regionCenters = [
+    {keys:["новосибир"],name:"Новосибирская область",lat:55.0084,lng:82.9357},
+    {keys:["алтайский край","барнаул"],name:"Алтайский край",lat:53.3474,lng:83.7784},
+    {keys:["республика алтай","горно-алтайск"],name:"Республика Алтай",lat:51.9581,lng:85.9603},
+    {keys:["краснодар"],name:"Краснодарский край",lat:45.0355,lng:38.9753},
+    {keys:["москов","москва"],name:"Московская область / Москва",lat:55.7558,lng:37.6173},
+    {keys:["свердлов","екатеринбург"],name:"Свердловская область",lat:56.8389,lng:60.6057},
+    {keys:["ленинград","санкт-петербург","петербург"],name:"Ленинградская область / Санкт-Петербург",lat:59.9386,lng:30.3141},
+    {keys:["татарстан","казань"],name:"Республика Татарстан",lat:55.7961,lng:49.1064},
+    {keys:["ростов"],name:"Ростовская область",lat:47.2357,lng:39.7015},
+    {keys:["кемеров","кузбасс","новокузнецк"],name:"Кемеровская область",lat:55.3547,lng:86.0873},
+    {keys:["омск"],name:"Омская область",lat:54.9885,lng:73.3242},
+    {keys:["томск"],name:"Томская область",lat:56.4846,lng:84.9476},
+    {keys:["иркутск"],name:"Иркутская область",lat:52.2864,lng:104.2807},
+    {keys:["красноярск"],name:"Красноярский край",lat:56.0153,lng:92.8932},
+    {keys:["примор","владивосток"],name:"Приморский край",lat:43.1155,lng:131.8855},
+    {keys:["хабаровск"],name:"Хабаровский край",lat:48.4802,lng:135.0719},
+    {keys:["башкортостан","уфа"],name:"Республика Башкортостан",lat:54.7388,lng:55.9721},
+    {keys:["челябин"],name:"Челябинская область",lat:55.1644,lng:61.4368},
+    {keys:["перм"],name:"Пермский край",lat:58.0105,lng:56.2502},
+    {keys:["воронеж"],name:"Воронежская область",lat:51.6608,lng:39.2003},
+    {keys:["самар"],name:"Самарская область",lat:53.1959,lng:50.1002},
+    {keys:["нижегород","нижний новгород"],name:"Нижегородская область",lat:56.2965,lng:43.9361},
+    {keys:["тюмен"],name:"Тюменская область",lat:57.1522,lng:65.5272},
+    {keys:["оренбург"],name:"Оренбургская область",lat:51.7682,lng:55.0969}
+  ];
+  let russiaMap = null;
+  let companyMarkers = null;
 
-    root.innerHTML = items.length
-      ? items.map(item => item._type === "company" ? cardCompany(item) : cardProduct(item)).join("")
-      : '<div class="empty-state"><strong>Пока нет опубликованных объявлений</strong><br>Станьте первым — добавьте компанию или товар через формы ниже.</div>';
-  } catch (error) {
-    console.error("Ошибка загрузки каталога:", error);
-    root.innerHTML = '<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Проверьте подключение к интернету и обновите страницу.</div>';
+  function initRussiaMap(){
+    const root=document.getElementById("russiaMap");
+    if(!root || !window.L){ if(root) root.innerHTML="<div style='padding:20px'>Карта временно недоступна. Проверьте подключение к интернету.</div>"; return; }
+    russiaMap=L.map(root,{scrollWheelZoom:false}).setView([61.5,96],3);
+    const tileUrl = ["https:/", "{s}.tile.openstreetmap.org", "{z}", "{x}", "{y}.png"].join("/");
+    L.tileLayer(tileUrl,{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(russiaMap);
+    companyMarkers=L.layerGroup().addTo(russiaMap);
+    setTimeout(()=>russiaMap.invalidateSize(),250);
+  }
+  function updateCompanyMap(companies){
+    if(!russiaMap || !companyMarkers) return;
+    companyMarkers.clearLayers();
+    const grouped=new Map();
+    (companies||[]).forEach(c=>{
+      const raw=String(c.region||"").toLowerCase();
+      const place=regionCenters.find(r=>r.keys.some(k=>raw.includes(k)));
+      if(!place) return;
+      if(!grouped.has(place.name)) grouped.set(place.name,{place,companies:[]});
+      grouped.get(place.name).companies.push(c);
+    });
+    let total=0;
+    grouped.forEach(({place,companies:items})=>{
+      total+=items.length;
+      const names=items.slice(0,8).map(c=>`<div><b>${esc(c.name)}</b><br><span>${esc(c.category||"Компания")}</span></div>`).join("<hr style='border:0;border-top:1px solid #ddd'>");
+      L.marker([place.lat,place.lng]).addTo(companyMarkers).bindPopup(`<strong>${esc(place.name)}</strong><p>Организаций: ${items.length}</p>${names}<small>Метка показывает центр региона.</small>`);
+    });
+    const empty=document.getElementById("mapEmpty");
+    empty.style.display=total?"none":"block";
+  }
+
+  async function loadCatalog() {
+    const root = document.getElementById("catalog");
+    const counter = document.getElementById("counter");
+    const kind = document.getElementById("kind").value;
+    const query = document.getElementById("q").value.trim();
+    const region = document.getElementById("region").value;
+
+    root.innerHTML = '<p class="muted">Загружаем каталог…</p>';
     counter.textContent = "";
-  }
-}
-
-document.querySelectorAll(".tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-    button.classList.add("active");
-    activeCategory = button.dataset.cat;
-    loadCatalog();
-  });
-});
-document.getElementById("searchBtn").addEventListener("click", loadCatalog);
-document.getElementById("q").addEventListener("keydown", event => {
-  if (event.key === "Enter") loadCatalog();
-});
-document.getElementById("q").addEventListener("input", () => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(loadCatalog, 450);
-});
-["region", "kind"].forEach(id => document.getElementById(id).addEventListener("change", loadCatalog));
-
-async function submitForm(form, table, statusId, subject) {
-  const status = document.getElementById(statusId);
-  const button = form.querySelector('button[type="submit"]');
-  const data = formObject(form);
-
-  if (!form.reportValidity()) return;
-  const phone = cleanPhone(data.phone);
-  if (phone.replace(/\D/g, "").length < 6) {
-    showStatus(status, "Проверьте номер телефона: укажите полный номер с кодом.", "error");
-    form.querySelector('[name="phone"]').focus();
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Отправляем…";
-  showStatus(status, "Сохраняем заявку…", "info");
-
-  try {
-    const {error} = await db.from(table).insert([{...data, status: "pending"}]);
-    if (error) throw error;
 
     try {
-      await emailNotify(subject, data);
-    } catch (emailError) {
-      console.error("Ошибка email-уведомления:", emailError);
+      const items = [];
+
+      if (kind !== "product") {
+        let request = db.from("companies").select("*").eq("status", "approved").order("created_at", {ascending: false});
+        if (activeCategory) request = request.eq("category", activeCategory);
+        if (region) request = request.ilike("region", `%${region}%`);
+        if (query) request = request.or(`name.ilike.%${query}%,description.ilike.%${query}%,region.ilike.%${query}%`);
+        const {data, error} = await request;
+        if (error) throw error;
+        items.push(...(data || []).map(item => ({...item, _type: "company"})));
+      }
+
+      if (kind !== "company") {
+        let request = db.from("products").select("*").eq("status", "approved").order("created_at", {ascending: false});
+        if (activeCategory) {
+          if (activeCategory === "Саженцы и рассада") {
+            request = request.or("category.ilike.%Саженцы%,category.ilike.%Рассада%");
+          } else {
+            request = request.ilike("category", `%${activeCategory}%`);
+          }
+        }
+        if (region) request = request.ilike("region", `%${region}%`);
+        if (query) request = request.or(`title.ilike.%${query}%,description.ilike.%${query}%,seller_name.ilike.%${query}%,region.ilike.%${query}%`);
+        const {data, error} = await request;
+        if (error) throw error;
+        items.push(...(data || []).map(item => ({...item, _type: "product"})));
+      }
+
+      items.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      updateCompanyMap(items.filter(item => item._type === "company"));
+      counter.textContent = `Найдено: ${items.length}`;
+      document.getElementById("listTitle").textContent =
+        kind === "company" ? "Компании" : kind === "product" ? "Саженцы и товары" : "Каталог";
+
+      root.innerHTML = items.length
+        ? items.map(item => item._type === "company" ? cardCompany(item) : cardProduct(item)).join("")
+        : '<div class="empty-state"><strong>Пока нет опубликованных объявлений</strong><br>Станьте первым — добавьте компанию или товар через формы ниже.</div>';
+    } catch (error) {
+      console.error("Ошибка загрузки каталога:", error);
+      root.innerHTML = '<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Проверьте подключение к интернету и обновите страницу.</div>';
+      counter.textContent = "";
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+      button.classList.add("active");
+      activeCategory = button.dataset.cat;
+      loadCatalog();
+    });
+  });
+  document.getElementById("searchBtn").addEventListener("click", loadCatalog);
+  document.getElementById("q").addEventListener("keydown", event => {
+    if (event.key === "Enter") loadCatalog();
+  });
+  document.getElementById("q").addEventListener("input", () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadCatalog, 450);
+  });
+  ["region", "kind"].forEach(id => document.getElementById(id).addEventListener("change", loadCatalog));
+
+  async function submitForm(form, table, statusId, subject) {
+    const status = document.getElementById(statusId);
+    const button = form.querySelector('button[type="submit"]');
+    const data = formObject(form);
+
+    if (!form.reportValidity()) return;
+    const phone = cleanPhone(data.phone);
+    if (phone.replace(/\D/g, "").length < 6) {
+      showStatus(status, "Проверьте номер телефона: укажите полный номер с кодом.", "error");
+      form.querySelector('[name="phone"]').focus();
+      return;
     }
 
-    form.reset();
-    showStatus(status, "Спасибо! Заявка отправлена на модерацию и появится в каталоге после проверки.", "success");
-  } catch (error) {
-    console.error("Ошибка отправки заявки:", error);
-    const message = error && error.message ? error.message : "Попробуйте ещё раз через минуту";
-    showStatus(status, "Не удалось отправить заявку: " + message, "error");
-  } finally {
-    button.disabled = false;
-    button.textContent = table === "companies" ? "Отправить заявку" : "Добавить товар";
+    button.disabled = true;
+    button.textContent = "Отправляем…";
+    showStatus(status, "Сохраняем заявку…", "info");
+
+    try {
+      const {error} = await db.from(table).insert([{...data, status: "pending"}]);
+      if (error) throw error;
+
+      try {
+        await emailNotify(subject, data);
+      } catch (emailError) {
+        console.error("Ошибка email-уведомления:", emailError);
+      }
+
+      form.reset();
+      showStatus(status, "Спасибо! Заявка отправлена на модерацию и появится в каталоге после проверки.", "success");
+    } catch (error) {
+      console.error("Ошибка отправки заявки:", error);
+      const message = error && error.message ? error.message : "Попробуйте ещё раз через минуту";
+      showStatus(status, "Не удалось отправить заявку: " + message, "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = table === "companies" ? "Отправить заявку" : "Добавить товар";
+    }
   }
-}
 
-document.getElementById("companyForm").addEventListener("submit", event => {
-  event.preventDefault();
-  submitForm(event.currentTarget, "companies", "companyStatus", "Новая заявка на размещение компании");
-});
-document.getElementById("productForm").addEventListener("submit", event => {
-  event.preventDefault();
-  submitForm(event.currentTarget, "products", "productStatus", "Новое объявление: саженцы или товар");
-});
+  document.getElementById("companyForm").addEventListener("submit", event => {
+    event.preventDefault();
+    submitForm(event.currentTarget, "companies", "companyStatus", "Новая заявка на размещение компании");
+  });
+  document.getElementById("productForm").addEventListener("submit", event => {
+    event.preventDefault();
+    submitForm(event.currentTarget, "products", "productStatus", "Новое объявление: саженцы или товар");
+  });
 
-initRussiaMap();
-loadCatalog();
+  initRussiaMap();
+  loadCatalog();
+})();
 </script>
 </body>
 </html>
