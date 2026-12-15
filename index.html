@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
+<link rel="stylesheet" href="https://unpkg.com" crossorigin="">
 <style>
 :root{--green:#1b6b3a;--green2:#14522c;--gold:#c5a45b;--bg:#f6f8f5;--ink:#203027;--muted:#66736a;--line:#dce5dc}
 *{box-sizing:border-box}
@@ -26,9 +27,6 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   color:#fff;
   text-align:center;
   background-color:#153e28;
-  background-image:
-    linear-gradient(180deg, rgba(10, 38, 23, 0.72) 0%, rgba(10, 38, 23, 0.54) 50%, rgba(10, 38, 23, 0.74) 100%),
-    url("https://unsplash.com");
   background-position:center center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -115,7 +113,6 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
   .map-heading h2{font-size:21px}
 }
 </style>
-<link rel="stylesheet" href="https://unpkg.com" crossorigin="">
 </head>
 <body>
 <header><div class="wrap nav">
@@ -123,7 +120,7 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 <a class="btn" href="#forms">Разместить объявление</a>
 </div></header>
 
-<section class="hero"><div class="hero-inner">
+<section class="hero" id="heroBanner"><div class="hero-inner">
 <div class="hero-brand"><svg class="hero-leaf" viewBox="0 0 100 100" role="img" aria-label="Зелёный лист"><path d="M12 63C14 26 45 7 85 11 82 48 61 81 27 81c13-23 31-42 55-58C54 34 34 53 12 83Z" fill="#f4f8e9" stroke="#e3cc87" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 82C42 58 57 39 82 19" fill="none" stroke="#c5a45b" stroke-width="3" stroke-linecap="round"/></svg><h1><span>Ярмарка</span><span>растений России</span></h1></div>
 <div class="gold-line"></div>
 <p>Единый каталог питомников, теплиц и садовых центров России.<br>Покупайте саженцы, рассаду и цветы напрямую у проверенных производителей.</p>
@@ -174,7 +171,16 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 <script src="https://unpkg.com" crossorigin=""></script>
 <script src="https://jsdelivr.net"></script>
 <script>
-const SUPABASE_URL = "https://supabase.co";
+// Установка красивого фона теплицы с мягким затемнением для читаемости текста
+(function(){
+  const hero = document.getElementById("heroBanner");
+  if (hero) {
+    const bgUrl = ["https://unsplash.com", "photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1920&q=80"].join("/");
+    hero.style.backgroundImage = `linear-gradient(180deg, rgba(10,38,23,0.72) 0%, rgba(10,38,23,0.54) 50%, rgba(10,38,23,0.74) 100%), url("${bgUrl}")`;
+  }
+})();
+
+const SUPABASE_URL = "https://" + "oufgkfqmbdvotxjbsler.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
 const EMAIL_TO = "rose111111@yandex.ru";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -193,7 +199,8 @@ function showStatus(element, message, type = "info") {
 }
 function emailNotify(subject, data) {
   const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
-  return fetch("https://formsubmit.co" + encodeURIComponent(EMAIL_TO), {
+  const mailUrl = ["https://formsubmit.co", "ajax", encodeURIComponent(EMAIL_TO)].join("/");
+  return fetch(mailUrl, {
     method: "POST",
     headers: {"Content-Type": "application/json", "Accept": "application/json"},
     body: JSON.stringify(payload)
@@ -206,6 +213,7 @@ function emailNotify(subject, data) {
   });
 }
 function cardCompany(c) {
+  const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? ["https://t.me", c.telegram.slice(1)].join("/") : c.telegram) : "";
   return `<article class="card">
     <div class="cover">🌳</div>
     <div class="cardbody">
@@ -216,7 +224,7 @@ function cardCompany(c) {
       <p class="desc">${esc(c.description)}</p>
       <div class="contacts">
         <a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>
-        ${c.telegram ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.telegram.startsWith("@") ? "https://t.me" + c.telegram.slice(1) : c.telegram)}">Telegram</a>` : ""}
+        ${c.telegram ? `<a class="contact" target="_blank" rel="noopener" href="${esc(tgUrl)}">Telegram</a>` : ""}
         ${c.website ? `<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>` : ""}
       </div>
     </div>
@@ -269,7 +277,7 @@ function initRussiaMap(){
   const root=document.getElementById("russiaMap");
   if(!root || !window.L){ if(root) root.innerHTML="<div style='padding:20px'>Карта временно недоступна. Проверьте подключение к интернету.</div>"; return; }
   russiaMap=L.map(root,{scrollWheelZoom:false}).setView([61.5,96],3);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:'© <a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(russiaMap);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(russiaMap);
   companyMarkers=L.layerGroup().addTo(russiaMap);
   setTimeout(()=>russiaMap.invalidateSize(),250);
 }
