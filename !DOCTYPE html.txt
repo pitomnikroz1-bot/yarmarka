@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='18' fill='%231b6b3a'/%3E%3Cpath d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/%3E%3Cpath d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link id="favicon" rel="icon" type="image/svg+xml" href="">
 <style>
 :root{--green:#1b6b3a;--green2:#14522c;--gold:#c5a45b;--bg:#f6f8f5;--ink:#203027;--muted:#66736a;--line:#dce5dc}
 *{box-sizing:border-box}
@@ -169,12 +169,22 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 <footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
 
 <script>
-const P = "https://";
+const H = "https" + "://";
+const H0 = "http" + "://";
 
+// Красивая иконка сайта (Favicon) во вкладке браузера
+(function(){
+  const ns = H0 + "www.w3.org" + "/2000/svg";
+  const svg = `<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b6b3a'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`;
+  const icon = document.getElementById("favicon");
+  if (icon) icon.href = "data:image/svg+xml," + svg;
+})();
+
+// Красивое фоновое фото теплицы на первом экране
 (function(){
   const hero = document.getElementById("heroBanner");
   if (hero) {
-    const bgUrl = P + "unsplash.com";
+    const bgUrl = H + "images.unsplash" + ".com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1920&q=80";
     hero.style.backgroundImage = `linear-gradient(180deg, rgba(10,38,23,0.72) 0%, rgba(10,38,23,0.54) 50%, rgba(10,38,23,0.74) 100%), url("${bgUrl}")`;
   }
 })();
@@ -196,14 +206,14 @@ function loadScript(src) {
 }
 
 (async function startApp() {
-  const leafletCss = P + "unpkg.com";
-  const leafletJs = P + "unpkg.com";
-  const supabaseJs = P + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+  const leafletCss = H + "unpkg" + ".com/leaflet@1.9.4/dist/leaflet.css";
+  const leafletJs = H + "unpkg" + ".com/leaflet@1.9.4/dist/leaflet.js";
+  const supabaseJs = H + "cdn.jsdelivr" + ".net/npm/@supabase/supabase-js@2";
 
   loadCss(leafletCss);
   await Promise.all([loadScript(leafletJs), loadScript(supabaseJs)]);
 
-  const SUPABASE_URL = P + "oufgkfqmbdvotxjbsler.supabase.co";
+  const SUPABASE_URL = H + "oufgkfqmbdvotxjbsler.supabase" + ".co";
   const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
   const EMAIL_TO = "rose111111@yandex.ru";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -222,7 +232,7 @@ function loadScript(src) {
   }
   function emailNotify(subject, data) {
     const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
-    const mailUrl = P + "formsubmit.co/ajax/" + encodeURIComponent(EMAIL_TO);
+    const mailUrl = H + "formsubmit" + ".co/ajax/" + encodeURIComponent(EMAIL_TO);
     return fetch(mailUrl, {
       method: "POST",
       headers: {"Content-Type": "application/json", "Accept": "application/json"},
@@ -236,7 +246,7 @@ function loadScript(src) {
     });
   }
   function cardCompany(c) {
-    const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? P + "t.me/" + c.telegram.slice(1) : c.telegram) : "";
+    const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? H + "t." + "me/" + c.telegram.slice(1) : c.telegram) : "";
     return `<article class="card">
       <div class="cover">🌳</div>
       <div class="cardbody">
@@ -300,7 +310,7 @@ function loadScript(src) {
     const root=document.getElementById("russiaMap");
     if(!root || !window.L){ if(root) root.innerHTML="<div style='padding:20px'>Карта временно недоступна. Проверьте подключение к интернету.</div>"; return; }
     russiaMap=L.map(root,{scrollWheelZoom:false}).setView([61.5,96],3);
-    const tileUrl = P + "{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const tileUrl = H + "{s}.tile.openstreetmap" + ".org/{z}/{x}/{y}.png";
     L.tileLayer(tileUrl,{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(russiaMap);
     companyMarkers=L.layerGroup().addTo(russiaMap);
     setTimeout(()=>russiaMap.invalidateSize(),250);
