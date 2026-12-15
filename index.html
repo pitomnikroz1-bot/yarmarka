@@ -208,7 +208,7 @@ function loadScript(src) {
 (async function startApp() {
   const leafletCss = H + "unpkg" + ".com/leaflet@1.9.4/dist/leaflet.css";
   const leafletJs = H + "unpkg" + ".com/leaflet@1.9.4/dist/leaflet.js";
-  const supabaseJs = H + "cdn.jsdelivr" + ".net/npm/@supabase/supabase-js@2";
+  const supabaseJs = H + "unpkg" + ".com/@supabase/supabase-js@2/dist/umd/supabase.js";
 
   loadCss(leafletCss);
   await Promise.all([loadScript(leafletJs), loadScript(supabaseJs)]);
@@ -386,7 +386,8 @@ function loadScript(src) {
         : '<div class="empty-state"><strong>Пока нет опубликованных объявлений</strong><br>Станьте первым — добавьте компанию или товар через формы ниже.</div>';
     } catch (error) {
       console.error("Ошибка загрузки каталога:", error);
-      root.innerHTML = '<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Проверьте подключение к интернету и обновите страницу.</div>';
+      const errText = error && error.message ? error.message : String(error);
+      root.innerHTML = `<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Причина: ${esc(errText)}</div>`;
       counter.textContent = "";
     }
   }
