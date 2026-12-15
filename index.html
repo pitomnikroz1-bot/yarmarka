@@ -431,14 +431,19 @@ function loadScript(src) {
       const {error} = await db.from(table).insert([{...data, status: "pending"}]);
       if (error) throw error;
 
+      let mailErrorText = "";
       try {
         await emailNotify(subject, data);
       } catch (emailError) {
-        console.error("Ошибка email-уведомления:", emailError);
+        mailErrorText = emailError && emailError.message ? emailError.message : String(emailError);
       }
 
       form.reset();
-      showStatus(status, "Спасибо! Заявка отправлена на модерацию и появится в каталоге после проверки.", "success");
+      if (!mailErrorText) {
+        showStatus(status, "Спасибо! Заявка отправлена на модерацию и продублирована на почту.", "success");
+      } else {
+        showStatus(status, "Заявка сохранена в базу, но почта ответила: " + mailErrorText, "error");
+      }
     } catch (error) {
       console.error("Ошибка отправки заявки:", error);
       const message = error && error.message ? error.message : "Попробуйте ещё раз через минуту";
