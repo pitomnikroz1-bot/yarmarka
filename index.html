@@ -6,61 +6,174 @@
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
 <link id="favicon" rel="icon" type="image/svg+xml" href="">
 <style>
-:root{--green:#1b6b3a;--green2:#14522c;--gold:#c5a45b;--bg:#f6f8f5;--ink:#203027;--muted:#66736a;--line:#dce5dc}
+:root{--green:#1b5e36;--green2:#144729;--gold:#c5a45b;--bg:#f6f8f5;--ink:#1b3826;--muted:#5c6e62;--line:#dce5dc}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.wrap{max-width:1180px;margin:auto;padding:0 18px}
-.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px;text-decoration:none}
-.logo small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.08em}
-.logo-mark{width:39px;height:39px;flex:none}
-.btn{border:0;border-radius:9px;background:var(--green);color:#fff;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s ease}
-.btn:hover{background:var(--green2)}
-.btn.secondary{background:#edf4ed;color:var(--green);border:1px solid var(--line)}
 
+/* Верхняя шапка */
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}
+.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px;text-decoration:none}
+.logo small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.04em}
+.logo-mark{width:38px;height:38px;flex:none}
+.nav-links{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:600}
+.nav-links a{color:var(--ink);text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--green)}
+.btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s ease}
+.btn:hover{background:var(--green2)}
+
+/* Светлая обложка с розами слева, теплицей справа и светлым центром */
 .hero{
   position:relative;
   isolation:isolate;
   overflow:hidden;
-  padding:58px 0 40px;
-  color:#fff;
+  padding:46px 0 38px;
+  color:var(--ink);
   text-align:center;
-  background-color:#153e28;
-  background-position:center center;
+  background-color:#eef4ec;
+}
+.hero-bg-right{
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background-position:right center;
   background-size:cover;
   background-repeat:no-repeat;
+  opacity:.85;
 }
-.hero:before,.hero:after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid #e8d39a44;border-radius:50%;width:440px;height:440px;top:-260px}
-.hero:before{left:-160px}
-.hero:after{right:-170px;top:auto;bottom:-330px;width:560px;height:560px}
-.hero-inner{position:relative;max-width:1050px;margin:auto;padding:0 18px}
-.hero-brand{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto 10px;max-width:900px}
-.hero-leaf{width:76px;height:76px;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
-.hero h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(31px,5vw,56px);line-height:1.05;letter-spacing:-.02em;margin:0;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-.hero h1 span{display:block}
-.gold-line{height:4px;width:min(380px,65%);margin:14px auto 16px;border-radius:100%;background:linear-gradient(90deg,transparent,#e6ca82,#fff0be,#e6ca82,transparent);transform:skewY(-1.5deg)}
-.hero p{max-width:720px;margin:0 auto 24px;color:#f4faf1;font-size:clamp(15px,2vw,19px);line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.hero-bg-left{
+  position:absolute;
+  left:-30px;
+  top:0;
+  bottom:0;
+  width:min(460px, 42vw);
+  z-index:-2;
+  background-position:left center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  -webkit-mask-image:linear-gradient(90deg, #000 55%, transparent 100%);
+  mask-image:linear-gradient(90deg, #000 55%, transparent 100%);
+}
+.hero-glow{
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:radial-gradient(ellipse 56% 78% at 50% 44%, rgba(255,255,255,0.95) 0%, rgba(250,253,249,0.82) 55%, rgba(242,248,240,0.28) 100%);
+}
+.hero-inner{position:relative;max-width:980px;margin:auto;padding:0 18px}
+.hero h1{
+  font-family:Georgia,'Times New Roman',serif;
+  font-size:clamp(32px,5vw,56px);
+  line-height:1.06;
+  letter-spacing:-.02em;
+  color:#17472a;
+  margin:0 0 12px;
+  text-shadow:0 1px 0 rgba(255,255,255,.9);
+}
+.hero-sub{
+  max-width:620px;
+  margin:0 auto 22px;
+  color:#2b4c37;
+  font-size:clamp(16px,2vw,20px);
+  font-weight:500;
+  line-height:1.38;
+}
 
-.trust-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 22px}
-.trust-item{min-width:148px;padding:10px 14px;border:1px solid #ffffff66;border-radius:12px;background:rgba(255,255,255,.94);color:#1f442e;font-size:13px;font-weight:650;box-shadow:0 6px 20px rgba(5,25,15,.25)}
-.trust-item b{display:block;font-size:22px;line-height:1.2;margin-bottom:2px}
-.hero .search{position:relative;z-index:1}
+/* 3 плашки преимуществ в центре */
+.trust-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 20px}
+.trust-item{
+  min-width:142px;
+  padding:10px 14px;
+  border:1px solid #d5e2d5;
+  border-radius:12px;
+  background:rgba(255,255,255,.95);
+  color:#1c472c;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.25;
+  box-shadow:0 6px 18px rgba(20,55,34,.08);
+}
+.trust-item svg{width:24px;height:24px;display:block;margin:0 auto 5px;color:#1b6b3a}
 
-.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:#fff;padding:12px;border-radius:13px;max-width:1000px;margin:auto;box-shadow:0 10px 28px rgba(10,32,20,.28)}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.hero-cta{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:13px 28px;
+  border-radius:999px;
+  background:linear-gradient(180deg,#237343,#17522e);
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 8px 20px rgba(23,82,46,.28);
+  margin-bottom:22px;
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.hero-cta:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(23,82,46,.35)}
 
-.map-section{padding:28px 0 10px}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.97);padding:11px;border-radius:14px;max-width:940px;margin:auto;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.12)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+
+/* Тёмно-зелёная панель иконок категорий как на образце */
+.cat-strip{
+  background:linear-gradient(180deg,#1a5633,#134327);
+  color:#fff;
+  padding:16px 0;
+  border-top:1px solid #2b6e46;
+  border-bottom:1px solid #0e351e;
+}
+.cat-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:8px;
+  text-align:center;
+}
+.cat-btn{
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:12px;
+  padding:8px 6px;
+  color:#f2f8f3;
+  font:inherit;
+  font-size:12.5px;
+  font-weight:600;
+  line-height:1.25;
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.cat-btn:hover,.cat-btn.active{
+  background:rgba(255,255,255,.12);
+  border-color:rgba(230,202,130,.45);
+}
+.cat-btn svg{width:28px;height:28px;display:block;margin:0 auto 6px;stroke:#e6ca82;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3 карточки под полосой категорий */
+.features-bar{padding:20px 0 6px}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:15px 18px;
+  box-shadow:0 4px 14px rgba(22,59,32,.05);
+}
+.feature-card b{display:block;font-size:17px;color:#17472a;margin-bottom:2px}
+.feature-card span{font-size:13.5px;color:var(--muted)}
+
+/* Интерактивная карта */
+.map-section{padding:18px 0 10px}
 .map-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 8px 26px #173b2010}
 .map-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .map-heading h2{margin:0;color:#214b32}
 .map-heading p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.map-frame{height:390px;border-radius:13px;overflow:hidden;background:#e8efe7;z-index:0}
+.map-frame{height:380px;border-radius:13px;overflow:hidden;background:#e8efe7;z-index:0}
 .map-note{font-size:12px;color:var(--muted);margin:10px 2px 0}
 .leaflet-popup-content-wrapper{border-radius:10px}
 .map-empty{padding:12px 14px;background:#f3f7f2;border-radius:10px;color:#42634b;font-size:14px;margin-top:10px}
 
-main{padding-top:24px;padding-bottom:45px}
+main{padding-top:20px;padding-bottom:45px}
 .tabs{display:flex;gap:9px;overflow:auto;padding:4px 0 18px}
 .tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:650;color:var(--ink);transition:all .15s ease}
 .tab:hover{border-color:var(--green)}
@@ -69,8 +182,8 @@ main{padding-top:24px;padding-bottom:45px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:17px}
 .card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 5px 18px #163b2012;transition:transform .18s ease,box-shadow .18s ease}
 .card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #163b2020}
-.cover{height:155px;display:grid;place-items:center;background:linear-gradient(120deg,#e1f0e2,#b8d9bf);font-size:52px;overflow:hidden}
-.cover img{display:block;width:100%;height:155px;object-fit:cover}
+.cover{height:160px;display:grid;place-items:center;background:linear-gradient(120deg,#e1f0e2,#b8d9bf);font-size:52px;overflow:hidden}
+.cover img{display:block;width:100%;height:160px;object-fit:cover}
 .cardbody{padding:17px}
 .pill{display:inline-block;border-radius:6px;padding:4px 9px;background:#edf5ed;color:var(--green);font-size:12px;font-weight:750;margin:0 5px 8px 0}
 .card h3{margin:2px 0 5px;font-size:19px}
@@ -95,42 +208,113 @@ main{padding-top:24px;padding-bottom:45px}
 .formbox input:focus,.formbox select:focus,.formbox textarea:focus,.search input:focus,.search select:focus{outline:3px solid #1b6b3a22;border-color:var(--green)}
 footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size:13px}
 
-@media(max-width:900px){.hero-leaf{width:62px;height:62px}}
+@media(max-width:960px){
+  .nav-links{display:none}
+  .cat-grid{grid-template-columns:repeat(4,1fr)}
+}
 @media(max-width:760px){
-  .search{grid-template-columns:1fr}
-  .forms{grid-template-columns:1fr}
-  .formgrid{grid-template-columns:1fr}
+  .search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}
   .full{grid-column:auto}
-  .hero{padding:38px 0 28px}
-  .hero-brand{gap:10px;padding:0 16px}
-  .hero-leaf{width:46px;height:46px}
-  .hero h1{font-size:clamp(27px,7vw,38px)}
+  .hero{padding:32px 0 26px}
+  .hero-bg-left{width:160px;opacity:.45}
   .trust-item{min-width:calc(33.333% - 8px);padding:8px 5px;font-size:11px}
-  .trust-item b{font-size:19px}
-  .nav .btn{width:100%;text-align:center}
+  .cat-grid{grid-template-columns:repeat(2,1fr)}
   .map-panel{padding:12px}
-  .map-frame{height:320px}
-  .map-heading h2{font-size:21px}
+  .map-frame{height:310px}
 }
 </style>
 </head>
 <body>
-<header><div class="wrap nav">
-<a class="logo" href="#"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#1b6b3a"/><path d="M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z" fill="#f4f7e9"/><path d="M31 43c2-9 7-16 15-22" fill="none" stroke="#d8c17c" stroke-width="2.5" stroke-linecap="round"/></svg><span>Ярмарка растений России<small>ПИТОМНИКИ • ТЕПЛИЦЫ • САЖЕНЦЫ</small></span></a>
-<a class="btn" href="#forms">Разместить объявление</a>
-</div></header>
 
-<section class="hero" id="heroBanner"><div class="hero-inner">
-<div class="hero-brand"><svg class="hero-leaf" viewBox="0 0 100 100" role="img" aria-label="Зелёный лист"><path d="M12 63C14 26 45 7 85 11 82 48 61 81 27 81c13-23 31-42 55-58C54 34 34 53 12 83Z" fill="#f4f8e9" stroke="#e3cc87" stroke-width="2.5" stroke-linejoin="round"/><path d="M31 82C42 58 57 39 82 19" fill="none" stroke="#c5a45b" stroke-width="3" stroke-linecap="round"/></svg><h1><span>Ярмарка</span><span>растений России</span></h1></div>
-<div class="gold-line"></div>
-<p>Единый каталог питомников, теплиц и садовых центров России.<br>Покупайте саженцы, рассаду и цветы напрямую у проверенных производителей.</p>
-<div class="trust-row"><div class="trust-item"><b>🌱</b>Надёжные<br>питомники</div><div class="trust-item"><b>🛡</b>Проверенные<br>поставщики</div><div class="trust-item"><b>📍</b>По всей<br>России</div></div>
-<div class="search">
-<input id="q" placeholder="Поиск: розы, туя, яблоня, рассада…">
-<select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
-<select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
-<button class="btn" id="searchBtn">Найти</button>
-</div></div></section>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">
+      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="18" fill="#1b5e36"/><path d="M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z" fill="#f4f7e9"/><path d="M31 43c2-9 7-16 15-22" fill="none" stroke="#d8c17c" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Ярмарка растений<small>питомники • производители</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#catalogSection">Каталог</a>
+      <a href="#russia-map-section">Карта регионов</a>
+      <a href="#forms">Участникам</a>
+    </nav>
+    <a class="btn" href="#forms">+ Добавить питомник</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-bg-right" id="heroRightBg"></div>
+  <div class="hero-bg-left" id="heroLeftBg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <h1>Ярмарка растений России</h1>
+    <p class="hero-sub">Питомники и производители растений<br>со всей России</p>
+    <div class="trust-row">
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9m0 0c-4 0-7-3-7-7 4 0 7 3 7 7zm0 0c4 0 7-3 7-7-4 0-7 3-7 7z"/></svg>
+        Надёжные<br>питомники
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Проверенные<br>поставщики
+      </div>
+      <div class="trust-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        По всей<br>России
+      </div>
+    </div>
+    <a class="hero-cta" href="#catalogSection">Найти растения →</a>
+
+    <div class="search">
+      <input id="q" placeholder="Поиск: розы, туя, яблоня, тюльпаны…">
+      <select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
+      <select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
+      <button class="btn" id="searchBtn">Найти</button>
+    </div>
+  </div>
+</section>
+
+<!-- Зелёная панель категорий под обложкой -->
+<div class="cat-strip">
+  <div class="wrap cat-grid">
+    <button class="cat-btn" data-quick-cat="Розы">
+      <svg viewBox="0 0 24 24"><path d="M12 21v-8m0 0c-3 0-5-2-5-5 0-2 2-4 5-4s5 2 5 4c0 3-2 5-5 5z"/><path d="M12 17c-3 0-5-1.5-6-3m6 3c3 0 5-1.5 6-3"/></svg>
+      Розы
+    </button>
+    <button class="cat-btn" data-quick-cat="Саженцы и рассада">
+      <svg viewBox="0 0 24 24"><path d="M12 21v-6m0 0l-5-4a6 6 0 0 1 10 0l-5 4z"/><path d="M12 11L8 7a5 5 0 0 1 8 0l-4 4z"/></svg>
+      Деревья<br>и кустарники
+    </button>
+    <button class="cat-btn" data-quick-cat="Хвойные">
+      <svg viewBox="0 0 24 24"><path d="M12 3l-5 6h3l-4 6h4l-5 6h14l-5-6h4l-4-6h3z"/></svg>
+      Хвойные<br>растения
+    </button>
+    <button class="cat-btn" data-quick-cat="Садовые центры">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 5a3 3 0 0 1 3 3m4 4a3 3 0 0 1-3 3m-4 4a3 3 0 0 1-3-3m-4-4a3 3 0 0 1 3-3"/></svg>
+      Многолетники
+    </button>
+    <button class="cat-btn" data-quick-cat="Питомники">
+      <svg viewBox="0 0 24 24"><path d="M4 18h16M6 18c0-5 3-9 6-9s6 4 6 9"/><path d="M9 11c-2-2-2-5 0-6m6 6c2-2 2-5 0-6"/></svg>
+      Декоративные<br>кустарники
+    </button>
+    <button class="cat-btn" data-quick-cat="Семена и луковицы">
+      <svg viewBox="0 0 24 24"><path d="M12 3c-3 4-5 7-5 11a5 5 0 0 0 10 0c0-4-2-7-5-11z"/><path d="M12 19v2m-3-1l-1 1m7-1l1 1"/></svg>
+      Луковичные
+    </button>
+    <button class="cat-btn" data-quick-cat="">
+      <svg viewBox="0 0 24 24"><path d="M12 20v-8m0 0c-3 0-6-2-6-6 3 0 6 2 6 6zm0 0c3 0 6-2 6-6-3 0-6 2-6 6z"/></svg>
+      И многое<br>другое…
+    </button>
+  </div>
+</div>
+
+<!-- 3 карточки преимуществ под полосой категорий -->
+<div class="features-bar wrap">
+  <div class="features-grid">
+    <div class="feature-card"><b>По всей России</b><span>Питомники и хозяйства разных регионов</span></div>
+    <div class="feature-card"><b>Прямые контакты</b><span>Телефоны и мессенджеры производителей</span></div>
+    <div class="feature-card"><b>Опт и розница</b><span>Удобный выбор формата покупки</span></div>
+  </div>
+</div>
 
 <section class="map-section wrap" id="russia-map-section">
   <div class="map-panel">
@@ -141,7 +325,7 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
   </div>
 </section>
 
-<main class="wrap">
+<main class="wrap" id="catalogSection">
 <div class="tabs" id="tabs">
 <button class="tab active" data-cat="">Все категории</button><button class="tab" data-cat="Питомники">Питомники</button><button class="tab" data-cat="Теплицы">Теплицы</button><button class="tab" data-cat="Садовые центры">Садовые центры</button><button class="tab" data-cat="Саженцы и рассада">Саженцы и рассада</button><button class="tab" data-cat="Комнатные растения">Комнатные растения</button><button class="tab" data-cat="Семена и луковицы">Семена и луковицы</button>
 </div>
@@ -175,17 +359,22 @@ const H0 = "http" + "://";
 // Иконка сайта (Favicon)
 (function(){
   const ns = H0 + "www.w3.org" + "/2000/svg";
-  const svg = `<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b6b3a'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`;
+  const svg = `<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`;
   const icon = document.getElementById("favicon");
   if (icon) icon.href = "data:image/svg+xml," + svg;
 })();
 
-// Фоновое фото теплицы
+// Фоновые изображения для обложки (розы слева + теплица и цветы справа)
 (function(){
-  const hero = document.getElementById("heroBanner");
-  if (hero) {
-    const bgUrl = H + "images.unsplash" + ".com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1920&q=80";
-    hero.style.backgroundImage = `linear-gradient(180deg, rgba(10,38,23,0.72) 0%, rgba(10,38,23,0.54) 50%, rgba(10,38,23,0.74) 100%), url("${bgUrl}")`;
+  const rightBg = document.getElementById("heroRightBg");
+  const leftBg = document.getElementById("heroLeftBg");
+  if (rightBg) {
+    const greenhouseUrl = H + "images.unsplash" + ".com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1800&q=80";
+    rightBg.style.backgroundImage = `url("${greenhouseUrl}")`;
+  }
+  if (leftBg) {
+    const rosesUrl = H + "images.unsplash" + ".com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80";
+    leftBg.style.backgroundImage = `url("${rosesUrl}")`;
   }
 })();
 
@@ -233,7 +422,7 @@ function loadScript(src) {
     element.className = "status " + type;
   }
 
-  // Мгновенная отправка уведомления о новом участнике или товаре в Telegram
+  // Отправка уведомления в Telegram
   function telegramNotify(subject, data) {
     const labels = {
       name: "Компания / питомник",
@@ -438,6 +627,20 @@ function loadScript(src) {
       loadCatalog();
     });
   });
+
+  // Быстрый выбор категории из зелёной полосы под обложкой
+  document.querySelectorAll("[data-quick-cat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cat = btn.getAttribute("data-quick-cat");
+      activeCategory = cat;
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.cat === cat);
+      });
+      document.getElementById("catalogSection").scrollIntoView({behavior: "smooth"});
+      loadCatalog();
+    });
+  });
+
   document.getElementById("searchBtn").addEventListener("click", loadCatalog);
   document.getElementById("q").addEventListener("keydown", event => {
     if (event.key === "Enter") loadCatalog();
