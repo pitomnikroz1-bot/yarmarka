@@ -22,7 +22,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s ease}
 .btn:hover{background:var(--green2)}
 
-/* Светлая обложка с яркими розами слева и теплицей справа */
+/* Светлая обложка с иллюстрациями роз слева и теплицы справа */
 .hero{
   position:relative;
   isolation:isolate;
@@ -30,35 +30,23 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   padding:46px 0 38px;
   color:var(--ink);
   text-align:center;
-  background-color:#eef4ec;
+  background:linear-gradient(115deg, #e7f3e4 0%, #f8fbf7 48%, #e2efe2 100%);
 }
-.hero-bg-right{
+.hero-art-left,.hero-art-right{
   position:absolute;
-  inset:0;
-  z-index:-3;
-  background-position:right center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  opacity:.92;
-}
-.hero-bg-left{
-  position:absolute;
-  left:-20px;
   top:0;
   bottom:0;
-  width:min(480px, 44vw);
+  height:100%;
+  pointer-events:none;
   z-index:-2;
-  background-position:left center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  -webkit-mask-image:linear-gradient(90deg, #000 58%, transparent 100%);
-  mask-image:linear-gradient(90deg, #000 58%, transparent 100%);
 }
+.hero-art-left{left:0;width:min(420px,38vw)}
+.hero-art-right{right:0;width:min(480px,42vw)}
 .hero-glow{
   position:absolute;
   inset:0;
   z-index:-1;
-  background:radial-gradient(ellipse 46% 74% at 50% 44%, rgba(255,255,255,0.96) 0%, rgba(250,253,249,0.75) 52%, rgba(242,248,240,0.08) 100%);
+  background:radial-gradient(ellipse 52% 78% at 50% 45%, rgba(255,255,255,0.92) 0%, rgba(252,254,251,0.68) 58%, rgba(242,248,240,0) 100%);
 }
 .hero-inner{position:relative;max-width:980px;margin:auto;padding:0 18px}
 .hero h1{
@@ -77,7 +65,6 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   font-size:clamp(16px,2vw,20px);
   font-weight:600;
   line-height:1.38;
-  text-shadow:0 1px 6px rgba(255,255,255,.9);
 }
 
 .trust-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 20px}
@@ -215,7 +202,7 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
   .search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}
   .full{grid-column:auto}
   .hero{padding:32px 0 26px}
-  .hero-bg-left{width:160px;opacity:.5}
+  .hero-art-left,.hero-art-right{opacity:.35;width:50vw}
   .trust-item{min-width:calc(33.333% - 8px);padding:8px 5px;font-size:11px}
   .cat-grid{grid-template-columns:repeat(2,1fr)}
   .map-panel{padding:12px}
@@ -241,8 +228,68 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 </header>
 
 <section class="hero">
-  <div class="hero-bg-right" id="heroRightBg"></div>
-  <div class="hero-bg-left" id="heroLeftBg"></div>
+  <!-- Иллюстрация алых роз и зелени слева -->
+  <svg class="hero-art-left" viewBox="0 0 420 460" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="roseGrad1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ff6b7a"/><stop offset="55%" stop-color="#d92638"/><stop offset="100%" stop-color="#8f111e"/></radialGradient>
+      <radialGradient id="roseGrad2" cx="40%" cy="30%" r="65%"><stop offset="0%" stop-color="#ff8592"/><stop offset="60%" stop-color="#e03142"/><stop offset="100%" stop-color="#9e1422"/></radialGradient>
+      <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4e9a51"/><stop offset="100%" stop-color="#1d592b"/></linearGradient>
+    </defs>
+    <!-- Ветви и листья -->
+    <path d="M-20 450 Q90 290 180 140" stroke="#2a6838" stroke-width="6" fill="none"/>
+    <path d="M10 380 Q130 330 230 260" stroke="#367a44" stroke-width="5" fill="none"/>
+    <ellipse cx="145" cy="185" rx="46" ry="22" transform="rotate(-28 145 185)" fill="url(#leafGrad)" opacity=".9"/>
+    <ellipse cx="195" cy="245" rx="50" ry="24" transform="rotate(18 195 245)" fill="url(#leafGrad)" opacity=".85"/>
+    <ellipse cx="95" cy="310" rx="54" ry="25" transform="rotate(-15 95 310)" fill="url(#leafGrad)" opacity=".9"/>
+    <ellipse cx="165" cy="360" rx="48" ry="22" transform="rotate(24 165 360)" fill="url(#leafGrad)" opacity=".85"/>
+    <ellipse cx="50" cy="130" rx="44" ry="20" transform="rotate(-40 50 130)" fill="url(#leafGrad)" opacity=".85"/>
+    <!-- Крупные розы -->
+    <g transform="translate(88,165)">
+      <circle r="48" fill="url(#roseGrad1)"/>
+      <path d="M-28 -10 C-10 -35, 25 -30, 30 -5 C35 20, 5 35, -20 22 C-35 12, -32 -15, -10 -18 C8 -20, 18 -5, 10 10 C3 20, -14 14, -12 0" fill="none" stroke="#ffd1d6" stroke-width="3" opacity=".75"/>
+    </g>
+    <g transform="translate(178,125)">
+      <circle r="38" fill="url(#roseGrad2)"/>
+      <path d="M-20 -8 C-6 -26, 18 -22, 22 -4 C26 14, 4 26, -15 16 C-24 8, -22 -12, -6 -13" fill="none" stroke="#ffe0e3" stroke-width="2.5" opacity=".8"/>
+    </g>
+    <g transform="translate(45,260)">
+      <circle r="54" fill="url(#roseGrad1)"/>
+      <path d="M-32 -12 C-12 -40, 28 -34, 34 -6 C40 22, 6 40, -24 25 C-40 14, -36 -18, -12 -20 C10 -22, 20 -6, 12 12" fill="none" stroke="#ffc2c9" stroke-width="3.2" opacity=".75"/>
+    </g>
+    <g transform="translate(135,295)">
+      <circle r="42" fill="url(#roseGrad2)"/>
+      <path d="M-22 -8 C-8 -28, 20 -24, 24 -4 C28 16, 4 28, -16 18" fill="none" stroke="#ffd6db" stroke-width="2.6" opacity=".8"/>
+    </g>
+    <g transform="translate(65,385)">
+      <circle r="46" fill="url(#roseGrad1)"/>
+      <path d="M-25 -10 C-8 -32, 22 -26, 26 -4 C30 18, 4 32, -18 20" fill="none" stroke="#ffc7ce" stroke-width="2.8" opacity=".75"/>
+    </g>
+  </svg>
+
+  <!-- Иллюстрация светлой теплицы и пышных гортензий справа -->
+  <svg class="hero-art-right" viewBox="0 0 480 460" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="glassGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c9e6d8" stop-opacity=".75"/><stop offset="100%" stop-color="#eaf5ec" stop-opacity=".35"/></linearGradient>
+      <radialGradient id="hydrangea1" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#d9eef7"/><stop offset="100%" stop-color="#9ec9de"/></radialGradient>
+      <radialGradient id="hydrangea2" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff5f8"/><stop offset="65%" stop-color="#f5c6d6"/><stop offset="100%" stop-color="#d98ba6"/></radialGradient>
+    </defs>
+    <!-- Каркас теплицы на заднем плане -->
+    <polygon points="180,120 350,35 500,115 500,420 180,420" fill="url(#glassGrad)" stroke="#73a683" stroke-width="3"/>
+    <line x1="350" y1="35" x2="350" y2="420" stroke="#73a683" stroke-width="3"/>
+    <line x1="265" y1="78" x2="265" y2="420" stroke="#8ab898" stroke-width="2"/>
+    <line x1="425" y1="75" x2="425" y2="420" stroke="#8ab898" stroke-width="2"/>
+    <line x1="180" y1="160" x2="500" y2="160" stroke="#8ab898" stroke-width="2"/>
+    <line x1="180" y1="240" x2="500" y2="240" stroke="#8ab898" stroke-width="2"/>
+    <!-- Пышная зелень и шапки гортензий на переднем плане -->
+    <ellipse cx="320" cy="360" rx="140" ry="85" fill="#3b8247" opacity=".85"/>
+    <ellipse cx="410" cy="320" rx="110" ry="75" fill="#2a6838" opacity=".9"/>
+    <circle cx="300" cy="295" r="46" fill="url(#hydrangea1)"/>
+    <circle cx="375" cy="265" r="52" fill="url(#hydrangea2)"/>
+    <circle cx="435" cy="315" r="48" fill="url(#hydrangea1)"/>
+    <circle cx="345" cy="355" r="50" fill="url(#hydrangea2)"/>
+    <circle cx="245" cy="365" r="40" fill="url(#hydrangea1)"/>
+  </svg>
+
   <div class="hero-glow"></div>
   <div class="hero-inner">
     <h1>Ярмарка растений России</h1>
@@ -363,20 +410,6 @@ const H0 = "http" + "://";
   if (icon) icon.href = "data:image/svg+xml," + svg;
 })();
 
-// Фоновые изображения для обложки (розы слева + теплица и цветы справа, стабильный сервер)
-(function(){
-  const rightBg = document.getElementById("heroRightBg");
-  const leftBg = document.getElementById("heroLeftBg");
-  if (rightBg) {
-    const greenhouseUrl = H + "upload.wikimedia" + ".org/wikipedia/commons/thumb/4/4e/Greenhouse_flowers.jpg/1280px-Greenhouse_flowers.jpg";
-    rightBg.style.backgroundImage = `url("${greenhouseUrl}")`;
-  }
-  if (leftBg) {
-    const rosesUrl = H + "upload.wikimedia" + ".org/wikipedia/commons/thumb/e/e6/Red_rose_flower.jpg/800px-Red_rose_flower.jpg";
-    leftBg.style.backgroundImage = `url("${rosesUrl}")`;
-  }
-})();
-
 function loadCss(href) {
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -421,7 +454,6 @@ function loadScript(src) {
     element.className = "status " + type;
   }
 
-  // Отправка уведомления в Telegram
   function telegramNotify(subject, data) {
     const labels = {
       name: "Компания / питомник",
@@ -627,7 +659,6 @@ function loadScript(src) {
     });
   });
 
-  // Быстрый выбор категории из зелёной полосы под обложкой
   document.querySelectorAll("[data-quick-cat]").forEach(btn => {
     btn.addEventListener("click", () => {
       const cat = btn.getAttribute("data-quick-cat");
