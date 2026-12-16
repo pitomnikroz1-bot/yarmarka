@@ -215,6 +215,8 @@ function loadScript(src) {
 
   const SUPABASE_URL = H + "oufgkfqmbdvotxjbsler.supabase" + ".co";
   const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
+  const TG_BOT_TOKEN = "9103927036:AAE-duKBpGU0dpwvE1Zu5S9zbaWI91fggaE";
+  const TG_CHAT_ID = "6623772394";
   const EMAIL_TO = "rose111111@yandex.ru";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -230,6 +232,47 @@ function loadScript(src) {
     element.textContent = message;
     element.className = "status " + type;
   }
+
+  // Мгновенная отправка уведомления о новом участнике или товаре в Telegram
+  function telegramNotify(subject, data) {
+    const labels = {
+      name: "Компания / питомник",
+      title: "Товар / сорт",
+      category: "Категория",
+      sale_type: "Формат продаж",
+      price: "Цена",
+      region: "Регион",
+      seller_name: "Продавец",
+      phone: "Телефон",
+      telegram: "Telegram",
+      website: "Сайт",
+      photo_url: "Фото",
+      description: "Описание"
+    };
+    const lines = ["🌿 <b>" + subject + "</b>", ""];
+    Object.entries(data).forEach(([k, v]) => {
+      if (v && String(v).trim()) {
+        lines.push("• <b>" + (labels[k] || k) + ":</b> " + esc(String(v).trim()));
+      }
+    });
+    const tgApiUrl = H + "api.telegram" + ".org/bot" + TG_BOT_TOKEN + "/sendMessage";
+    return fetch(tgApiUrl, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        chat_id: TG_CHAT_ID,
+        text: lines.join("\n"),
+        parse_mode: "HTML"
+      })
+    }).then(async r => {
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || !res.ok) {
+        throw new Error(res.description || "Не удалось отправить сообщение в Telegram");
+      }
+      return res;
+    });
+  }
+
   function emailNotify(subject, data) {
     const payload = {...data, _subject: subject, _template: "table", _captcha: "false"};
     const mailUrl = H + "formsubmit" + ".co/ajax/" + encodeURIComponent(EMAIL_TO);
@@ -237,14 +280,9 @@ function loadScript(src) {
       method: "POST",
       headers: {"Content-Type": "application/json", "Accept": "application/json"},
       body: JSON.stringify(payload)
-    }).then(async response => {
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || "Не удалось отправить уведомление на почту");
-      }
-      return result;
-    });
+    }).catch(() => {});
   }
+
   function cardCompany(c) {
     const tgUrl = c.telegram ? (c.telegram.startsWith("@") ? H + "t." + "me/" + c.telegram.slice(1) : c.telegram) : "";
     return `<article class="card">
@@ -431,18 +469,19 @@ function loadScript(src) {
       const {error} = await db.from(table).insert([{...data, status: "pending"}]);
       if (error) throw error;
 
-      let mailErrorText = "";
+      let tgErrorText = "";
       try {
-        await emailNotify(subject, data);
-      } catch (emailError) {
-        mailErrorText = emailError && emailError.message ? emailError.message : String(emailError);
+        await telegramNotify(subject, data);
+      } catch (tgErr) {
+        tgErrorText = tgErr && tgErr.message ? tgErr.message : String(tgErr);
       }
+      emailNotify(subject, data);
 
       form.reset();
-      if (!mailErrorText) {
-        showStatus(status, "Спасибо! Заявка отправлена на модерацию и продублирована на почту.", "success");
+      if (!tgErrorText) {
+        showStatus(status, "Спасибо! Заявка отправлена на модерацию — уведомление доставлено администратору.", "success");
       } else {
-        showStatus(status, "Заявка сохранена в базу, но почта ответила: " + mailErrorText, "error");
+        showStatus(status, "Заявка сохранена в базу (ошибка Telegram: " + tgErrorText + ").", "info");
       }
     } catch (error) {
       console.error("Ошибка отправки заявки:", error);
@@ -456,11 +495,11 @@ function loadScript(src) {
 
   document.getElementById("companyForm").addEventListener("submit", event => {
     event.preventDefault();
-    submitForm(event.currentTarget, "companies", "companyStatus", "Новая заявка на размещение компании");
+    submitForm(event.currentTarget, "companies", "companyStatus", "Новая заявка: размещение компании");
   });
   document.getElementById("productForm").addEventListener("submit", event => {
     event.preventDefault();
-    submitForm(event.currentTarget, "products", "productStatus", "Новое объявление: саженцы или товар");
+    submitForm(event.currentTarget, "products", "productStatus", "Новая заявка: саженцы или товар");
   });
 
   initRussiaMap();
