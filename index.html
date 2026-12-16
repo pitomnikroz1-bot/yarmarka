@@ -10,7 +10,6 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 
-/* Верхняя шапка */
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .wrap{max-width:1180px;margin:auto;padding:0 18px}
 .nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
@@ -23,7 +22,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s ease}
 .btn:hover{background:var(--green2)}
 
-/* Светлая обложка с розами слева, теплицей справа и светлым центром */
+/* Светлая обложка с розами слева и теплицей справа */
 .hero{
   position:relative;
   isolation:isolate;
@@ -80,7 +79,6 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   line-height:1.38;
 }
 
-/* 3 плашки преимуществ в центре */
 .trust-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 20px}
 .trust-item{
   min-width:142px;
@@ -116,7 +114,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.97);padding:11px;border-radius:14px;max-width:940px;margin:auto;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.12)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
 
-/* Тёмно-зелёная панель иконок категорий как на образце */
+/* Зелёная панель иконок категорий */
 .cat-strip{
   background:linear-gradient(180deg,#1a5633,#134327);
   color:#fff;
@@ -404,7 +402,7 @@ function loadScript(src) {
 
   const SUPABASE_URL = H + "oufgkfqmbdvotxjbsler.supabase" + ".co";
   const SUPABASE_ANON_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
-  const TG_BOT_TOKEN = "9103927036:AAE-duKBpGU0dpwvE1Zu5S9zbaWI91fggaE";
+  const TG_BOT_TOKEN = "9103927036:AAG7UGOY9RlEGIvgpDJYihGGmhuTiOp8r1c";
   const TG_CHAT_ID = "6623772394";
   const EMAIL_TO = "rose111111@yandex.ru";
   const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
