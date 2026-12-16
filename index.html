@@ -22,7 +22,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:11px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s ease}
 .btn:hover{background:var(--green2)}
 
-/* Светлая обложка с розами слева и теплицей справа */
+/* Светлая обложка с яркими розами слева и теплицей справа */
 .hero{
   position:relative;
   isolation:isolate;
@@ -39,26 +39,26 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   background-position:right center;
   background-size:cover;
   background-repeat:no-repeat;
-  opacity:.85;
+  opacity:.92;
 }
 .hero-bg-left{
   position:absolute;
-  left:-30px;
+  left:-20px;
   top:0;
   bottom:0;
-  width:min(460px, 42vw);
+  width:min(480px, 44vw);
   z-index:-2;
   background-position:left center;
   background-size:cover;
   background-repeat:no-repeat;
-  -webkit-mask-image:linear-gradient(90deg, #000 55%, transparent 100%);
-  mask-image:linear-gradient(90deg, #000 55%, transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg, #000 58%, transparent 100%);
+  mask-image:linear-gradient(90deg, #000 58%, transparent 100%);
 }
 .hero-glow{
   position:absolute;
   inset:0;
   z-index:-1;
-  background:radial-gradient(ellipse 56% 78% at 50% 44%, rgba(255,255,255,0.95) 0%, rgba(250,253,249,0.82) 55%, rgba(242,248,240,0.28) 100%);
+  background:radial-gradient(ellipse 46% 74% at 50% 44%, rgba(255,255,255,0.96) 0%, rgba(250,253,249,0.75) 52%, rgba(242,248,240,0.08) 100%);
 }
 .hero-inner{position:relative;max-width:980px;margin:auto;padding:0 18px}
 .hero h1{
@@ -68,15 +68,16 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   letter-spacing:-.02em;
   color:#17472a;
   margin:0 0 12px;
-  text-shadow:0 1px 0 rgba(255,255,255,.9);
+  text-shadow:0 1px 0 rgba(255,255,255,.95);
 }
 .hero-sub{
   max-width:620px;
   margin:0 auto 22px;
-  color:#2b4c37;
+  color:#234430;
   font-size:clamp(16px,2vw,20px);
-  font-weight:500;
+  font-weight:600;
   line-height:1.38;
+  text-shadow:0 1px 6px rgba(255,255,255,.9);
 }
 
 .trust-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 20px}
@@ -85,12 +86,12 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   padding:10px 14px;
   border:1px solid #d5e2d5;
   border-radius:12px;
-  background:rgba(255,255,255,.95);
+  background:rgba(255,255,255,.96);
   color:#1c472c;
   font-size:13px;
   font-weight:700;
   line-height:1.25;
-  box-shadow:0 6px 18px rgba(20,55,34,.08);
+  box-shadow:0 6px 18px rgba(20,55,34,.1);
 }
 .trust-item svg{width:24px;height:24px;display:block;margin:0 auto 5px;color:#1b6b3a}
 
@@ -105,13 +106,13 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
   font-size:16px;
   font-weight:700;
   text-decoration:none;
-  box-shadow:0 8px 20px rgba(23,82,46,.28);
+  box-shadow:0 8px 20px rgba(23,82,46,.3);
   margin-bottom:22px;
   transition:transform .15s ease,box-shadow .15s ease;
 }
-.hero-cta:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(23,82,46,.35)}
+.hero-cta:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(23,82,46,.38)}
 
-.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.97);padding:11px;border-radius:14px;max-width:940px;margin:auto;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.12)}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.97);padding:11px;border-radius:14px;max-width:940px;margin:auto;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.14)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
 
 /* Зелёная панель иконок категорий */
@@ -214,7 +215,7 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
   .search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}
   .full{grid-column:auto}
   .hero{padding:32px 0 26px}
-  .hero-bg-left{width:160px;opacity:.45}
+  .hero-bg-left{width:160px;opacity:.5}
   .trust-item{min-width:calc(33.333% - 8px);padding:8px 5px;font-size:11px}
   .cat-grid{grid-template-columns:repeat(2,1fr)}
   .map-panel{padding:12px}
@@ -362,16 +363,16 @@ const H0 = "http" + "://";
   if (icon) icon.href = "data:image/svg+xml," + svg;
 })();
 
-// Фоновые изображения для обложки (розы слева + теплица и цветы справа)
+// Фоновые изображения для обложки (розы слева + теплица и цветы справа, стабильный сервер)
 (function(){
   const rightBg = document.getElementById("heroRightBg");
   const leftBg = document.getElementById("heroLeftBg");
   if (rightBg) {
-    const greenhouseUrl = H + "images.unsplash" + ".com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1800&q=80";
+    const greenhouseUrl = H + "upload.wikimedia" + ".org/wikipedia/commons/thumb/4/4e/Greenhouse_flowers.jpg/1280px-Greenhouse_flowers.jpg";
     rightBg.style.backgroundImage = `url("${greenhouseUrl}")`;
   }
   if (leftBg) {
-    const rosesUrl = H + "images.unsplash" + ".com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80";
+    const rosesUrl = H + "upload.wikimedia" + ".org/wikipedia/commons/thumb/e/e6/Red_rose_flower.jpg/800px-Red_rose_flower.jpg";
     leftBg.style.backgroundImage = `url("${rosesUrl}")`;
   }
 })();
