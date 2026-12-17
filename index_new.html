@@ -284,6 +284,8 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   }
   function plantImage(category,name=""){
     const value=`${category||""} ${name||""}`.toLowerCase();
+    const companyName=String(name||"").toLowerCase().replace(/[\s_-]/g,"");
+    if(companyName.includes("сибгарден")||companyName.includes("sibgarden"))return "images/sibgarden.webp";
     if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.webp";
     if(value.includes("роз"))return "images/plant-roses.jpg";
     if(value.includes("хвой"))return "images/plant-conifers.jpg";
