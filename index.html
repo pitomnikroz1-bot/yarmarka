@@ -50,13 +50,6 @@ input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);
 .map-heading h2{margin:0;color:#214b32}
 .map-heading p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .map-frame{display:block;width:100%;height:380px;border:0;border-radius:13px;overflow:hidden;background:#e8efe7;z-index:0}
-.map-note{font-size:12px;color:var(--muted);margin:10px 2px 0}
-.map-empty{padding:12px 14px;background:#f3f7f2;border-radius:10px;color:#42634b;font-size:14px;margin-top:10px}
-.map-participants{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:12px 18px}
-.map-participant{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.map-participant strong{display:block;color:#17472a;margin-bottom:4px}
-.map-participant p{margin:3px 0;color:var(--muted);font-size:13px}
-.map-participant a{display:inline-block;margin-top:6px;color:var(--green);font-size:13px;font-weight:650}
 main{padding-top:20px;padding-bottom:45px}
 .tabs{display:flex;gap:9px;overflow:auto;padding:4px 0 18px}
 .tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:30px;padding:9px 15px;cursor:pointer;font-weight:650;color:var(--ink)}
@@ -107,7 +100,7 @@ footer{background:#1e3025;color:#dce8df;padding:25px;text-align:center;font-size
 .map-panel{border:1px solid #e1cc91;border-radius:18px;background:linear-gradient(135deg,#fffdf5,#f7f1df);box-shadow:0 8px 26px rgba(80,67,30,.09)}
 .map-section.wrap{width:100%;max-width:none;padding-left:0;padding-right:0}
 .map-panel{padding-left:0;padding-right:0;border-radius:0}
-.map-heading,.map-empty,.map-note{margin-left:18px;margin-right:18px}
+.map-heading{margin-left:18px;margin-right:18px}
 .map-frame{border-radius:0}
 .map-heading h2,.section-head h2,.formbox h2{font-family:Georgia,'Times New Roman',serif;color:#17472a}
 .card,.formbox{border-color:#e4d5ad;box-shadow:0 6px 20px rgba(40,70,42,.08)}
@@ -247,9 +240,6 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <section class="map-section wrap" id="russia-map-section"><div class="map-panel">
 <div class="map-heading"><div><h2>Карта питомников и теплиц России</h2><p>Найдите производителей и продавцов растений в вашем регионе</p></div><span class="pill">Интерактивная карта</span></div>
 <iframe id="russiaMap" class="map-frame" title="Карта Яндекса" src="https://yandex.ru/map-widget/v1/?ll=96.0%2C61.5&amp;z=3&amp;l=map" loading="lazy" allowfullscreen></iframe>
-<div id="mapEmpty" class="map-empty">Одобренные участники появятся в списке здесь после публикации.</div>
-<div id="mapParticipants" class="map-participants" aria-live="polite"></div>
-<p class="map-note">Список участников зависит от выбранных фильтров каталога. Откройте адрес в Яндекс.Картах по ссылке рядом с участником.</p>
 </div></section>
 
 <main class="wrap" id="catalogSection">
@@ -323,16 +313,6 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
 
   const regions=[{keys:["новосибир"],name:"Новосибирская область",lat:55.0084,lng:82.9357},{keys:["алтайский край","барнаул"],name:"Алтайский край",lat:53.3474,lng:83.7784},{keys:["республика алтай","горно-алтайск"],name:"Республика Алтай",lat:51.9581,lng:85.9603},{keys:["краснодар"],name:"Краснодарский край",lat:45.0355,lng:38.9753},{keys:["москов","москва"],name:"Московская область / Москва",lat:55.7558,lng:37.6173},{keys:["свердлов","екатеринбург"],name:"Свердловская область",lat:56.8389,lng:60.6057},{keys:["ленинград","санкт-петербург","петербург"],name:"Ленинградская область / Санкт-Петербург",lat:59.9386,lng:30.3141},{keys:["татарстан","казань"],name:"Республика Татарстан",lat:55.7961,lng:49.1064},{keys:["ростов"],name:"Ростовская область",lat:47.2357,lng:39.7015},{keys:["кемеров","кузбасс","новокузнецк"],name:"Кемеровская область",lat:55.3547,lng:86.0873},{keys:["омск"],name:"Омская область",lat:54.9885,lng:73.3242},{keys:["томск"],name:"Томская область",lat:56.4846,lng:84.9476},{keys:["иркутск"],name:"Иркутская область",lat:52.2864,lng:104.2807},{keys:["красноярск"],name:"Красноярский край",lat:56.0153,lng:92.8932},{keys:["примор","владивосток"],name:"Приморский край",lat:43.1155,lng:131.8855},{keys:["хабаровск"],name:"Хабаровский край",lat:48.4802,lng:135.0719},{keys:["башкортостан","уфа"],name:"Республика Башкортостан",lat:54.7388,lng:55.9721},{keys:["челябин"],name:"Челябинская область",lat:55.1644,lng:61.4368},{keys:["перм"],name:"Пермский край",lat:58.0105,lng:56.2502},{keys:["воронеж"],name:"Воронежская область",lat:51.6608,lng:39.2003},{keys:["самар"],name:"Самарская область",lat:53.1959,lng:50.1002},{keys:["нижегород","нижний новгород"],name:"Нижегородская область",lat:56.2965,lng:43.9361},{keys:["тюмен"],name:"Тюменская область",lat:57.1522,lng:65.5272},{keys:["оренбург"],name:"Оренбургская область",lat:51.7682,lng:55.0969}];
   function initMap(){}
-  function updateMap(list){
-    const companies=list||[];
-    document.getElementById("mapEmpty").style.display=companies.length?"none":"block";
-    document.getElementById("mapParticipants").innerHTML=companies.map(c=>{
-      const location=String(c.address||c.region||"Россия").trim();
-      const mapUrl=H+"yandex"+".ru/maps/?text="+encodeURIComponent(location);
-      return `<article class="map-participant"><strong>${esc(c.name)}</strong><p>${esc(c.category||"Компания")}</p><p>${esc(c.address||c.region||"Адрес не указан")}</p><a href="${esc(mapUrl)}" target="_blank" rel="noopener">Открыть на Яндекс.Картах</a></article>`;
-    }).join("");
-  }
-
   async function loadCatalog(){
     const root=document.getElementById("catalog"),cnt=document.getElementById("counter"),kind=document.getElementById("kind").value,q=document.getElementById("q").value.trim(),reg=document.getElementById("region").value;
     root.innerHTML='<p class="muted">Загружаем каталог…</p>';cnt.textContent="";
@@ -355,7 +335,6 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
         items.push(...(data||[]).map(i=>({...i,_type:"product"})));
       }
       items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
-      updateMap(items.filter(i=>i._type==="company"));
       cnt.textContent=`Найдено: ${items.length}`;
       document.getElementById("listTitle").textContent=kind==="company"?"Компании":kind==="product"?"Саженцы и товары":"Каталог";
       root.innerHTML=items.length?items.map(i=>i._type==="company"?cardCompany(i):cardProduct(i)).join(""):'<div class="empty-state"><strong>Пока нет опубликованных объявлений</strong><br>Станьте первым — добавьте компанию или товар через формы ниже.</div>';
