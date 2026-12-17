@@ -254,18 +254,18 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <div class="grid" id="catalog"><p class="muted">Загружаем каталог…</p></div>
 
 <section class="forms" id="forms">
-<div class="formbox"><h2>Разместить компанию</h2><p>Заполните карточку организации. После проверки модератором компания появится в общем каталоге и на карте регионов.</p>
+<div class="formbox"><h2>Разместить компанию</h2><p>Заполните карточку организации. После проверки модератором компания появится в общем каталоге и на карте регионов. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
 <form id="companyForm" class="formgrid">
 <input class="full" name="name" placeholder="Название компании или питомника *" required>
 <select name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
 <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
-<input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
+<input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
 </form><div class="status" id="companyStatus" aria-live="polite"></div></div>
 
-<div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите название культуры или сорта, регион и контакты продавца. Объявление будет опубликовано после модерации.</p>
+<div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
 <form id="productForm" class="formgrid">
 <input name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
-<input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="photo_url" type="url" placeholder="Ссылка на фото товара (необязательно)"><textarea class="full" name="description" rows="3" placeholder="Описание, возраст, размер, наличие *" required></textarea><button class="btn full" type="submit">Добавить товар</button>
+<input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required><input class="full" name="photo_url" type="url" placeholder="Ссылка на фото товара (необязательно)"><textarea class="full" name="description" rows="3" placeholder="Описание, возраст, размер, наличие *" required></textarea><button class="btn full" type="submit">Добавить товар</button>
 </form><div class="status" id="productStatus" aria-live="polite"></div></div>
 </section>
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
@@ -290,7 +290,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
 
   function telegramNotify(subj,data){
-    const L={name:"Компания",title:"Товар",category:"Категория",sale_type:"Формат",price:"Цена",region:"Регион",address:"Адрес",seller_name:"Продавец",phone:"Телефон",telegram:"Telegram",website:"Сайт",photo_url:"Фото",description:"Описание"};
+    const L={name:"Компания",title:"Товар",category:"Категория",sale_type:"Формат",price:"Цена",region:"Регион",address:"Адрес",contact_email:"E-mail заявителя",seller_name:"Продавец",phone:"Телефон",telegram:"Telegram",website:"Сайт",photo_url:"Фото",description:"Описание"};
     const lines=["🌿 <b>"+subj+"</b>",""];
     Object.entries(data).forEach(([k,v])=>{if(v&&String(v).trim())lines.push("• <b>"+(L[k]||k)+":</b> "+esc(String(v).trim()))});
     return fetch(H+"api.telegram"+".org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_ID,text:lines.join("\n"),parse_mode:"HTML"})}).then(async r=>{const res=await r.json().catch(()=>({}));if(!r.ok||!res.ok)throw new Error(res.description||"Ошибка Telegram");return res});
