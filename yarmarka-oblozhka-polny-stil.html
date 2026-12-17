@@ -203,19 +203,13 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
 (async function startApp(){
   await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js");
   const db=window.supabase.createClient(H+"oufgkfqmbdvotxjbsler.supabase"+".co","sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
-  const TG_TOKEN="9103927036:AAG7UGOY9RlEGIvgpDJYihGGmhuTiOp8r1c",TG_ID="6623772394",EMAIL_TO="rose111111@yandex.ru";
+  const EMAIL_TO="rose111111@yandex.ru";
   let activeCategory="",searchTimer=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const cleanPhone=v=>String(v||"").replace(/[^\d+]/g,"");
   const formObject=f=>Object.fromEntries(new FormData(f).entries());
   const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
 
-  function telegramNotify(subj,data){
-    const L={name:"Компания",title:"Товар",category:"Категория",sale_type:"Формат",price:"Цена",region:"Регион",address:"Адрес",contact_email:"E-mail заявителя",seller_name:"Продавец",phone:"Телефон",telegram:"Telegram",website:"Сайт",photo_url:"Фото",description:"Описание"};
-    const lines=["🌿 <b>"+subj+"</b>",""];
-    Object.entries(data).forEach(([k,v])=>{if(v&&String(v).trim())lines.push("• <b>"+(L[k]||k)+":</b> "+esc(String(v).trim()))});
-    return fetch(H+"api.telegram"+".org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_ID,text:lines.join("\n"),parse_mode:"HTML"})}).then(async r=>{const res=await r.json().catch(()=>({}));if(!r.ok||!res.ok)throw new Error(res.description||"Ошибка Telegram");return res});
-  }
   function emailNotify(subj,data){
     return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{});
   }
@@ -296,11 +290,9 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
     btn.disabled=true;btn.textContent="Отправляем…";showStatus(st,"Сохраняем заявку…","info");
     try{
       const{error}=await db.from(table).insert([{...data,status:"pending"}]);if(error)throw error;
-      let tgErr="";
-      try{await telegramNotify(subj,data)}catch(e){tgErr=e&&e.message?e.message:String(e)}
       emailNotify(subj,data);
       form.reset();
-      showStatus(st,tgErr?`Заявка сохранена в базу (ошибка Telegram: ${tgErr}).`:"Спасибо! Заявка отправлена на модерацию — уведомление доставлено администратору.",tgErr?"info":"success");
+      showStatus(st,"Спасибо! Заявка отправлена на модерацию.","success");
     }catch(e){
       showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error");
     }finally{
