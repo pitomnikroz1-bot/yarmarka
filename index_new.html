@@ -239,7 +239,7 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <input class="full" name="name" placeholder="Название компании или питомника *" required>
 <select name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
 <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
-<input name="region" placeholder="Регион и город *" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
+<input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
 </form><div class="status" id="companyStatus" aria-live="polite"></div></div>
 
 <div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите название культуры или сорта, регион и контакты продавца. Объявление будет опубликовано после модерации.</p>
@@ -270,7 +270,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
 
   function telegramNotify(subj,data){
-    const L={name:"Компания",title:"Товар",category:"Категория",sale_type:"Формат",price:"Цена",region:"Регион",seller_name:"Продавец",phone:"Телефон",telegram:"Telegram",website:"Сайт",photo_url:"Фото",description:"Описание"};
+    const L={name:"Компания",title:"Товар",category:"Категория",sale_type:"Формат",price:"Цена",region:"Регион",address:"Адрес",seller_name:"Продавец",phone:"Телефон",telegram:"Telegram",website:"Сайт",photo_url:"Фото",description:"Описание"};
     const lines=["🌿 <b>"+subj+"</b>",""];
     Object.entries(data).forEach(([k,v])=>{if(v&&String(v).trim())lines.push("• <b>"+(L[k]||k)+":</b> "+esc(String(v).trim()))});
     return fetch(H+"api.telegram"+".org/bot"+TG_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_ID,text:lines.join("\n"),parse_mode:"HTML"})}).then(async r=>{const res=await r.json().catch(()=>({}));if(!r.ok||!res.ok)throw new Error(res.description||"Ошибка Telegram");return res});
@@ -280,7 +280,9 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   }
   function cardCompany(c){
     const tg=c.telegram?(c.telegram.startsWith("@")?H+"t."+"me/"+c.telegram.slice(1):c.telegram):"";
-    return `<article class="card"><div class="cover">🌳</div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div><p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
+    const address=String(c.address||"").trim();
+    const yandexAddress=address?H+"yandex"+".ru/maps/?text="+encodeURIComponent(address):H+"yandex"+".ru/maps/?text="+encodeURIComponent(c.region||"Россия");
+    return `<article class="card"><div class="cover">🌳</div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
   }
   function cardProduct(p){
     return `<article class="card"><div class="cover">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.innerHTML='🌱'">`:"🌱"}</div><div class="cardbody"><span class="pill">${esc(p.category)}</span><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
@@ -289,7 +291,15 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   const regions=[{keys:["новосибир"],name:"Новосибирская область",lat:55.0084,lng:82.9357},{keys:["алтайский край","барнаул"],name:"Алтайский край",lat:53.3474,lng:83.7784},{keys:["республика алтай","горно-алтайск"],name:"Республика Алтай",lat:51.9581,lng:85.9603},{keys:["краснодар"],name:"Краснодарский край",lat:45.0355,lng:38.9753},{keys:["москов","москва"],name:"Московская область / Москва",lat:55.7558,lng:37.6173},{keys:["свердлов","екатеринбург"],name:"Свердловская область",lat:56.8389,lng:60.6057},{keys:["ленинград","санкт-петербург","петербург"],name:"Ленинградская область / Санкт-Петербург",lat:59.9386,lng:30.3141},{keys:["татарстан","казань"],name:"Республика Татарстан",lat:55.7961,lng:49.1064},{keys:["ростов"],name:"Ростовская область",lat:47.2357,lng:39.7015},{keys:["кемеров","кузбасс","новокузнецк"],name:"Кемеровская область",lat:55.3547,lng:86.0873},{keys:["омск"],name:"Омская область",lat:54.9885,lng:73.3242},{keys:["томск"],name:"Томская область",lat:56.4846,lng:84.9476},{keys:["иркутск"],name:"Иркутская область",lat:52.2864,lng:104.2807},{keys:["красноярск"],name:"Красноярский край",lat:56.0153,lng:92.8932},{keys:["примор","владивосток"],name:"Приморский край",lat:43.1155,lng:131.8855},{keys:["хабаровск"],name:"Хабаровский край",lat:48.4802,lng:135.0719},{keys:["башкортостан","уфа"],name:"Республика Башкортостан",lat:54.7388,lng:55.9721},{keys:["челябин"],name:"Челябинская область",lat:55.1644,lng:61.4368},{keys:["перм"],name:"Пермский край",lat:58.0105,lng:56.2502},{keys:["воронеж"],name:"Воронежская область",lat:51.6608,lng:39.2003},{keys:["самар"],name:"Самарская область",lat:53.1959,lng:50.1002},{keys:["нижегород","нижний новгород"],name:"Нижегородская область",lat:56.2965,lng:43.9361},{keys:["тюмен"],name:"Тюменская область",lat:57.1522,lng:65.5272},{keys:["оренбург"],name:"Оренбургская область",lat:51.7682,lng:55.0969}];
   function initMap(){}
   function updateMap(list){
-    document.getElementById("mapEmpty").style.display=(list||[]).length?"none":"block";
+    const companies=list||[];
+    document.getElementById("mapEmpty").style.display=companies.length?"none":"block";
+    const address=companies.map(c=>String(c.address||"").trim()).find(Boolean);
+    const map=document.getElementById("russiaMap");
+    if(map&&address){
+      map.src="https://yandex.ru/map-widget/v1/?text="+encodeURIComponent(address)+"&l=map";
+    }else if(map){
+      map.src="https://yandex.ru/map-widget/v1/?ll=96.0%2C61.5&z=3&l=map";
+    }
   }
 
   async function loadCatalog(){
@@ -301,7 +311,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
         let r=db.from("companies").select("*").eq("status","approved").order("created_at",{ascending:false});
         if(activeCategory)r=r.eq("category",activeCategory);
         if(reg)r=r.ilike("region",`%${reg}%`);
-        if(q)r=r.or(`name.ilike.%${q}%,description.ilike.%${q}%,region.ilike.%${q}%`);
+        if(q)r=r.or(`name.ilike.%${q}%,description.ilike.%${q}%,region.ilike.%${q}%,address.ilike.%${q}%`);
         const{data,error}=await r;if(error)throw error;
         items.push(...(data||[]).map(i=>({...i,_type:"company"})));
       }
