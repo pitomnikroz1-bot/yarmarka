@@ -221,7 +221,7 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 
 <section class="map-section wrap" id="russia-map-section"><div class="map-panel">
 <div class="map-heading"><div><h2>Карта питомников и теплиц России</h2><p>Найдите производителей и продавцов растений в вашем регионе</p></div><span class="pill">Интерактивная карта</span></div>
-<div id="russiaMap" class="map-frame"></div>
+<iframe id="russiaMap" class="map-frame" title="Карта Яндекса" src="https://yandex.ru/map-widget/v1/?ll=96.0%2C61.5&amp;z=3&amp;l=map" loading="lazy" allowfullscreen></iframe>
 <div id="mapEmpty" class="map-empty">На карте отображаются отметки одобренных организаций. Выберите нужный регион, чтобы посмотреть список участников.</div>
 <p class="map-note">Метки на карте указывают на регион расположения питомника или теплицы. Точные контакты указаны в карточке компании.</p>
 </div></section>
@@ -260,8 +260,7 @@ function loadCss(h){const l=document.createElement("link");l.rel="stylesheet";l.
 function loadScript(s){return new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.body.appendChild(e)})}
 
 (async function startApp(){
-  loadCss(H+"unpkg"+".com/leaflet@1.9.4/dist/leaflet.css");
-  await Promise.all([loadScript(H+"unpkg"+".com/leaflet@1.9.4/dist/leaflet.js"),loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js")]);
+  await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js");
   const db=window.supabase.createClient(H+"oufgkfqmbdvotxjbsler.supabase"+".co","sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
   const TG_TOKEN="9103927036:AAG7UGOY9RlEGIvgpDJYihGGmhuTiOp8r1c",TG_ID="6623772394",EMAIL_TO="rose111111@yandex.ru";
   let activeCategory="",searchTimer=null;
@@ -288,23 +287,9 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   }
 
   const regions=[{keys:["новосибир"],name:"Новосибирская область",lat:55.0084,lng:82.9357},{keys:["алтайский край","барнаул"],name:"Алтайский край",lat:53.3474,lng:83.7784},{keys:["республика алтай","горно-алтайск"],name:"Республика Алтай",lat:51.9581,lng:85.9603},{keys:["краснодар"],name:"Краснодарский край",lat:45.0355,lng:38.9753},{keys:["москов","москва"],name:"Московская область / Москва",lat:55.7558,lng:37.6173},{keys:["свердлов","екатеринбург"],name:"Свердловская область",lat:56.8389,lng:60.6057},{keys:["ленинград","санкт-петербург","петербург"],name:"Ленинградская область / Санкт-Петербург",lat:59.9386,lng:30.3141},{keys:["татарстан","казань"],name:"Республика Татарстан",lat:55.7961,lng:49.1064},{keys:["ростов"],name:"Ростовская область",lat:47.2357,lng:39.7015},{keys:["кемеров","кузбасс","новокузнецк"],name:"Кемеровская область",lat:55.3547,lng:86.0873},{keys:["омск"],name:"Омская область",lat:54.9885,lng:73.3242},{keys:["томск"],name:"Томская область",lat:56.4846,lng:84.9476},{keys:["иркутск"],name:"Иркутская область",lat:52.2864,lng:104.2807},{keys:["красноярск"],name:"Красноярский край",lat:56.0153,lng:92.8932},{keys:["примор","владивосток"],name:"Приморский край",lat:43.1155,lng:131.8855},{keys:["хабаровск"],name:"Хабаровский край",lat:48.4802,lng:135.0719},{keys:["башкортостан","уфа"],name:"Республика Башкортостан",lat:54.7388,lng:55.9721},{keys:["челябин"],name:"Челябинская область",lat:55.1644,lng:61.4368},{keys:["перм"],name:"Пермский край",lat:58.0105,lng:56.2502},{keys:["воронеж"],name:"Воронежская область",lat:51.6608,lng:39.2003},{keys:["самар"],name:"Самарская область",lat:53.1959,lng:50.1002},{keys:["нижегород","нижний новгород"],name:"Нижегородская область",lat:56.2965,lng:43.9361},{keys:["тюмен"],name:"Тюменская область",lat:57.1522,lng:65.5272},{keys:["оренбург"],name:"Оренбургская область",lat:51.7682,lng:55.0969}];
-  let map=null,markers=null;
-  function initMap(){
-    const r=document.getElementById("russiaMap");
-    if(!r||!window.L)return;
-    map=L.map(r,{scrollWheelZoom:false}).setView([61.5,96],3);
-    L.tileLayer(H+"{s}.tile.openstreetmap"+".org/{z}/{x}/{y}.png",{maxZoom:12,attribution:"© OpenStreetMap"}).addTo(map);
-    markers=L.layerGroup().addTo(map);
-    setTimeout(()=>map.invalidateSize(),250);
-  }
+  function initMap(){}
   function updateMap(list){
-    if(!map||!markers)return;
-    markers.clearLayers();
-    const g=new Map();
-    (list||[]).forEach(c=>{const raw=String(c.region||"").toLowerCase(),p=regions.find(x=>x.keys.some(k=>raw.includes(k)));if(!p)return;if(!g.has(p.name))g.set(p.name,{p,items:[]});g.get(p.name).items.push(c)});
-    let tot=0;
-    g.forEach(({p,items})=>{tot+=items.length;const n=items.slice(0,8).map(c=>`<div><b>${esc(c.name)}</b><br><span>${esc(c.category||"Компания")}</span></div>`).join("<hr style='border:0;border-top:1px solid #ddd'>");L.marker([p.lat,p.lng]).addTo(markers).bindPopup(`<strong>${esc(p.name)}</strong><p>Организаций: ${items.length}</p>${n}`)});
-    document.getElementById("mapEmpty").style.display=tot?"none":"block";
+    document.getElementById("mapEmpty").style.display=(list||[]).length?"none":"block";
   }
 
   async function loadCatalog(){
