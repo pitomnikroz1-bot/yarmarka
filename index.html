@@ -298,8 +298,9 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   function emailNotify(subj,data){
     return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{});
   }
-  function plantImage(category){
-    const value=String(category||"").toLowerCase();
+  function plantImage(category,name=""){
+    const value=`${category||""} ${name||""}`.toLowerCase();
+    if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.jpg";
     if(value.includes("роз"))return "images/plant-roses.jpg";
     if(value.includes("хвой"))return "images/plant-conifers.jpg";
     if(value.includes("семен")||value.includes("луков"))return "images/plant-bulbs.jpg";
@@ -311,7 +312,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
     const tg=c.telegram?(c.telegram.startsWith("@")?H+"t."+"me/"+c.telegram.slice(1):c.telegram):"";
     const address=String(c.address||"").trim();
     const yandexAddress=address?H+"yandex"+".ru/maps/?text="+encodeURIComponent(address):H+"yandex"+".ru/maps/?text="+encodeURIComponent(c.region||"Россия");
-    return `<article class="card"><div class="cover"><img src="${plantImage(c.category)}" alt="${esc(c.name)}" loading="lazy"></div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
+    return `<article class="card"><div class="cover"><img src="${plantImage(c.category,c.name)}" alt="${esc(c.name)}" loading="lazy"></div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
   }
   function cardProduct(p){
     return `<article class="card"><div class="cover"><img src="${esc(p.photo_url||plantImage(p.category))}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentElement.innerHTML='🌱'"></div><div class="cardbody"><span class="pill">${esc(p.category)}</span><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
