@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Личный кабинет участника — Ярмарка растений</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#203b2a;background:#f4f7f1;--green:#1b5e36;--line:#dce7dc;--muted:#607267}
+*{box-sizing:border-box}body{margin:0}a{color:var(--green)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.nav{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}.logo{font-weight:750;color:var(--green);text-decoration:none}.wrap{max-width:980px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px #173b2010;margin-bottom:18px}h1,h2{color:#17472a;margin-top:0}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:8px;font:inherit;background:#fff;color:#203b2a}textarea{resize:vertical}.full{grid-column:1/-1}.btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none}.btn.secondary{background:#edf4ed;color:var(--green)}.btn:disabled{opacity:.6;cursor:wait}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:8px;background:#edf4ed;color:#365b41;margin-top:12px;min-height:20px}.notice.error{background:#fff0ee;color:#a22d22}.notice.success{background:#edf7ed;color:#176b37}.listing{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0}.listing h3{margin:0 0 6px}.listing p{margin:4px 0}.listing img{width:120px;height:80px;object-fit:cover;border-radius:7px;float:right}.badge{display:inline-block;background:#edf4ed;border-radius:20px;padding:4px 9px;font-size:12px;margin-left:5px}.hidden{display:none!important}.preview{max-width:180px;max-height:120px;object-fit:cover;border-radius:8px}.stack{display:grid;grid-template-columns:1fr;gap:10px}.small{font-size:12px}@media(max-width:640px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}.wrap{margin:18px auto}}
+</style>
+</head>
+<body>
+<header><div class="nav"><a class="logo" href="index.html">Ярмарка растений</a><a href="index.html">← Вернуться на сайт</a></div></header>
+<main class="wrap">
+  <section id="authPanel" class="panel">
+    <h1>Личный кабинет участника</h1>
+    <p class="muted">Создайте аккаунт, чтобы управлять своими компаниями и объявлениями. Для входа используйте e-mail и пароль.</p>
+    <form id="authForm" class="formgrid">
+      <input class="full" name="email" type="email" autocomplete="email" placeholder="E-mail" required>
+      <input class="full" name="password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" minlength="8" required>
+      <div class="row full"><button class="btn" type="submit" id="authSubmit">Войти</button><button class="btn secondary" type="button" id="signupButton">Создать аккаунт</button><button class="btn secondary" type="button" id="resetButton">Забыли пароль?</button></div>
+    </form>
+    <form id="newPasswordForm" class="formgrid hidden">
+      <input class="full" name="new_password" type="password" autocomplete="new-password" placeholder="Новый пароль (не менее 8 символов)" minlength="8" required>
+      <button class="btn full" type="submit">Сохранить новый пароль</button>
+    </form>
+    <div id="authNotice" class="notice" aria-live="polite"></div>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><div><h1>Мои объявления</h1><p class="muted">Вошли как <strong id="accountEmail"></strong></p></div><button class="btn secondary" id="signoutButton" type="button">Выйти</button></div>
+      <div id="listingNotice" class="notice" aria-live="polite"></div>
+      <div id="myListings" class="stack"></div>
+      <h2 id="editorTitle">Добавить объявление</h2>
+      <p class="muted">Новые объявления проходят проверку. Изменения опубликованных объявлений отправляются модератору, старая версия остаётся видна до одобрения.</p>
+      <form id="listingForm" class="formgrid">
+        <select class="full" name="listing_type" id="listingType"><option value="companies">Компания / питомник</option><option value="products">Товар / саженцы</option></select>
+        <div id="companyFields" class="formgrid full">
+          <input class="full" name="name" placeholder="Название компании *" required>
+          <select name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
+          <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
+          <input name="region" placeholder="Регион и город *" required>
+          <input class="full" name="address" placeholder="Полный адрес *" required>
+          <input name="phone" type="tel" placeholder="Телефон *" required>
+          <input name="website" type="url" placeholder="Сайт">
+          <input name="telegram" placeholder="Telegram">
+          <input class="full" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <textarea class="full" name="description" rows="4" placeholder="Описание компании *" required></textarea>
+        </div>
+        <div id="productFields" class="formgrid full hidden">
+          <input class="full" name="title" placeholder="Название товара *">
+          <select name="product_category"><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
+          <input name="price" placeholder="Цена">
+          <input name="product_region" placeholder="Регион и город *">
+          <input name="seller_name" placeholder="Компания / продавец *">
+          <input name="product_phone" type="tel" placeholder="Телефон *">
+          <input class="full" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <textarea class="full" name="product_description" rows="4" placeholder="Описание товара *"></textarea>
+        </div>
+        <div id="photoPreview" class="full"></div>
+        <div class="row full"><button class="btn" type="submit" id="saveButton">Отправить на проверку</button><button class="btn secondary hidden" type="button" id="cancelEdit">Отмена</button></div>
+      </form>
+    </div>
+    <div class="panel"><h2>Изменения на проверке</h2><div id="pendingChanges" class="stack"><p class="muted">Загрузка…</p></div></div>
+  </section>
+</main>
+<script>
+const SUPABASE_URL="https://oufgkfqmbdvotxjbsler.supabase.co";
+const SUPABASE_KEY="sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
+const PHOTO_BUCKET="listing-photos";
+function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить библиотеку входа"));document.head.appendChild(script)})}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
+function showNotice(element,message,type=""){element.textContent=message;element.className="notice"+(type?" "+type:"")}
+
+(async()=>{
+  try{
+    await loadScript("https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js");
+  }catch(error){
+    showNotice(document.getElementById("authNotice"),error.message,"error");
+    return;
+  }
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const authPanel=document.getElementById("authPanel"),dashboard=document.getElementById("dashboard"),authForm=document.getElementById("authForm"),authNotice=document.getElementById("authNotice");
+  const listingForm=document.getElementById("listingForm"),listingNotice=document.getElementById("listingNotice"),listingType=document.getElementById("listingType");
+  let user=null,editing=null,existingPhoto="",loadedForUser=null,recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+
+  function setAuthenticated(nextUser){
+    user=nextUser;
+    authPanel.classList.toggle("hidden",!!user&&!recoveringPassword);
+    dashboard.classList.toggle("hidden",!user||recoveringPassword);
+    if(user&&!recoveringPassword){
+      document.getElementById("accountEmail").textContent=user.email||"";
+      if(loadedForUser!==user.id){
+        loadedForUser=user.id;
+        db.rpc("claim_existing_listings").then(({data,error})=>{
+          if(error){showNotice(listingNotice,"Не удалось связать старые объявления: "+error.message,"error");return}
+          const claimed=data?.companies||0,products=data?.products||0;
+          if(claimed||products)showNotice(listingNotice,`В кабинет добавлено старых объявлений: ${claimed+products}.`,"success");
+          loadListings();
+        });
+      }else loadListings();
+    }else if(!user)loadedForUser=null;
+  }
+  async function loadListings(){
+    const root=document.getElementById("myListings");
+    root.innerHTML='<p class="muted">Загрузка объявлений…</p>';
+    const results=await Promise.all([
+      db.from("companies").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
+      db.from("products").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
+      db.from("listing_change_requests").select("*").eq("owner_id",user.id).eq("status","pending").order("created_at",{ascending:false})
+    ]);
+    const failure=results.find(result=>result.error);
+    if(failure){root.innerHTML="";showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.error.message,"error");return}
+    const listings=[
+      ...(results[0].data||[]).map(item=>({...item,_table:"companies",_label:"Компания"})),
+      ...(results[1].data||[]).map(item=>({...item,_table:"products",_label:"Товар"}))
+    ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    const statusLabels={pending:"На проверке",approved:"Опубликовано",rejected:"Нужно исправить"};
+    root.innerHTML=listings.length?listings.map(item=>{
+      const title=item.name||item.title||"Объявление";
+      const photo=item.photo_url?`<img src="${escapeHtml(item.photo_url)}" alt="">`:"";
+      return `<article class="listing">${photo}<h3>${escapeHtml(title)}<span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></h3><p class="muted">${escapeHtml(item._label)} · ${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")}</p><p>${escapeHtml(item.description||"")}</p><button class="btn secondary" type="button" data-edit="${escapeHtml(item._table)}" data-id="${escapeHtml(item.id)}">Редактировать</button></article>`;
+    }).join(""):'<p class="muted">Пока нет объявлений. Добавьте первое через форму ниже.</p>';
+    const changes=results[2].data||[];
+    const changesRoot=document.getElementById("pendingChanges");
+    changesRoot.innerHTML=changes.length?changes.map(change=>`<article class="listing"><strong>Изменение: ${escapeHtml(change.payload?.name||change.payload?.title||"Объявление")}</strong><p class="muted">${escapeHtml(change.entity_table==="companies"?"Компания":"Товар")} · ожидает проверки · ${new Date(change.created_at).toLocaleDateString("ru-RU")}</p></article>`).join(""):'<p class="muted">Нет изменений на проверке.</p>';
+  }
+
+  function toggleFields(){
+    const company=listingType.value==="companies";
+    document.getElementById("companyFields").classList.toggle("hidden",!company);
+    document.getElementById("productFields").classList.toggle("hidden",company);
+    for(const element of document.getElementById("companyFields").querySelectorAll("[required]"))element.required=company;
+    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea"))element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
+  }
+  function clearEditor(){
+    editing=null;existingPhoto="";listingForm.reset();toggleFields();
+    document.getElementById("editorTitle").textContent="Добавить объявление";
+    document.getElementById("saveButton").textContent="Отправить на проверку";
+    document.getElementById("cancelEdit").classList.add("hidden");
+    document.getElementById("photoPreview").innerHTML="";
+  }
+  function editListing(table,id){
+    db.from(table).select("*").eq("id",id).eq("owner_id",user.id).single().then(({data,error})=>{
+      if(error){showNotice(listingNotice,"Не удалось открыть объявление: "+error.message,"error");return}
+      editing={table,id,status:data.status};existingPhoto=data.photo_url||"";
+      listingType.value=table;toggleFields();
+      const fields=table==="companies"?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","product_category","price","product_region","seller_name","product_phone","product_description"];
+      const mapping=table==="companies"?{}:{product_category:"category",product_region:"region",product_phone:"phone",product_description:"description"};
+      for(const field of fields){const input=listingForm.elements[field];if(input)input.value=data[mapping[field]||field]||""}
+      document.getElementById("editorTitle").textContent=data.status==="approved"?"Запросить изменения опубликованного объявления":"Редактировать объявление";
+      document.getElementById("saveButton").textContent=data.status==="approved"?"Отправить изменения на проверку":"Сохранить и отправить на проверку";
+      document.getElementById("cancelEdit").classList.remove("hidden");
+      document.getElementById("photoPreview").innerHTML=existingPhoto?`<img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><p class="small muted">Выберите новое фото, если хотите заменить текущее.</p>`:"";
+      listingForm.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+
+  authForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=document.getElementById("authSubmit");button.disabled=true;
+    const form=new FormData(authForm),email=String(form.get("email")).trim(),password=String(form.get("password"));
+    try{
+      const {error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      showNotice(authNotice,"Вход выполнен.","success");
+    }catch(error){showNotice(authNotice,"Не удалось войти: "+error.message,"error")}
+    finally{button.disabled=false}
+  });
+  document.getElementById("signupButton").addEventListener("click",async()=>{
+    const form=new FormData(authForm),email=String(form.get("email")).trim(),password=String(form.get("password"));
+    if(!email||password.length<8){showNotice(authNotice,"Укажите e-mail и пароль не короче 8 символов.","error");return}
+    try{
+      const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:new URL("account.html",location.href).href}});
+      if(error)throw error;
+      showNotice(authNotice,data.session?"Аккаунт создан. Вы вошли.":"Проверьте почту и подтвердите e-mail, затем войдите.","success");
+    }catch(error){showNotice(authNotice,"Не удалось создать аккаунт: "+error.message,"error")}
+  });
+  document.getElementById("resetButton").addEventListener("click",async()=>{
+    const email=String(new FormData(authForm).get("email")||"").trim();
+    if(!email){showNotice(authNotice,"Сначала укажите e-mail.","error");return}
+    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL("account.html",location.href).href});
+    showNotice(authNotice,error?"Не удалось отправить ссылку: "+error.message:"Если адрес зарегистрирован, на него придёт ссылка для сброса пароля.",error?"error":"success");
+  });
+  document.getElementById("newPasswordForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const newPassword=String(new FormData(event.currentTarget).get("new_password")||"");
+    const {error}=await db.auth.updateUser({password:newPassword});
+    if(error){showNotice(authNotice,"Не удалось обновить пароль: "+error.message,"error");return}
+    event.currentTarget.reset();
+    event.currentTarget.classList.add("hidden");
+    recoveringPassword=false;
+    showNotice(authNotice,"Пароль обновлён. Теперь можно войти.","success");
+    await db.auth.signOut();
+  });
+  document.getElementById("signoutButton").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)showNotice(listingNotice,error.message,"error")});
+  listingType.addEventListener("change",toggleFields);
+  document.getElementById("cancelEdit").addEventListener("click",clearEditor);
+  document.getElementById("myListings").addEventListener("click",event=>{
+    const button=event.target.closest("[data-edit]");if(button)editListing(button.dataset.edit,button.dataset.id);
+  });
+  listingForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!user)return;
+    const button=document.getElementById("saveButton");button.disabled=true;
+    showNotice(listingNotice,"Сохраняем объявление…");
+    try{
+      const table=editing?.table||listingType.value,isCompany=table==="companies",form=new FormData(listingForm);
+      const fields=isCompany?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","price","seller_name"];
+      const payload=Object.fromEntries(fields.map(key=>[key,String(form.get(key)||"").trim()]));
+      if(!isCompany){payload.category=String(form.get("product_category")||"");payload.region=String(form.get("product_region")||"").trim();payload.phone=String(form.get("product_phone")||"").trim();payload.description=String(form.get("product_description")||"").trim()}
+      payload.owner_id=user.id;
+      const image=form.getAll("photo").find(file=>file instanceof File&&file.size);
+      if(image){
+        if(!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>8*1024*1024)throw new Error("Выберите JPG, PNG или WebP размером до 8 МБ.");
+        const path=`${user.id}/${table}/${crypto.randomUUID()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+        const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,image,{upsert:false,contentType:image.type});
+        if(uploadError)throw uploadError;
+        payload.photo_url=db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+      }else if(existingPhoto)payload.photo_url=existingPhoto;
+
+      if(editing?.status==="approved"){
+        const {data:openChanges,error:checkError}=await db.from("listing_change_requests").select("id").eq("entity_table",table).eq("listing_id",editing.id).eq("status","pending").limit(1);
+        if(checkError)throw checkError;
+        if(openChanges?.length)throw new Error("Для этого объявления уже есть изменение на проверке.");
+        const {error}=await db.from("listing_change_requests").insert({entity_table:table,listing_id:editing.id,owner_id:user.id,payload,status:"pending"});
+        if(error)throw error;
+        showNotice(listingNotice,"Изменения отправлены на проверку. Пока проверяют, опубликованная карточка остаётся видна.","success");
+      }else if(editing){
+        const {error}=await db.from(table).update({...payload,status:"pending"}).eq("id",editing.id).eq("owner_id",user.id);
+        if(error)throw error;
+        showNotice(listingNotice,"Объявление сохранено и отправлено на проверку.","success");
+      }else{
+        const {error}=await db.from(table).insert({...payload,contact_email:user.email,status:"pending"});
+        if(error)throw error;
+        showNotice(listingNotice,"Объявление создано и отправлено на проверку.","success");
+      }
+      clearEditor();await loadListings();
+    }catch(error){showNotice(listingNotice,"Не удалось сохранить: "+error.message,"error")}
+    finally{button.disabled=false}
+  });
+
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)showNotice(authNotice,"Не удалось проверить вход: "+sessionError.message,"error");
+  if(recoveringPassword)document.getElementById("newPasswordForm").classList.remove("hidden");
+  setAuthenticated(session?.user||null);
+  db.auth.onAuthStateChange((event,nextSession)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      recoveringPassword=true;
+      document.getElementById("newPasswordForm").classList.remove("hidden");
+    }
+    setAuthenticated(nextSession?.user||null);
+  });
+  toggleFields();
+})();
+</script>
+</body>
+</html>
