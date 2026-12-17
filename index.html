@@ -300,7 +300,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   }
   function plantImage(category,name=""){
     const value=`${category||""} ${name||""}`.toLowerCase();
-    if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.jpg";
+    if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.webp";
     if(value.includes("роз"))return "images/plant-roses.jpg";
     if(value.includes("хвой"))return "images/plant-conifers.jpg";
     if(value.includes("семен")||value.includes("луков")||value.includes("комнат"))return "images/plant-bulbs.jpg";
