@@ -75,7 +75,7 @@
   </section>
 </main>
 <script>
-const SUPABASE_URL="https://supabase.co";
+const SUPABASE_URL="https://" + "oufgkfqmbdvotxjbsler.supabase.co";
 const SUPABASE_KEY="sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
 const PHOTO_BUCKET="listing-photos";
 const ADMIN_EMAILS=["rose111111+2@yandex.ru","rose111111@yandex.ru"];
@@ -86,7 +86,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
 
 (async()=>{
   try{
-    await loadScript("https://unpkg.com");
+    await loadScript("https://" + "unpkg.com");
   }catch(error){
     showNotice(document.getElementById("authNotice"),error.message,"error");
     return;
