@@ -86,7 +86,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
 
 (async()=>{
   try{
-    await loadScript("https://" + "unpkg.com");
+    await loadScript("https://" + "unpkg.com");/@supabase/supabase-js@2/dist/umd/supabase.js
   }catch(error){
     showNotice(document.getElementById("authNotice"),error.message,"error");
     return;
