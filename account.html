@@ -6,7 +6,7 @@
 <title>Личный кабинет участника — Ярмарка растений</title>
 <style>
 :root{font-family:Arial,sans-serif;color:#203b2a;background:#f4f7f1;--green:#1b5e36;--line:#dce7dc;--muted:#607267}
-*{box-sizing:border-box}body{margin:0}a{color:var(--green)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.nav{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}.logo{font-weight:750;color:var(--green);text-decoration:none}.wrap{max-width:980px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px #173b2010;margin-bottom:18px}.panel.admin{border:2px solid #c5a45b;background:#fffdf7}h1,h2{color:#17472a;margin-top:0}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:8px;font:inherit;background:#fff;color:#203b2a}textarea{resize:vertical}.full{grid-column:1/-1}.btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none}.btn.secondary{background:#edf4ed;color:var(--green)}.btn.danger{background:#fff0ee;color:#a22d22}.btn:disabled{opacity:.6;cursor:wait}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:8px;background:#edf4ed;color:#365b41;margin-top:12px;min-height:20px}.notice:empty{display:none}.notice.error{background:#fff0ee;color:#a22d22}.notice.success{background:#edf7ed;color:#176b37}.listing{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0;background:#fff}.listing h3{margin:0 0 6px}.listing p{margin:4px 0}.listing img{width:120px;height:80px;object-fit:cover;border-radius:7px;float:right;margin-left:12px}.badge{display:inline-block;background:#edf4ed;border-radius:20px;padding:4px 9px;font-size:12px;margin-left:5px}.badge.gold{background:#f7efd8;color:#7c5d18}.hidden{display:none!important}.preview{max-width:180px;max-height:120px;object-fit:cover;border-radius:8px}.stack{display:grid;grid-template-columns:1fr;gap:10px}.small{font-size:12px}@media(max-width:640px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}.wrap{margin:18px auto}}
+*{box-sizing:border-box}body{margin:0}a{color:var(--green)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.nav{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}.logo{font-weight:750;color:var(--green);text-decoration:none}.wrap{max-width:980px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px #173b2010;margin-bottom:18px}.panel.admin{border:2px solid #c5a45b;background:#fffdf7}h1,h2{color:#17472a;margin-top:0}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:8px;font:inherit;background:#fff;color:#203b2a}textarea{resize:vertical}.full{grid-column:1/-1}.btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}.btn.secondary{background:#edf4ed;color:var(--green)}.btn.danger{background:#fff0ee;color:#a22d22}.btn:disabled{opacity:.6;cursor:wait}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:8px;background:#edf4ed;color:#365b41;margin-top:12px;min-height:20px}.notice:empty{display:none}.notice.error{background:#fff0ee;color:#a22d22}.notice.success{background:#edf7ed;color:#176b37}.listing{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0;background:#fff}.listing h3{margin:0 0 6px}.listing p{margin:4px 0}.listing img{width:120px;height:80px;object-fit:cover;border-radius:7px;float:right;margin-left:12px}.badge{display:inline-block;background:#edf4ed;border-radius:20px;padding:4px 9px;font-size:12px;margin-left:5px}.badge.gold{background:#f7efd8;color:#7c5d18}.hidden{display:none!important}.preview{max-width:180px;max-height:120px;object-fit:cover;border-radius:8px}.stack{display:grid;grid-template-columns:1fr;gap:10px}.small{font-size:12px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:12px}.product-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.product-card img{width:100%;height:150px;object-fit:cover;background:#edf4ed}.product-card-body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1}.product-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}@media(max-width:640px){.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}.wrap{margin:18px auto}}
 </style>
 </head>
 <body>
@@ -38,9 +38,22 @@
     </div>
 
     <div class="panel">
-      <div class="row" style="justify-content:space-between"><div><h1>Мои объявления</h1><p class="muted">Вошли как <strong id="accountEmail"></strong></p></div><button class="btn secondary" id="signoutButton" type="button">Выйти</button></div>
+      <div class="row" style="justify-content:space-between"><div><h1>Мои компании и питомники</h1><p class="muted">Вошли как <strong id="accountEmail"></strong></p></div><button class="btn secondary" id="signoutButton" type="button">Выйти</button></div>
       <div id="listingNotice" class="notice" aria-live="polite"></div>
-      <div id="myListings" class="stack"></div>
+      <div id="myCompanies" class="stack"></div>
+    </div>
+
+    <div class="panel">
+      <div class="row" style="justify-content:space-between">
+        <div><h2>Продукция</h2><p class="muted">Добавляйте и меняйте фотографии ваших товаров и саженцев в один клик.</p></div>
+        <button class="btn secondary" type="button" id="addProductQuickBtn">+ Добавить товар</button>
+      </div>
+      <div id="productPhotoNotice" class="notice" aria-live="polite"></div>
+      <input id="quickProductPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+      <div id="myProducts" class="product-grid"></div>
+    </div>
+
+    <div class="panel">
       <h2 id="editorTitle">Добавить объявление</h2>
       <p class="muted">Новые объявления проходят проверку. Изменения опубликованных объявлений отправляются модератору, старая версия остаётся видна до одобрения.</p>
       <form id="listingForm" class="formgrid">
@@ -54,7 +67,10 @@
           <input name="phone" type="tel" placeholder="Телефон *" required>
           <input name="website" type="url" placeholder="Сайт">
           <input name="telegram" placeholder="Telegram">
-          <input class="full" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="full">
+            <label class="small muted" style="display:block;margin-bottom:4px">Фотография компании (JPG, PNG или WebP до 8 МБ):</label>
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </div>
           <textarea class="full" name="description" rows="4" placeholder="Описание компании *" required></textarea>
         </div>
         <div id="productFields" class="formgrid full hidden">
@@ -64,7 +80,10 @@
           <input name="product_region" placeholder="Регион и город *">
           <input name="seller_name" placeholder="Компания / продавец *">
           <input name="product_phone" type="tel" placeholder="Телефон *">
-          <input class="full" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <div class="full">
+            <label class="small muted" style="display:block;margin-bottom:4px">Фотография товара (JPG, PNG или WebP до 8 МБ):</label>
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+          </div>
           <textarea class="full" name="product_description" rows="4" placeholder="Описание товара *"></textarea>
         </div>
         <div id="photoPreview" class="full"></div>
@@ -86,7 +105,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
 
 (async()=>{
   try{
-        await loadScript("https://" + "unpkg.com" + "/@supabase/supabase-js@2/dist/umd/supabase.js");
+    await loadScript("https://" + "unpkg.com" + "/@supabase/supabase-js@2/dist/umd/supabase.js");
   }catch(error){
     showNotice(document.getElementById("authNotice"),error.message,"error");
     return;
@@ -95,10 +114,21 @@ function showNotice(element,message,type=""){element.textContent=message;element
   const authPanel=document.getElementById("authPanel"),dashboard=document.getElementById("dashboard"),authForm=document.getElementById("authForm"),authNotice=document.getElementById("authNotice");
   const listingForm=document.getElementById("listingForm"),listingNotice=document.getElementById("listingNotice"),listingType=document.getElementById("listingType");
   const adminPanel=document.getElementById("adminPanel"),adminQueue=document.getElementById("adminQueue"),adminNotice=document.getElementById("adminNotice");
-  let user=null,editing=null,existingPhoto="",loadedForUser=null,recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+  const quickPhotoInput=document.getElementById("quickProductPhotoInput"),productPhotoNotice=document.getElementById("productPhotoNotice");
+  let user=null,editing=null,existingPhoto="",loadedForUser=null,quickPhotoProductId=null,recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 
   function isAdmin(){
     return !!user?.email&&ADMIN_EMAILS.includes(user.email.toLowerCase());
+  }
+
+  async function uploadImageFile(image,folder){
+    if(!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>8*1024*1024){
+      throw new Error("Выберите фото в формате JPG, PNG или WebP размером до 8 МБ.");
+    }
+    const path=`${user.id}/${folder}/${crypto.randomUUID()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+    const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,image,{upsert:false,contentType:image.type});
+    if(uploadError)throw uploadError;
+    return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
   function setAuthenticated(nextUser){
@@ -138,15 +168,18 @@ function showNotice(element,message,type=""){element.textContent=message;element
 
     const cards=[];
     for(const item of (compRes.data||[])){
-      cards.push(`<article class="listing"><h3>Новая компания: ${escapeHtml(item.name||"Без названия")}<span class="badge">Компания</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Тел: ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="companies" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="companies" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
+      const photo=item.photo_url?`<img src="${escapeHtml(item.photo_url)}" alt="">`:"";
+      cards.push(`<article class="listing">${photo}<h3>Новая компания: ${escapeHtml(item.name||"Без названия")}<span class="badge">Компания</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Тел: ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="companies" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="companies" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
     }
     for(const item of (prodRes.data||[])){
-      cards.push(`<article class="listing"><h3>Новый товар: ${escapeHtml(item.title||"Без названия")}<span class="badge">Товар</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Цена: ${escapeHtml(item.price||"—")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="products" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="products" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
+      const photo=item.photo_url?`<img src="${escapeHtml(item.photo_url)}" alt="">`:"";
+      cards.push(`<article class="listing">${photo}<h3>Новый товар: ${escapeHtml(item.title||"Без названия")}<span class="badge">Товар</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Цена: ${escapeHtml(item.price||"—")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="products" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="products" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
     }
     for(const req of (reqRes.data||[])){
       const p=req.payload||{};
       const tbl=req.entity_table||req.listing_type||"companies";
-      cards.push(`<article class="listing"><h3>Изменение карточки: ${escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">${tbl==="companies"?"Компания":"Товар"} · Регион: ${escapeHtml(p.region||"")} · Адрес: ${escapeHtml(p.address||"—")} · Тел: ${escapeHtml(p.phone||"")}</p><p>${escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-edit" data-req-id="${escapeHtml(req.id)}" data-table="${escapeHtml(tbl)}" data-id="${escapeHtml(req.listing_id)}">Применить изменения</button><button class="btn danger" type="button" data-admin-action="reject-edit" data-req-id="${escapeHtml(req.id)}">Отклонить правку</button></div></article>`);
+      const photo=p.photo_url?`<img src="${escapeHtml(p.photo_url)}" alt="">`:"";
+      cards.push(`<article class="listing">${photo}<h3>Изменение карточки: ${escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">${tbl==="companies"?"Компания":"Товар"} · Регион: ${escapeHtml(p.region||"")} · Адрес: ${escapeHtml(p.address||"—")} · Тел: ${escapeHtml(p.phone||"")}</p><p>${escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-edit" data-req-id="${escapeHtml(req.id)}" data-table="${escapeHtml(tbl)}" data-id="${escapeHtml(req.listing_id)}">Применить изменения</button><button class="btn danger" type="button" data-admin-action="reject-edit" data-req-id="${escapeHtml(req.id)}">Отклонить правку</button></div></article>`);
     }
     adminQueue.innerHTML=cards.length?cards.join(""):'<p class="muted">Новых заявок на проверку пока нет.</p>';
   }
@@ -190,29 +223,96 @@ function showNotice(element,message,type=""){element.textContent=message;element
   document.getElementById("refreshAdminBtn").addEventListener("click",loadAdminQueue);
 
   async function loadListings(){
-    const root=document.getElementById("myListings");
-    root.innerHTML='<p class="muted">Загрузка объявлений…</p>';
+    const compRoot=document.getElementById("myCompanies");
+    const prodRoot=document.getElementById("myProducts");
+    compRoot.innerHTML='<p class="muted">Загрузка…</p>';
+    prodRoot.innerHTML='<p class="muted">Загрузка продукции…</p>';
     const results=await Promise.all([
       db.from("companies").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
       db.from("products").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
       db.from("listing_change_requests").select("*").eq("owner_id",user.id).eq("status","pending").order("created_at",{ascending:false})
     ]);
     const failure=results.find(result=>result.error);
-    if(failure){root.innerHTML="";showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.error.message,"error");return}
-    const listings=[
-      ...(results[0].data||[]).map(item=>({...item,_table:"companies",_label:"Компания"})),
-      ...(results[1].data||[]).map(item=>({...item,_table:"products",_label:"Товар"}))
-    ].sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+    if(failure){compRoot.innerHTML="";prodRoot.innerHTML="";showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.error.message,"error");return}
+
     const statusLabels={pending:"На проверке",approved:"Опубликовано",rejected:"Нужно исправить"};
-    root.innerHTML=listings.length?listings.map(item=>{
-      const title=item.name||item.title||"Объявление";
+    const companies=results[0].data||[];
+    compRoot.innerHTML=companies.length?companies.map(item=>{
       const photo=item.photo_url?`<img src="${escapeHtml(item.photo_url)}" alt="">`:"";
-      return `<article class="listing">${photo}<h3>${escapeHtml(title)}<span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></h3><p class="muted">${escapeHtml(item._label)} · ${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")}</p><p>${escapeHtml(item.description||"")}</p><button class="btn secondary" type="button" data-edit="${escapeHtml(item._table)}" data-id="${escapeHtml(item.id)}">Редактировать</button></article>`;
-    }).join(""):'<p class="muted">Пока нет объявлений. Добавьте первое через форму ниже.</p>';
+      return `<article class="listing">${photo}<h3>${escapeHtml(item.name||"Компания")}<span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")}</p><p>${escapeHtml(item.description||"")}</p><button class="btn secondary" type="button" data-edit="companies" data-id="${escapeHtml(item.id)}">Редактировать</button></article>`;
+    }).join(""):'<p class="muted">У вас пока нет добавленных компаний.</p>';
+
+    const products=results[1].data||[];
+    prodRoot.innerHTML=products.length?products.map(item=>{
+      const imgSrc=item.photo_url||"images/plant-flowers.jpg";
+      const photoBtnText=item.photo_url?"Заменить фото":"Добавить фото";
+      return `<article class="product-card"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title||"Товар")}" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn" type="button" data-quick-photo="${escapeHtml(item.id)}">📷 ${photoBtnText}</button><button class="btn secondary" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button></div></div></article>`;
+    }).join(""):'<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
+
     const changes=results[2].data||[];
     const changesRoot=document.getElementById("pendingChanges");
     changesRoot.innerHTML=changes.length?changes.map(change=>`<article class="listing"><strong>Изменение: ${escapeHtml(change.payload?.name||change.payload?.title||"Объявление")}</strong><p class="muted">${escapeHtml((change.entity_table||change.listing_type)==="companies"?"Компания":"Товар")} · ожидает проверки · ${new Date(change.created_at).toLocaleDateString("ru-RU")}</p></article>`).join(""):'<p class="muted">Нет изменений на проверке.</p>';
   }
+
+  document.getElementById("myProducts").addEventListener("click",event=>{
+    const photoBtn=event.target.closest("[data-quick-photo]");
+    if(photoBtn){
+      quickPhotoProductId=photoBtn.dataset.quickPhoto;
+      quickPhotoInput.value="";
+      quickPhotoInput.click();
+      return;
+    }
+    const editBtn=event.target.closest("[data-edit]");
+    if(editBtn)editListing(editBtn.dataset.edit,editBtn.dataset.id);
+  });
+
+  quickPhotoInput.addEventListener("change",async()=>{
+    const file=quickPhotoInput.files?.[0];
+    if(!file||!quickPhotoProductId||!user)return;
+    showNotice(productPhotoNotice,"Загружаем фотографию…");
+    try{
+      const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",quickPhotoProductId).eq("owner_id",user.id).single();
+      if(fetchErr)throw fetchErr;
+      const newUrl=await uploadImageFile(file,"products");
+
+      if(item.status==="approved"){
+        const {data:openChanges,error:checkErr}=await db.from("listing_change_requests").select("id").eq("listing_id",item.id).eq("status","pending").limit(1);
+        if(checkErr)throw checkErr;
+        if(openChanges?.length)throw new Error("Для этого товара уже есть правка на проверке. Дождитесь модерации.");
+        const payload={
+          title:item.title,
+          category:item.category,
+          price:item.price,
+          region:item.region,
+          seller_name:item.seller_name,
+          phone:item.phone,
+          description:item.description,
+          owner_id:user.id,
+          photo_url:newUrl
+        };
+        const {error:reqErr}=await db.from("listing_change_requests").insert({listing_type:"products",listing_id:item.id,owner_id:user.id,payload,status:"pending"});
+        if(reqErr)throw reqErr;
+        showNotice(productPhotoNotice,"Новое фото загружено и отправлено модератору на проверку!","success");
+      }else{
+        const {error:updErr}=await db.from("products").update({photo_url:newUrl,status:"pending"}).eq("id",item.id).eq("owner_id",user.id);
+        if(updErr)throw updErr;
+        showNotice(productPhotoNotice,"Фотография товара успешно обновлена!","success");
+      }
+      await loadListings();
+      if(isAdmin())await loadAdminQueue();
+    }catch(error){
+      showNotice(productPhotoNotice,"Не удалось загрузить фото: "+error.message,"error");
+    }finally{
+      quickPhotoProductId=null;
+    }
+  });
+
+  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{
+    clearEditor();
+    listingType.value="products";
+    toggleFields();
+    listingForm.scrollIntoView({behavior:"smooth",block:"start"});
+  });
 
   function toggleFields(){
     const company=listingType.value==="companies";
@@ -241,6 +341,20 @@ function showNotice(element,message,type=""){element.textContent=message;element
       document.getElementById("cancelEdit").classList.remove("hidden");
       document.getElementById("photoPreview").innerHTML=existingPhoto?`<img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><p class="small muted">Выберите новое фото, если хотите заменить текущее.</p>`:"";
       listingForm.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+
+  for(const fileInput of listingForm.querySelectorAll('input[name="photo"]')){
+    fileInput.addEventListener("change",()=>{
+      const file=fileInput.files?.[0];
+      const previewBox=document.getElementById("photoPreview");
+      if(file){
+        previewBox.innerHTML=`<img class="preview" src="${URL.createObjectURL(file)}" alt="Предпросмотр"><p class="small muted">Выбрано новое фото: ${escapeHtml(file.name)}</p>`;
+      }else if(existingPhoto){
+        previewBox.innerHTML=`<img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><p class="small muted">Выберите новое фото, если хотите заменить текущее.</p>`;
+      }else{
+        previewBox.innerHTML="";
+      }
     });
   }
 
@@ -284,7 +398,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
   document.getElementById("signoutButton").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)showNotice(listingNotice,error.message,"error")});
   listingType.addEventListener("change",toggleFields);
   document.getElementById("cancelEdit").addEventListener("click",clearEditor);
-  document.getElementById("myListings").addEventListener("click",event=>{
+  document.getElementById("myCompanies").addEventListener("click",event=>{
     const button=event.target.closest("[data-edit]");if(button)editListing(button.dataset.edit,button.dataset.id);
   });
   listingForm.addEventListener("submit",async event=>{
@@ -300,11 +414,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
       payload.owner_id=user.id;
       const image=form.getAll("photo").find(file=>file instanceof File&&file.size);
       if(image){
-        if(!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>8*1024*1024)throw new Error("Выберите JPG, PNG или WebP размером до 8 МБ.");
-        const path=`${user.id}/${table}/${crypto.randomUUID()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-        const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,image,{upsert:false,contentType:image.type});
-        if(uploadError)throw uploadError;
-        payload.photo_url=db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+        payload.photo_url=await uploadImageFile(image,table);
       }else if(existingPhoto)payload.photo_url=existingPhoto;
 
       if(editing?.status==="approved"){
