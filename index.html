@@ -139,3 +139,163 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   loadCatalog();
 })();
 </script>
+<div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
+<form id="productForm" class="formgrid">
+<input name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
+<input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required>
+<div class="full" style="border:1px dashed var(--line);border-radius:8px;padding:10px;background:#fafcfa">
+  <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Фото товара (JPG, PNG или WebP до 8 МБ, необязательно):</label>
+  <input id="productPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="padding:4px;border:0;background:transparent">
+  <img id="productPhotoPreview" alt="" style="display:none;max-height:120px;border-radius:8px;margin-top:8px;object-fit:cover">
+</div>
+<textarea class="full" name="description" rows="3" placeholder="Описание, возраст, размер, наличие *" required></textarea><button class="btn full" type="submit">Добавить товар</button>
+</form><div class="status" id="productStatus" aria-live="polite"></div></div>
+</section>
+<p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
+</main>
+
+<footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
+
+<script>
+const H="https"+"://",H0="http"+"://";
+(function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
+function loadScript(s){return new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.body.appendChild(e)})}
+
+(async function startApp(){
+  try{
+    await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+  }catch(err){
+    const root=document.getElementById("catalog");
+    if(root)root.innerHTML='<div class="empty-state"><strong>Ошибка загрузки скрипта базы данных</strong><br>Обновите страницу или проверьте интернет.</div>';
+    return;
+  }
+  const db=window.supabase.createClient(H+"oufgkfqmbdvotxjbsler.supabase"+".co","sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
+  const EMAIL_TO="rose111111@yandex.ru";
+  const PHOTO_BUCKET="listing-photos";
+  let activeCategory="",searchTimer=null;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cleanPhone=v=>String(v||"").replace(/[^\d+]/g,"");
+  const formObject=f=>Object.fromEntries(new FormData(f).entries());
+  const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
+
+  function emailNotify(subj,data){
+    return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{});
+  }
+  function plantImage(category,name=""){
+    const value=`${category||""} ${name||""}`.toLowerCase();
+    const companyName=String(name||"").toLowerCase().replace(/[\s_-]/g,"");
+    if(companyName.includes("сибгарден")||companyName.includes("sibgarden"))return "images/sibgarden.webp";
+    if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.webp";
+    if(value.includes("роз"))return "images/plant-roses.jpg";
+    if(value.includes("хвой"))return "images/plant-conifers.jpg";
+    if(value.includes("семен")||value.includes("луков")||value.includes("комнат"))return "images/plant-bulbs.jpg";
+    if(value.includes("сажен")||value.includes("рассад")||value.includes("дерев")||value.includes("кустар")||value.includes("плод")||value.includes("ягод"))return "images/plant-saplings.jpg";
+    if(value.includes("питом"))return "images/plant-nursery.jpg";
+    if(value.includes("теплиц")||value.includes("садов"))return "images/plant-flowers.jpg";
+    return "images/plant-flowers.jpg";
+  }
+  function cardCompany(c){
+    const tg=c.telegram?(c.telegram.startsWith("@")?H+"t."+"me/"+c.telegram.slice(1):c.telegram):"";
+    const address=String(c.address||"").trim();
+    const yandexAddress=address?H+"yandex"+".ru/maps/?text="+encodeURIComponent(address):H+"yandex"+".ru/maps/?text="+encodeURIComponent(c.region||"Россия");
+    const name=String(c.name||"").toLowerCase().replace(/ё/g,"е");
+    const category=String(c.category||"").toLowerCase().replace(/ё/g,"е");
+    const isRoseNursery=(name.includes("роз")&&(name.includes("питом")||category.includes("питом")));
+    const photo=isRoseNursery?"images/rose-nursery.webp?v=20261218":c.photo_url||plantImage(c.category,c.name);
+    return `<article class="card"><div class="cover"><img src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"></div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
+  }
+  function cardProduct(p){
+    return `<article class="card"><div class="cover"><img src="${esc(p.photo_url||plantImage(p.category,p.title))}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"></div><div class="cardbody"><span class="pill">${esc(p.category)}</span><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
+  }
+
+  async function loadCatalog(scrollToResults=false){
+    const root=document.getElementById("catalog"),cnt=document.getElementById("counter"),kind=document.getElementById("kind").value,q=document.getElementById("q").value.trim(),reg=document.getElementById("region").value;
+    if(scrollToResults)document.getElementById("catalogSection").scrollIntoView({behavior:"smooth"});
+    root.innerHTML='<p class="muted">Загружаем каталог…</p>';cnt.textContent="";
+    try{
+      const items=[];
+      if(kind!=="product"){
+        let r=db.from("companies").select("*").eq("status","approved").order("created_at",{ascending:false});
+        if(activeCategory)r=r.eq("category",activeCategory);
+        if(reg)r=r.ilike("region",`%${reg}%`);
+        if(q)r=r.or(`name.ilike.%${q}%,description.ilike.%${q}%,region.ilike.%${q}%,address.ilike.%${q}%`);
+        const{data,error}=await r;if(error)throw error;
+        items.push(...(data||[]).map(i=>({...i,_type:"company"})));
+      }
+      if(kind!=="company"){
+        let r=db.from("products").select("*").eq("status","approved").order("created_at",{ascending:false});
+        if(activeCategory)r=activeCategory==="Саженцы и рассада"?r.or("category.ilike.%Саженцы%,category.ilike.%Рассада%"):r.ilike("category",`%${activeCategory}%`);
+        if(reg)r=r.ilike("region",`%${reg}%`);
+        if(q)r=r.or(`title.ilike.%${q}%,description.ilike.%${q}%,seller_name.ilike.%${q}%,region.ilike.%${q}%`);
+        const{data,error}=await r;if(error)throw error;
+        items.push(...(data||[]).map(i=>({...i,_type:"product"})));
+      }
+      items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      cnt.textContent=`Найдено: ${items.length}`;
+      document.getElementById("listTitle").textContent=kind==="company"?"Компании":kind==="product"?"Саженцы и товары":"Каталог";
+      root.innerHTML=items.length?items.map(i=>i._type==="company"?cardCompany(i):cardProduct(i)).join(""):'<div class="empty-state"><strong>По вашему запросу ничего не найдено</strong><br>Попробуйте изменить слово поиска или выбрать «Все регионы».</div>';
+    }catch(e){
+      root.innerHTML=`<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Причина: ${esc(e&&e.message?e.message:String(e))}</div>`;
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");activeCategory=b.dataset.cat;loadCatalog()}));
+  document.querySelectorAll("[data-quick-cat]").forEach(b=>b.addEventListener("click",()=>{const c=b.getAttribute("data-quick-cat");activeCategory=c;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.cat===c));loadCatalog(true)}));
+  document.getElementById("searchBtn").addEventListener("click",()=>loadCatalog(true));
+  document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")loadCatalog(true)});
+  document.getElementById("q").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadCatalog(false),450)});
+  ["region","kind"].forEach(id=>document.getElementById(id).addEventListener("change",()=>loadCatalog(false)));
+
+  const photoInput=document.getElementById("productPhotoFile");
+  const photoPreview=document.getElementById("productPhotoPreview");
+  if(photoInput){
+    photoInput.addEventListener("change",()=>{
+      const file=photoInput.files[0];
+      if(file){
+        photoPreview.src=URL.createObjectURL(file);
+        photoPreview.style.display="block";
+      }else{
+        photoPreview.style.display="none";
+      }
+    });
+  }
+
+  async function uploadPublicProductPhoto(file){
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){
+      throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
+    }
+    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=`public-products/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
+    const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
+    if(error)throw new Error("Не удалось загрузить фото: "+error.message);
+    return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  async function submitForm(form,table,statusId,subj){
+    const st=document.getElementById(statusId),btn=form.querySelector('button[type="submit"]'),data=formObject(form);
+    if(!form.reportValidity())return;
+    if(cleanPhone(data.phone).replace(/\D/g,"").length<6){showStatus(st,"Проверьте номер телефона: укажите полный номер с кодом.","error");form.querySelector('[name="phone"]').focus();return}
+    btn.disabled=true;btn.textContent="Отправляем…";showStatus(st,"Сохраняем заявку…","info");
+    try{
+      if(table==="products"&&photoInput&&photoInput.files[0]){
+        showStatus(st,"Загружаем фотографию…","info");
+        data.photo_url=await uploadPublicProductPhoto(photoInput.files[0]);
+      }
+      const{error}=await db.from(table).insert([{...data,status:"pending"}]);if(error)throw error;
+      emailNotify(subj,data);
+      form.reset();
+      if(photoPreview)photoPreview.style.display="none";
+      showStatus(st,"Спасибо! Заявка отправлена на модерацию.","success");
+    }catch(e){
+      showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error");
+    }finally{
+      btn.disabled=false;btn.textContent=table==="companies"?"Отправить заявку":"Добавить товар";
+    }
+  }
+  document.getElementById("companyForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"companies","companyStatus","Новая заявка: размещение компании")});
+  document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"products","productStatus","Новая заявка: саженцы или товар")});
+  loadCatalog();
+})();
+</script>
+</body>
+</html>
