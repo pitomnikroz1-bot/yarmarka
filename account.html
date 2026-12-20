@@ -271,7 +271,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
         const id=delBtn.dataset.removePhoto;
         const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",id).eq("owner_id",user.id).single();
         if(fetchErr)throw fetchErr;
-        if(item.status==="approved"){
+        if(item.status==="approved"&&!isAdmin()){
           const {data:openChanges,error:checkErr}=await db.from("listing_change_requests").select("id").eq("listing_id",item.id).eq("status","pending").limit(1);
           if(checkErr)throw checkErr;
           if(openChanges?.length)throw new Error("Для этого товара уже есть правка на проверке.");
@@ -280,9 +280,10 @@ function showNotice(element,message,type=""){element.textContent=message;element
           if(reqErr)throw reqErr;
           showNotice(productPhotoNotice,"Запрос на удаление фото отправлен модератору!","success");
         }else{
-          const {error:updErr}=await db.from("products").update({photo_url:"",status:"pending"}).eq("id",item.id).eq("owner_id",user.id);
+          const nextStatus=isAdmin()?"approved":"pending";
+          const {error:updErr}=await db.from("products").update({photo_url:"",status:nextStatus}).eq("id",item.id).eq("owner_id",user.id);
           if(updErr)throw updErr;
-          showNotice(productPhotoNotice,"Фотография удалена!","success");
+          showNotice(productPhotoNotice,isAdmin()?"Фотография удалена и сразу обновлена на сайте!":"Фотография удалена!","success");
         }
         await loadListings();
         if(isAdmin())await loadAdminQueue();
@@ -305,7 +306,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
       if(fetchErr)throw fetchErr;
       const newUrl=await uploadImageFile(file,"products");
 
-      if(item.status==="approved"){
+      if(item.status==="approved"&&!isAdmin()){
         const {data:openChanges,error:checkErr}=await db.from("listing_change_requests").select("id").eq("listing_id",item.id).eq("status","pending").limit(1);
         if(checkErr)throw checkErr;
         if(openChanges?.length)throw new Error("Для этого товара уже есть правка на проверке. Дождитесь модерации.");
@@ -324,9 +325,10 @@ function showNotice(element,message,type=""){element.textContent=message;element
         if(reqErr)throw reqErr;
         showNotice(productPhotoNotice,"Новое фото загружено и отправлено модератору на проверку!","success");
       }else{
-        const {error:updErr}=await db.from("products").update({photo_url:newUrl,status:"pending"}).eq("id",item.id).eq("owner_id",user.id);
+        const nextStatus=isAdmin()?"approved":"pending";
+        const {error:updErr}=await db.from("products").update({photo_url:newUrl,status:nextStatus}).eq("id",item.id).eq("owner_id",user.id);
         if(updErr)throw updErr;
-        showNotice(productPhotoNotice,"Фотография товара успешно обновлена!","success");
+        showNotice(productPhotoNotice,isAdmin()?"Фотография сразу опубликована на сайте!":"Фотография товара успешно обновлена!","success");
       }
       await loadListings();
       if(isAdmin())await loadAdminQueue();
@@ -354,7 +356,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
   function clearEditor(){
     editing=null;existingPhoto="";listingForm.reset();toggleFields();
     document.getElementById("editorTitle").textContent="Добавить объявление";
-    document.getElementById("saveButton").textContent="Отправить на проверку";
+    document.getElementById("saveButton").textContent=isAdmin()?"Опубликовать сразу":"Отправить на проверку";
     document.getElementById("cancelEdit").classList.add("hidden");
     document.getElementById("photoPreview").innerHTML="";
   }
@@ -366,8 +368,13 @@ function showNotice(element,message,type=""){element.textContent=message;element
       const fields=table==="companies"?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","product_category","price","product_region","seller_name","product_phone","product_description"];
       const mapping=table==="companies"?{}:{product_category:"category",product_region:"region",product_phone:"phone",product_description:"description"};
       for(const field of fields){const input=listingForm.elements[field];if(input)input.value=data[mapping[field]||field]||""}
-      document.getElementById("editorTitle").textContent=data.status==="approved"?"Запросить изменения опубликованного объявления":"Редактировать объявление";
-      document.getElementById("saveButton").textContent=data.status==="approved"?"Отправить изменения на проверку":"Сохранить и отправить на проверку";
+      if(isAdmin()){
+        document.getElementById("editorTitle").textContent="Редактировать объявление";
+        document.getElementById("saveButton").textContent="Сохранить и опубликовать сразу";
+      }else{
+        document.getElementById("editorTitle").textContent=data.status==="approved"?"Запросить изменения опубликованного объявления":"Редактировать объявление";
+        document.getElementById("saveButton").textContent=data.status==="approved"?"Отправить изменения на проверку":"Сохранить и отправить на проверку";
+      }
       document.getElementById("cancelEdit").classList.remove("hidden");
       document.getElementById("photoPreview").innerHTML=existingPhoto?`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выберите новое фото для замены или нажмите «Удалить фото».</p>`:"";
       listingForm.scrollIntoView({behavior:"smooth",block:"start"});
@@ -457,7 +464,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
         payload.photo_url=existingPhoto||"";
       }
 
-      if(editing?.status==="approved"){
+      if(editing?.status==="approved"&&!isAdmin()){
         const {data:openChanges,error:checkError}=await db.from("listing_change_requests").select("id").eq("listing_id",editing.id).eq("status","pending").limit(1);
         if(checkError)throw checkError;
         if(openChanges?.length)throw new Error("Для этого объявления уже есть изменение на проверке.");
@@ -465,13 +472,15 @@ function showNotice(element,message,type=""){element.textContent=message;element
         if(error)throw error;
         showNotice(listingNotice,"Изменения отправлены на проверку.","success");
       }else if(editing){
-        const {error}=await db.from(table).update({...payload,status:"pending"}).eq("id",editing.id).eq("owner_id",user.id);
+        const nextStatus=isAdmin()?"approved":"pending";
+        const {error}=await db.from(table).update({...payload,status:nextStatus}).eq("id",editing.id).eq("owner_id",user.id);
         if(error)throw error;
-        showNotice(listingNotice,"Объявление сохранено и отправлено на проверку.","success");
+        showNotice(listingNotice,isAdmin()?"Изменения сразу опубликованы на сайте!":"Объявление сохранено и отправлено на проверку.","success");
       }else{
-        const {error}=await db.from(table).insert({...payload,status:"pending"});
+        const nextStatus=isAdmin()?"approved":"pending";
+        const {error}=await db.from(table).insert({...payload,status:nextStatus});
         if(error)throw error;
-        showNotice(listingNotice,"Объявление создано и отправлено на проверку.","success");
+        showNotice(listingNotice,isAdmin()?"Объявление сразу опубликовано на сайте!":"Объявление создано и отправлено на проверку.","success");
       }
       clearEditor();
       await loadListings();
@@ -492,6 +501,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
     setAuthenticated(nextSession?.user||null);
   });
   toggleFields();
+  if(isAdmin())document.getElementById("saveButton").textContent="Опубликовать сразу";
 })();
 </script>
 </body>
