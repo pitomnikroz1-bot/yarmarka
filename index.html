@@ -127,7 +127,7 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 
 <section class="map-section" id="russia-map-section"><div class="map-panel">
 <div class="map-heading"><div><h2>Карта питомников и теплиц России</h2><p>Найдите производителей и продавцов растений в вашем регионе</p></div><span class="pill">Интерактивная карта</span></div>
-<iframe id="russiaMap" class="map-frame" title="Карта питомников России" src="https://yandex.ru" loading="lazy" allowfullscreen></iframe>
+<iframe id="russiaMap" class="map-frame" title="Карта питомников России" loading="lazy" allowfullscreen></iframe>
 </div></section>
 
 <main class="wrap" id="catalogSection">
@@ -166,6 +166,8 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <script>
 const H="https"+"://",H0="http"+"://";
 (function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
+function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
+updateYandexMap("");
 function loadScript(s){return new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.body.appendChild(e)})}
 
 (async function startApp(){
@@ -255,7 +257,8 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   document.getElementById("searchBtn").addEventListener("click",()=>loadCatalog(true));
   document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")loadCatalog(true)});
   document.getElementById("q").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadCatalog(false),450)});
-  ["region","kind"].forEach(id=>document.getElementById(id).addEventListener("change",()=>loadCatalog(false)));
+  document.getElementById("region").addEventListener("change",e=>{updateYandexMap(e.target.value);loadCatalog(false)});
+  document.getElementById("kind").addEventListener("change",()=>loadCatalog(false));
 
   const photoInput=document.getElementById("productPhotoFile");
   const photoPreview=document.getElementById("productPhotoPreview");
