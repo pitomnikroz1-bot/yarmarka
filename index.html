@@ -154,7 +154,13 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <input id="companyNameInput" class="full" name="name" placeholder="Название питомника *" required>
 <select id="companyCategorySelect" name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
 <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
-<input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть"><textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
+<input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть">
+<div class="full" style="border:1px dashed var(--line);border-radius:8px;padding:10px;background:#fafcfa">
+  <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Фото карточки (питомник / теплица / логотип, JPG, PNG или WebP до 8 МБ):</label>
+  <input id="companyPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" style="padding:4px;border:0;background:transparent">
+  <img id="companyPhotoPreview" alt="" style="display:none;max-height:120px;border-radius:8px;margin-top:8px;object-fit:cover">
+</div>
+<textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
 </form><div class="status" id="companyStatus" aria-live="polite"></div></div>
 
 <div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
@@ -302,26 +308,29 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   document.getElementById("region").addEventListener("change",e=>{updateYandexMap(e.target.value);loadCatalog(false)});
   document.getElementById("kind").addEventListener("change",()=>loadCatalog(false));
 
-  const photoInput=document.getElementById("productPhotoFile");
-  const photoPreview=document.getElementById("productPhotoPreview");
-  if(photoInput){
-    photoInput.addEventListener("change",()=>{
-      const file=photoInput.files[0];
+  function bindPhotoPreview(inputId,previewId){
+    const inp=document.getElementById(inputId);
+    const prev=document.getElementById(previewId);
+    if(!inp||!prev)return;
+    inp.addEventListener("change",()=>{
+      const file=inp.files[0];
       if(file){
-        photoPreview.src=URL.createObjectURL(file);
-        photoPreview.style.display="block";
+        prev.src=URL.createObjectURL(file);
+        prev.style.display="block";
       }else{
-        photoPreview.style.display="none";
+        prev.style.display="none";
       }
     });
   }
+  bindPhotoPreview("companyPhotoFile","companyPhotoPreview");
+  bindPhotoPreview("productPhotoFile","productPhotoPreview");
 
-  async function uploadPublicProductPhoto(file){
+  async function uploadPublicPhoto(file,folder){
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){
       throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
     }
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=`public-products/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
+    const path=`${folder}/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
     const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
     if(error)throw new Error("Не удалось загрузить фото: "+error.message);
     return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
@@ -329,18 +338,20 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
 
   async function submitForm(form,table,statusId,subj){
     const st=document.getElementById(statusId),btn=form.querySelector('button[type="submit"]'),data=formObject(form);
+    const fileInput=document.getElementById(table==="companies"?"companyPhotoFile":"productPhotoFile");
+    const previewImg=document.getElementById(table==="companies"?"companyPhotoPreview":"productPhotoPreview");
     if(!form.reportValidity())return;
     if(cleanPhone(data.phone).replace(/\D/g,"").length<6){showStatus(st,"Проверьте номер телефона: укажите полный номер с кодом.","error");form.querySelector('[name="phone"]').focus();return}
     btn.disabled=true;btn.textContent="Отправляем…";showStatus(st,"Сохраняем заявку…","info");
     try{
-      if(table==="products"&&photoInput&&photoInput.files[0]){
+      if(fileInput&&fileInput.files[0]){
         showStatus(st,"Загружаем фотографию…","info");
-        data.photo_url=await uploadPublicProductPhoto(photoInput.files[0]);
+        data.photo_url=await uploadPublicPhoto(fileInput.files[0],table==="companies"?"public-companies":"public-products");
       }
       const{error}=await db.from(table).insert([{...data,status:"pending"}]);if(error)throw error;
       emailNotify(subj,data);
       form.reset();
-      if(photoPreview)photoPreview.style.display="none";
+      if(previewImg)previewImg.style.display="none";
       showStatus(st,"Спасибо! Заявка отправлена на модерацию.","success");
     }catch(e){
       showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error");
