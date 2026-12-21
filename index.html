@@ -24,8 +24,8 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
 .btn-outline:hover{background:#eef5f0}
 .btn:disabled{opacity:.65;cursor:wait}
-.hero-banner{background:#f3f7f2;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.hero-banner-wrap{max-width:1280px;margin:auto;position:relative}
+.hero-banner{background:#17472a;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hero-banner-wrap{max-width:1280px;margin:auto;position:relative;min-height:260px;background:#1b5e36}
 .hero-banner-img{display:block;width:100%;max-height:540px;object-fit:cover;object-position:center}
 .hero-search-bar{max-width:960px;margin:-28px auto 0;padding:0 18px;position:relative;z-index:5}
 .search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.98);padding:11px;border-radius:14px;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.16)}
@@ -99,7 +99,7 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 
 <section class="hero-banner">
   <div class="hero-banner-wrap">
-    <img class="hero-banner-img" src="images/hero-banner.png" alt="Ярмарка растений России — Единый каталог питомников, теплиц и садовых центров России">
+    <img id="heroImg" class="hero-banner-img" src="images/hero-banner.png" alt="Ярмарка растений России — Единый каталог питомников, теплиц и садовых центров России">
   </div>
   <div class="hero-search-bar">
     <div class="search">
@@ -175,6 +175,19 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
 
 <script>
+(function(){
+  const img=document.getElementById("heroImg");
+  if(!img)return;
+  const list=["images/hero-banner.jpg","images/hero-banner.webp","images/hero-banner.jpeg","hero-banner.png","hero-banner.jpg","hero-banner.webp","images/rose-nursery.webp"];
+  let idx=0;
+  img.onerror=function(){
+    if(idx<list.length){
+      img.src=list[idx++];
+    }else{
+      img.onerror=null;
+    }
+  };
+})();
 const H="https"+"://",H0="http"+"://";
 (function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
 function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
