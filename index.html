@@ -24,20 +24,11 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
 .btn-outline:hover{background:#eef5f0}
 .btn:disabled{opacity:.65;cursor:wait}
-.hero{position:relative;isolation:isolate;overflow:hidden;padding:46px 0 38px;color:var(--ink);text-align:center;background:linear-gradient(90deg,rgba(8,35,20,.18),rgba(255,255,255,.16) 25%,rgba(255,255,255,.28) 72%,rgba(8,35,20,.12)),url("images/rose-nursery.webp") center 48%/cover no-repeat}
-.hero-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 46% 80% at 50% 42%,rgba(255,255,255,.88) 0%,rgba(255,255,255,.76) 48%,rgba(255,255,255,.08) 100%)}
-.hero-inner{position:relative;max-width:980px;margin:auto;padding:12px 18px 16px}
-.hero h1{display:inline-block;padding:5px 18px 9px;border-radius:12px;background:rgba(255,255,255,.76);box-shadow:0 4px 22px rgba(20,50,30,.10);font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,5vw,56px);line-height:1.06;letter-spacing:-.02em;color:#17472a;margin:0 0 12px;text-shadow:0 1px 0 rgba(255,255,255,.95)}
-.hero-sub{max-width:620px;margin:0 auto 22px;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.78);text-shadow:0 1px 0 #fff;color:#234430;font-size:clamp(16px,2vw,20px);font-weight:600;line-height:1.38}
-.hero-sub .hero-tagline{display:block;margin-top:9px;font-weight:800;font-size:clamp(15px,1.8vw,19px);line-height:1.35;color:#174b2d}
-.trust-row{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 auto 20px}
-.trust-item{min-width:142px;padding:10px 14px;border:1px solid #d5e2d5;border-radius:12px;background:rgba(255,255,255,.96);color:#1c472c;font-size:13px;font-weight:700;line-height:1.25;box-shadow:0 6px 18px rgba(20,55,34,.1)}
-.trust-item svg{width:24px;height:24px;display:block;margin:0 auto 5px;color:#1b6b3a}
-.hero-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-.hero-cta{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:999px;background:linear-gradient(180deg,#237343,#17522e);color:#fff;font-size:15px;font-weight:700;text-decoration:none;box-shadow:0 8px 20px rgba(23,82,46,.3);border:0;cursor:pointer}
-.hero-cta.secondary{background:rgba(255,255,255,.96);color:#17472a;border:1.5px solid #1b5e36;box-shadow:0 6px 16px rgba(20,55,34,.12)}
-.hero-cta.secondary:hover{background:#eef5f0}
-.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.97);padding:11px;border-radius:14px;max-width:940px;margin:auto;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.14)}
+.hero-banner{background:#f3f7f2;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hero-banner-wrap{max-width:1280px;margin:auto;position:relative}
+.hero-banner-img{display:block;width:100%;max-height:540px;object-fit:cover;object-position:center}
+.hero-search-bar{max-width:960px;margin:-28px auto 0;padding:0 18px;position:relative;z-index:5}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.98);padding:11px;border-radius:14px;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.16)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
 button.btn{padding:11px 18px;white-space:nowrap}
 .cat-strip{padding:22px 0 20px;background:linear-gradient(180deg,#f8f5e9 0%,#eee6cf 100%);border-top:3px solid #c9a653;border-bottom:1px solid #dfcfaa;box-shadow:inset 0 1px 0 #fff,0 5px 16px rgba(31,67,42,.08)}
@@ -93,7 +84,7 @@ main{padding-top:20px;padding-bottom:45px}
 .empty-state{grid-column:1/-1;background:#fff;border:1px dashed #b9cbb9;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
 footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #c9a653;color:#f5edda;padding:25px;text-align:center;font-size:13px}
 @media(max-width:960px){.nav-links{display:none}.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
-@media(max-width:760px){.search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}.full{grid-column:auto}.hero{padding:32px 0 26px}.trust-item{min-width:calc(33.333% - 8px);padding:8px 5px;font-size:11px}.cat-strip{padding:14px 0}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat-btn{min-height:92px;padding:10px 6px;font-size:12px}.cat-btn img{height:88px;border-radius:9px}.features-bar{padding:12px 18px}.feature-card{border-right:0;border-bottom:1px solid #dfcea0;padding:12px 8px}.feature-card:last-child{border-bottom:0}.map-frame{height:310px}}
+@media(max-width:760px){.search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}.full{grid-column:auto}.hero-search-bar{margin-top:12px}.cat-strip{padding:14px 0}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat-btn{min-height:92px;padding:10px 6px;font-size:12px}.cat-btn img{height:88px;border-radius:9px}.features-bar{padding:12px 18px}.feature-card{border-right:0;border-bottom:1px solid #dfcea0;padding:12px 8px}.feature-card:last-child{border-bottom:0}.map-frame{height:310px}}
 </style>
 </head>
 <body>
@@ -106,27 +97,19 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 </div>
 </div></header>
 
-<section class="hero">
-<div class="hero-glow"></div>
-<div class="hero-inner">
-<h1>Ярмарка растений России</h1>
-<p class="hero-sub">Питомники и производители растений<br>со всей России<span class="hero-tagline">Единый каталог питомников, теплиц и садовых центров России</span></p>
-<div class="trust-row">
-<div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22v-9m0 0c-4 0-7-3-7-7 4 0 7 3 7 7zm0 0c4 0 7-3 7-7-4 0-7 3-7 7z"/></svg>Надёжные<br>питомники</div>
-<div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Проверенные<br>поставщики</div>
-<div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>По всей<br>России</div>
-</div>
-<div class="hero-btns">
-  <a class="hero-cta" href="#catalogSection">Найти растения →</a>
-  <button type="button" class="hero-cta secondary" data-open-form="Питомники">+ Добавить питомник</button>
-  <button type="button" class="hero-cta secondary" data-open-form="Садовые центры">+ Добавить компанию</button>
-</div>
-<div class="search">
-<input id="q" placeholder="Поиск: розы, туя, яблоня, тюльпаны…">
-<select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
-<select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
-<button class="btn" id="searchBtn" type="button">Найти</button>
-</div></div></section>
+<section class="hero-banner">
+  <div class="hero-banner-wrap">
+    <img class="hero-banner-img" src="images/hero-banner.png" alt="Ярмарка растений России — Единый каталог питомников, теплиц и садовых центров России" onerror="this.onerror=null;this.src='images/rose-nursery.webp'">
+  </div>
+  <div class="hero-search-bar">
+    <div class="search">
+      <input id="q" placeholder="Поиск: розы, туя, яблоня, тюльпаны…">
+      <select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
+      <select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
+      <button class="btn" id="searchBtn" type="button">Найти</button>
+    </div>
+  </div>
+</section>
 
 <div class="cat-strip"><div class="wrap cat-grid">
 <button class="cat-btn" data-quick-cat="Розы"><img src="images/plant-roses.jpg" alt="Цветущие розы" loading="lazy">Розы</button>
@@ -189,7 +172,7 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
 </main>
 
-<footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
+<footer><div class="wrap">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.<br><br>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</div></footer>
 
 <script>
 const H="https"+"://",H0="http"+"://";
