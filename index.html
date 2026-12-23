@@ -10,16 +10,16 @@
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-.wrap{max-width:1180px;margin:auto;padding:0 18px}
-.nav{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0}
+.wrap{max-width:1240px;margin:auto;padding:0 18px}
+.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--green);font-size:20px;text-decoration:none}
 .logo small{display:block;color:var(--muted);font-size:11px;font-weight:500}
 .logo-mark{width:38px;height:38px;flex:none}
-.nav-links{display:flex;gap:16px;align-items:center;font-size:14px;font-weight:600}
+.nav-links{display:flex;gap:18px;align-items:center;font-size:17px;font-weight:700}
 .nav-links a{color:var(--ink);text-decoration:none}
 .nav-links a:hover{color:var(--green)}
 .nav-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
-.btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s}
+.btn{border:0;border-radius:10px;background:var(--green);color:#fff;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s}
 .btn:hover{background:var(--green2)}
 .btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
 .btn-outline:hover{background:#eef5f0}
@@ -33,7 +33,7 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.98);padding:11px;border-radius:14px;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.16)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
 button.btn{padding:11px 18px;white-space:nowrap}
-.nav-actions button.btn{padding:9px 13px}
+.nav-actions button.btn{padding:9px 12px}
 .cat-strip{padding:22px 0 20px;background:linear-gradient(180deg,#f8f5e9 0%,#eee6cf 100%);border-top:3px solid #c9a653;border-bottom:1px solid #dfcfaa;box-shadow:inset 0 1px 0 #fff,0 5px 16px rgba(31,67,42,.08)}
 .cat-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;align-items:stretch;text-align:center}
 .cat-btn{min-width:0;min-height:112px;padding:13px 8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#214b32;background:linear-gradient(180deg,#fffefa 0%,#f8f4e9 100%);border:1px solid #e4d7b8;border-radius:15px;box-shadow:0 3px 10px rgba(39,70,44,.07),inset 0 1px 0 #fff;font:inherit;font-size:13px;font-weight:700;line-height:1.25;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
@@ -86,7 +86,7 @@ main{padding-top:20px;padding-bottom:45px}
 .note{font-size:12px;color:var(--muted);margin-top:14px}
 .empty-state{grid-column:1/-1;background:#fff;border:1px dashed #b9cbb9;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
 footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #c9a653;color:#f5edda;padding:25px;text-align:center;font-size:13px}
-@media(max-width:1100px){.nav-links{display:none}}
+@media(max-width:1050px){.nav-links{display:none}}
 @media(max-width:960px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
 @media(max-width:760px){.search,.forms,.formgrid,.features-grid{grid-template-columns:1fr}.full{grid-column:auto}.hero-search-bar{margin-top:12px}.cat-strip{padding:14px 0}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat-btn{min-height:92px;padding:10px 6px;font-size:12px}.cat-btn img{height:88px;border-radius:9px}.features-bar{padding:12px 18px}.feature-card{border-right:0;border-bottom:1px solid #dfcea0;padding:12px 8px}.feature-card:last-child{border-bottom:0}.map-frame{height:310px}}
 </style>
