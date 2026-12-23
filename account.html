@@ -5,22 +5,100 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Личный кабинет участника — Ярмарка растений</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#203b2a;background:#f4f7f1;--green:#1b5e36;--line:#dce7dc;--muted:#607267}
-*{box-sizing:border-box}body{margin:0}a{color:var(--green)}header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}.nav{max-width:980px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px}.logo{font-weight:750;color:var(--green);text-decoration:none}.wrap{max-width:980px;margin:28px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px #173b2010;margin-bottom:18px}.panel.admin{border:2px solid #c5a45b;background:#fffdf7}h1,h2{color:#17472a;margin-top:0}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:8px;font:inherit;background:#fff;color:#203b2a}textarea{resize:vertical}.full{grid-column:1/-1}.btn{display:inline-block;padding:11px 16px;border:0;border-radius:8px;background:var(--green);color:white;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px}.btn.secondary{background:#edf4ed;color:var(--green)}.btn.danger{background:#fff0ee;color:#a22d22}.btn:disabled{opacity:.6;cursor:wait}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.notice{padding:11px 13px;border-radius:8px;background:#edf4ed;color:#365b41;margin-top:12px;min-height:20px}.notice:empty{display:none}.notice.error{background:#fff0ee;color:#a22d22}.notice.success{background:#edf7ed;color:#176b37}.listing{border:1px solid var(--line);border-radius:11px;padding:14px;margin:10px 0;background:#fff}.listing h3{margin:0 0 6px}.listing p{margin:4px 0}.listing img{width:110px;height:76px;object-fit:cover;border-radius:7px}.admin-thumbs{display:flex;gap:8px;flex-wrap:wrap;float:right;margin-left:12px}.badge{display:inline-block;background:#edf4ed;border-radius:20px;padding:4px 9px;font-size:12px;margin-left:5px}.badge.gold{background:#f7efd8;color:#7c5d18}.hidden{display:none!important}.preview{max-width:180px;max-height:120px;object-fit:cover;border-radius:8px}.stack{display:grid;grid-template-columns:1fr;gap:10px}.small{font-size:12px}.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:12px}.product-card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.product-card-body{padding:13px;display:flex;flex-direction:column;gap:8px;flex:1}.product-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}.card-photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#edf4ed;padding:6px}.card-photo-item{position:relative;height:82px;border-radius:7px;overflow:hidden;background:#dfece0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #b9cbb9}.card-photo-item img{width:100%;height:100%;object-fit:cover;display:block}.card-photo-num{position:absolute;top:4px;left:4px;background:rgba(20,55,34,.8);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}.card-photo-tools{position:absolute;bottom:3px;right:3px;display:flex;gap:3px}.mini-icon-btn{border:0;border-radius:5px;padding:3px 6px;font-size:11px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.94);color:#17472a;box-shadow:0 1px 4px rgba(0,0,0,.2)}.mini-icon-btn.del{color:#a22d22}.photo-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}.photo-slot{border:1px dashed #b9cbb9;border-radius:8px;padding:8px;background:#fafcfa;display:flex;flex-direction:column;gap:6px;font-size:12px}.photo-slot span{font-weight:700;color:var(--green)}.photo-slot input[type="file"]{padding:2px;border:0;background:transparent;font-size:11px}.photo-slot-preview img{width:100%;height:82px;border-radius:6px;object-fit:cover;display:block;margin-bottom:5px}@media(max-width:640px){.formgrid,.photo-slots{grid-template-columns:1fr}.full{grid-column:auto}.panel{padding:17px}.wrap{margin:18px auto}}
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#1b3826;background:#f4f7f1;--green:#1b5e36;--green2:#144729;--line:#dce7dc;--muted:#5c6e62}
+*{box-sizing:border-box}
+body{margin:0;line-height:1.5}
+a{color:var(--green)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:15}
+.nav{max-width:1040px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:19px;color:var(--green);text-decoration:none}
+.wrap{max-width:1040px;margin:26px auto;padding:0 18px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 26px rgba(23,59,32,.06);margin-bottom:20px}
+.panel.admin{border:2px solid #c5a45b;background:#fffdf7}
+h1,h2{color:#17472a;margin:0 0 8px}
+h1{font-size:24px}
+h2{font-size:20px}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12.5px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd9ce;border-radius:9px;font:inherit;background:#fff;color:#1b3826}
+textarea{resize:vertical}
+.full{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:0;border-radius:9px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px;transition:background .15s}
+.btn:hover{background:var(--green2)}
+.btn.secondary{background:#edf4ed;color:var(--green);border:1px solid #cfe0d1}
+.btn.secondary:hover{background:#e1eee2}
+.btn.danger{background:#fff0ee;color:#a22d22;border:1px solid #f5cbc6}
+.btn.danger:hover{background:#ffe2de}
+.btn.sm{padding:7px 11px;font-size:12.5px}
+.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.notice{padding:11px 14px;border-radius:9px;background:#edf4ed;color:#275336;margin-top:12px;font-size:14px;font-weight:600}
+.notice:empty{display:none}
+.notice.error{background:#fff0ee;color:#a22d22}
+.notice.success{background:#e8f6ec;color:#176b37}
+.listing{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff;overflow:hidden}
+.listing h3{margin:0 0 6px;font-size:17px}
+.listing p{margin:4px 0}
+.listing img{width:112px;height:78px;object-fit:cover;border-radius:8px}
+.admin-thumbs{display:flex;gap:8px;flex-wrap:wrap;float:right;margin-left:12px;margin-bottom:8px}
+.badge{display:inline-block;background:#edf4ed;color:#1b5e36;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+.badge.pending{background:#fff6df;color:#8a6116}
+.badge.rejected{background:#fff0ee;color:#a22d22}
+.badge.gold{background:#f7efd8;color:#7c5d18}
+.hidden{display:none!important}
+.preview{max-width:180px;max-height:120px;object-fit:cover;border-radius:8px}
+.stack{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:15px;margin-top:14px}
+.product-card{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.product-card-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.product-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.card-photo-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:#eef5ee;padding:7px}
+.card-photo-item{position:relative;height:88px;border-radius:8px;overflow:hidden;background:#dfece0;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed #b4c8b6}
+.card-photo-item img{width:100%;height:100%;object-fit:cover;display:block}
+.card-photo-num{position:absolute;top:4px;left:4px;background:rgba(20,55,34,.82);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px}
+.card-photo-tools{position:absolute;bottom:4px;right:4px;display:flex;gap:3px}
+.mini-icon-btn{border:0;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:700;cursor:pointer;background:rgba(255,255,255,.95);color:#17472a;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.mini-icon-btn.del{color:#a22d22}
+.photo-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.photo-slot{border:1px dashed #b4c8b6;border-radius:9px;padding:9px;background:#fafcfa;display:flex;flex-direction:column;gap:6px;font-size:12px}
+.photo-slot span{font-weight:700;color:var(--green)}
+.photo-slot input[type="file"]{padding:2px;border:0;background:transparent;font-size:11px}
+.photo-slot-preview img{width:100%;height:86px;border-radius:7px;object-fit:cover;display:block;margin-bottom:6px}
+@media(max-width:680px){
+  .formgrid,.photo-slots{grid-template-columns:1fr}
+  .full{grid-column:auto}
+  .panel{padding:17px}
+  .wrap{margin:18px auto}
+  .admin-thumbs{float:none;margin-left:0}
+}
 </style>
 </head>
 <body>
-<header><div class="nav"><a class="logo" href="index.html">Ярмарка растений</a><a href="index.html">← Вернуться на сайт</a></div></header>
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">🌿 Ярмарка растений</a>
+    <div class="row">
+      <a class="btn secondary sm" href="index.html">← На главную страницу</a>
+    </div>
+  </div>
+</header>
+
 <main class="wrap">
   <section id="authPanel" class="panel">
     <h1>Личный кабинет участника</h1>
-    <p class="muted">Создайте аккаунт, чтобы управлять своими компаниями и объявлениями. Для входа используйте e-mail и пароль.</p>
+    <p class="muted">Войдите или создайте аккаунт с тем же e-mail, который вы указывали при подаче объявления — ваши карточки привяжутся автоматически.</p>
     <form id="authForm" class="formgrid">
-      <input class="full" name="email" type="email" autocomplete="email" placeholder="E-mail" required>
-      <input class="full" name="password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов)" minlength="8" required>
-      <div class="row full"><button class="btn" type="submit" id="authSubmit">Войти</button><button class="btn secondary" type="button" id="signupButton">Создать аккаунт</button><button class="btn secondary" type="button" id="resetButton">Забыли пароль?</button></div>
+      <input class="full" name="email" type="email" autocomplete="email" placeholder="Ваш E-mail *" required>
+      <input class="full" name="password" type="password" autocomplete="current-password" placeholder="Пароль (не менее 8 символов) *" minlength="8" required>
+      <div class="row full">
+        <button class="btn" type="submit" id="authSubmit">Войти в кабинет</button>
+        <button class="btn secondary" type="button" id="signupButton">Создать аккаунт</button>
+        <button class="btn secondary" type="button" id="resetButton">Забыли пароль?</button>
+      </div>
     </form>
-    <form id="newPasswordForm" class="formgrid hidden">
+    <form id="newPasswordForm" class="formgrid hidden" style="margin-top:14px">
       <input class="full" name="new_password" type="password" autocomplete="new-password" placeholder="Новый пароль (не менее 8 символов)" minlength="8" required>
       <button class="btn full" type="submit">Сохранить новый пароль</button>
     </form>
@@ -29,55 +107,98 @@
 
   <section id="dashboard" class="hidden">
     <div id="adminPanel" class="panel admin hidden">
-      <div class="row" style="justify-content:space-between">
-        <div><h2>Панель модератора <span class="badge gold">Владелец сайта</span></h2><p class="muted">Одобрение новых компаний, товаров и изменений в опубликованных карточках.</p></div>
-        <button class="btn secondary" id="refreshAdminBtn" type="button">Обновить заявки</button>
+      <div class="row between">
+        <div>
+          <h2>Панель модератора <span class="badge gold">Владелец сайта</span></h2>
+          <p class="muted">Проверка новых компаний, товаров и изменений в опубликованных карточках.</p>
+        </div>
+        <button class="btn secondary sm" id="refreshAdminBtn" type="button">🔄 Обновить заявки</button>
       </div>
       <div id="adminNotice" class="notice" aria-live="polite"></div>
       <div id="adminQueue" class="stack"><p class="muted">Проверка заявок…</p></div>
     </div>
 
     <div class="panel">
-      <div class="row" style="justify-content:space-between"><div><h1>Мои компании и питомники</h1><p class="muted">Вошли как <strong id="accountEmail"></strong></p></div><button class="btn secondary" id="signoutButton" type="button">Выйти</button></div>
+      <div class="row between">
+        <div>
+          <h1>Мои компании и питомники</h1>
+          <p class="muted">Вы вошли как: <strong id="accountEmail"></strong></p>
+        </div>
+        <div class="row">
+          <button class="btn secondary sm" type="button" id="addCompanyQuickBtn">+ Добавить компанию</button>
+          <button class="btn secondary sm" id="signoutButton" type="button">Выйти</button>
+        </div>
+      </div>
       <div id="listingNotice" class="notice" aria-live="polite"></div>
       <div id="myCompanies" class="stack"></div>
     </div>
 
     <div class="panel">
-      <div class="row" style="justify-content:space-between">
-        <div><h2>Продукция</h2><p class="muted">Добавляйте, меняйте и удаляйте до 3 фотографий для каждого товара или саженцев.</p></div>
-        <button class="btn secondary" type="button" id="addProductQuickBtn">+ Добавить товар</button>
+      <div class="row between">
+        <div>
+          <h2>Продукция (саженцы и товары)</h2>
+          <p class="muted">Загружайте, меняйте и удаляйте до 3 фотографий для каждого товара.</p>
+        </div>
+        <button class="btn sm" type="button" id="addProductQuickBtn">+ Добавить товар</button>
       </div>
       <div id="productPhotoNotice" class="notice" aria-live="polite"></div>
       <input id="quickProductPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
       <div id="myProducts" class="product-grid"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="editorPanel">
       <h2 id="editorTitle">Добавить объявление</h2>
-      <p class="muted">Новые объявления проходят проверку. Изменения опубликованных объявлений отправляются модератору, старая версия остаётся видна до одобрения.</p>
+      <p class="muted" id="editorHint">Новые объявления проходят проверку модератором. Изменения опубликованных объявлений отправляются на проверку, а старая версия остаётся на сайте до одобрения.</p>
       <form id="listingForm" class="formgrid">
-        <select class="full" name="listing_type" id="listingType"><option value="companies">Компания / питомник</option><option value="products">Товар / саженцы</option></select>
+        <select class="full" name="listing_type" id="listingType">
+          <option value="companies">Компания / питомник / теплица</option>
+          <option value="products">Товар / саженцы (до 3 фото)</option>
+        </select>
+
         <div id="companyFields" class="formgrid full">
-          <input class="full" name="name" placeholder="Название компании *" required>
-          <select name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
-          <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
+          <input class="full" name="name" placeholder="Название компании / питомника *" required>
+          <select name="category" required>
+            <option value="">Категория *</option>
+            <option>Питомники</option>
+            <option>Теплицы</option>
+            <option>Садовые центры</option>
+            <option>Саженцы и рассада</option>
+            <option>Комнатные растения</option>
+            <option>Семена и луковицы</option>
+          </select>
+          <select name="sale_type">
+            <option>Опт и розница</option>
+            <option>Опт</option>
+            <option>Розница</option>
+          </select>
           <input name="region" placeholder="Регион и город *" required>
           <input class="full" name="address" placeholder="Полный адрес *" required>
           <input name="phone" type="tel" placeholder="Телефон *" required>
-          <input name="website" type="url" placeholder="Сайт">
-          <input name="telegram" placeholder="Telegram">
+          <input name="website" type="url" placeholder="Сайт (например, https://...)">
+          <input name="telegram" placeholder="Telegram (@имя или ссылка)">
           <div class="full">
             <label class="small muted" style="display:block;margin-bottom:4px">Фотография компании (JPG, PNG или WebP до 8 МБ):</label>
             <input name="photo" type="file" accept="image/jpeg,image/png,image/webp">
           </div>
           <div id="photoPreview" class="full"></div>
-          <textarea class="full" name="description" rows="4" placeholder="Описание компании *" required></textarea>
+          <textarea class="full" name="description" rows="4" placeholder="Ассортимент и описание компании *" required></textarea>
         </div>
+
         <div id="productFields" class="formgrid full hidden">
-          <input class="full" name="title" placeholder="Название товара *">
-          <select name="product_category"><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
-          <input name="price" placeholder="Цена">
+          <input class="full" name="title" placeholder="Название товара / сорт *">
+          <select name="product_category">
+            <option value="">Категория *</option>
+            <option>Саженцы</option>
+            <option>Рассада</option>
+            <option>Розы</option>
+            <option>Плодовые деревья</option>
+            <option>Ягодные кустарники</option>
+            <option>Хвойные</option>
+            <option>Семена и луковицы</option>
+            <option>Комнатные растения</option>
+            <option>Другое</option>
+          </select>
+          <input name="price" placeholder="Цена (например, 350 ₽)">
           <input name="product_region" placeholder="Регион и город *">
           <input name="seller_name" placeholder="Компания / продавец *">
           <input name="product_phone" type="tel" placeholder="Телефон *">
@@ -101,38 +222,82 @@
               </div>
             </div>
           </div>
-          <textarea class="full" name="product_description" rows="4" placeholder="Описание товара *"></textarea>
+          <textarea class="full" name="product_description" rows="4" placeholder="Описание товара, возраст, размер, наличие *"></textarea>
         </div>
-        <div class="row full"><button class="btn" type="submit" id="saveButton">Отправить на проверку</button><button class="btn secondary hidden" type="button" id="cancelEdit">Отмена</button></div>
+
+        <div class="row full">
+          <button class="btn" type="submit" id="saveButton">Отправить на проверку</button>
+          <button class="btn secondary hidden" type="button" id="cancelEdit">Отмена</button>
+        </div>
       </form>
     </div>
-    <div class="panel"><h2>Изменения на проверке</h2><div id="pendingChanges" class="stack"><p class="muted">Загрузка…</p></div></div>
+
+    <div class="panel">
+      <h2>Мои изменения на проверке</h2>
+      <div id="pendingChanges" class="stack"><p class="muted">Загрузка…</p></div>
+    </div>
   </section>
 </main>
+
 <script>
-const SUPABASE_URL="https://" + "oufgkfqmbdvotxjbsler.supabase.co";
+const H="https"+"://";
+const SUPABASE_URL=H+"oufgkfqmbdvotxjbsler.supabase"+".co";
 const SUPABASE_KEY="sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
 const PHOTO_BUCKET="listing-photos";
-const ADMIN_EMAILS=["rose111111+2@yandex.ru","rose111111@yandex.ru"];
+const ADMIN_EMAILS=["rose111111@yandex.ru","rose111111+2@yandex.ru"];
 const PRODUCT_PHOTO_KEYS=["photo_url","photo_url_2","photo_url_3"];
 
-function loadScript(src){return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить библиотеку входа"));document.head.appendChild(script)})}
-function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))}
-function showNotice(element,message,type=""){element.textContent=message;element.className="notice"+(type?" "+type:"")}
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src=src;
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error("Не удалось загрузить модуль входа. Обновите страницу."));
+    document.head.appendChild(script);
+  });
+}
+function escapeHtml(value){
+  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showNotice(element,message,type=""){
+  element.textContent=message;
+  element.className="notice"+(type?" "+type:"");
+}
 
 (async()=>{
   try{
-    await loadScript("https://" + "unpkg.com" + "/@supabase/supabase-js@2/dist/umd/supabase.js");
-  }catch(error){
-    showNotice(document.getElementById("authNotice"),error.message,"error");
-    return;
+    await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+  }catch(_){
+    try{
+      await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js");
+    }catch(error){
+      showNotice(document.getElementById("authNotice"),error.message,"error");
+      return;
+    }
   }
+
   const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const authPanel=document.getElementById("authPanel"),dashboard=document.getElementById("dashboard"),authForm=document.getElementById("authForm"),authNotice=document.getElementById("authNotice");
-  const listingForm=document.getElementById("listingForm"),listingNotice=document.getElementById("listingNotice"),listingType=document.getElementById("listingType");
-  const adminPanel=document.getElementById("adminPanel"),adminQueue=document.getElementById("adminQueue"),adminNotice=document.getElementById("adminNotice");
-  const quickPhotoInput=document.getElementById("quickProductPhotoInput"),productPhotoNotice=document.getElementById("productPhotoNotice");
-  let user=null,editing=null,existingPhoto="",existingProductPhotos=["","",""],loadedForUser=null,quickPhotoProductId=null,quickPhotoSlot=0,recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
+  const authPanel=document.getElementById("authPanel");
+  const dashboard=document.getElementById("dashboard");
+  const authForm=document.getElementById("authForm");
+  const authNotice=document.getElementById("authNotice");
+  const listingForm=document.getElementById("listingForm");
+  const listingNotice=document.getElementById("listingNotice");
+  const listingType=document.getElementById("listingType");
+  const adminPanel=document.getElementById("adminPanel");
+  const adminQueue=document.getElementById("adminQueue");
+  const adminNotice=document.getElementById("adminNotice");
+  const quickPhotoInput=document.getElementById("quickProductPhotoInput");
+  const productPhotoNotice=document.getElementById("productPhotoNotice");
+
+  let user=null;
+  let editing=null;
+  let existingPhoto="";
+  let existingProductPhotos=["","",""];
+  let loadedForUser=null;
+  let quickPhotoProductId=null;
+  let quickPhotoSlot=0;
+  let recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
 
   function isAdmin(){
     return !!user?.email&&ADMIN_EMAILS.includes(user.email.toLowerCase());
@@ -142,7 +307,8 @@ function showNotice(element,message,type=""){element.textContent=message;element
     if(!["image/jpeg","image/png","image/webp"].includes(image.type)||image.size>8*1024*1024){
       throw new Error("Выберите фото в формате JPG, PNG или WebP размером до 8 МБ.");
     }
-    const path=`${user.id}/${folder}/${crypto.randomUUID()}-${image.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+    const safeName=image.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path=`${user.id}/${folder}/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
     const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,image,{upsert:false,contentType:image.type});
     if(uploadError)throw uploadError;
     return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
@@ -155,9 +321,9 @@ function showNotice(element,message,type=""){element.textContent=message;element
       const file=inp?.files?.[0];
       if(!box)continue;
       if(file){
-        box.innerHTML=`<img src="${URL.createObjectURL(file)}" alt=""><button class="btn danger small" style="padding:4px 8px;font-size:11px" type="button" data-clear-prod-slot="${i}">Удалить</button>`;
+        box.innerHTML=`<img src="${URL.createObjectURL(file)}" alt=""><button class="btn danger sm" type="button" data-clear-prod-slot="${i}">Удалить</button>`;
       }else if(existingProductPhotos[i]){
-        box.innerHTML=`<img src="${escapeHtml(existingProductPhotos[i])}" alt=""><button class="btn danger small" style="padding:4px 8px;font-size:11px" type="button" data-clear-prod-slot="${i}">Удалить</button>`;
+        box.innerHTML=`<img src="${escapeHtml(existingProductPhotos[i])}" alt=""><button class="btn danger sm" type="button" data-clear-prod-slot="${i}">Удалить</button>`;
       }else{
         box.innerHTML="";
       }
@@ -171,12 +337,16 @@ function showNotice(element,message,type=""){element.textContent=message;element
     adminPanel.classList.toggle("hidden",!isAdmin()||recoveringPassword);
     if(user&&!recoveringPassword){
       document.getElementById("accountEmail").textContent=user.email||"";
+      if(isAdmin()){
+        document.getElementById("editorHint").textContent="Вы вошли как владелец сайта: ваши новые объявления и изменения публикуются на сайте сразу без ожидания.";
+        document.getElementById("saveButton").textContent="Опубликовать сразу";
+      }
       if(loadedForUser!==user.id){
         loadedForUser=user.id;
         db.rpc("claim_existing_listings").then(({data,error})=>{
           if(!error){
-            const claimed=data?.companies||0,products=data?.products||0;
-            if(claimed||products)showNotice(listingNotice,`В кабинет добавлено старых объявлений: ${claimed+products}.`,"success");
+            const total=(data?.companies||0)+(data?.products||0);
+            if(total)showNotice(listingNotice,`В ваш кабинет привязано объявлений по e-mail: ${total}.`,"success");
           }
           loadListings();
           if(isAdmin())loadAdminQueue();
@@ -185,7 +355,9 @@ function showNotice(element,message,type=""){element.textContent=message;element
         loadListings();
         if(isAdmin())loadAdminQueue();
       }
-    }else if(!user)loadedForUser=null;
+    }else if(!user){
+      loadedForUser=null;
+    }
   }
 
   async function loadAdminQueue(){
@@ -197,26 +369,30 @@ function showNotice(element,message,type=""){element.textContent=message;element
       db.from("listing_change_requests").select("*").eq("status","pending").order("created_at",{ascending:false})
     ]);
     const err=[compRes,prodRes,reqRes].find(r=>r.error);
-    if(err){adminQueue.innerHTML="";showNotice(adminNotice,"Ошибка загрузки заявок: "+err.error.message,"error");return}
+    if(err){
+      adminQueue.innerHTML="";
+      showNotice(adminNotice,"Ошибка загрузки заявок: "+err.error.message,"error");
+      return;
+    }
 
     const cards=[];
     for(const item of (compRes.data||[])){
       const photo=item.photo_url?`<div class="admin-thumbs"><img src="${escapeHtml(item.photo_url)}" alt=""></div>`:"";
-      cards.push(`<article class="listing">${photo}<h3>Новая компания: ${escapeHtml(item.name||"Без названия")}<span class="badge">Компания</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Тел: ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="companies" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="companies" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
+      cards.push(`<article class="listing">${photo}<h3>Новая компания: ${escapeHtml(item.name||"Без названия")}<span class="badge">Компания</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Тел: ${escapeHtml(item.phone||"")} · E-mail: ${escapeHtml(item.contact_email||"—")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="companies" data-id="${escapeHtml(item.id)}">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="companies" data-id="${escapeHtml(item.id)}">✕ Отклонить</button></div></article>`);
     }
     for(const item of (prodRes.data||[])){
       const imgs=[item.photo_url,item.photo_url_2,item.photo_url_3].filter(Boolean);
       const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
-      cards.push(`<article class="listing">${photo}<h3>Новый товар: ${escapeHtml(item.title||"Без названия")}<span class="badge">Товар</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Цена: ${escapeHtml(item.price||"—")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-new" data-table="products" data-id="${escapeHtml(item.id)}">Одобрить и опубликовать</button><button class="btn danger" type="button" data-admin-action="reject-new" data-table="products" data-id="${escapeHtml(item.id)}">Отклонить</button></div></article>`);
+      cards.push(`<article class="listing">${photo}<h3>Новый товар: ${escapeHtml(item.title||"Без названия")}<span class="badge">Товар (${imgs.length} фото)</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Цена: ${escapeHtml(item.price||"—")} · Тел: ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="products" data-id="${escapeHtml(item.id)}">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="products" data-id="${escapeHtml(item.id)}">✕ Отклонить</button></div></article>`);
     }
     for(const req of (reqRes.data||[])){
       const p=req.payload||{};
       const tbl=req.entity_table||req.listing_type||"companies";
       const imgs=[p.photo_url,p.photo_url_2,p.photo_url_3].filter(Boolean);
       const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
-      cards.push(`<article class="listing">${photo}<h3>Изменение карточки: ${escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">${tbl==="companies"?"Компания":"Товар"} · Регион: ${escapeHtml(p.region||"")} · Адрес: ${escapeHtml(p.address||"—")} · Тел: ${escapeHtml(p.phone||"")}</p><p>${escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn" type="button" data-admin-action="approve-edit" data-req-id="${escapeHtml(req.id)}" data-table="${escapeHtml(tbl)}" data-id="${escapeHtml(req.listing_id)}">Применить изменения</button><button class="btn danger" type="button" data-admin-action="reject-edit" data-req-id="${escapeHtml(req.id)}">Отклонить правку</button></div></article>`);
+      cards.push(`<article class="listing">${photo}<h3>Изменение карточки: ${escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">${tbl==="companies"?"Компания":"Товар"} · Регион: ${escapeHtml(p.region||"")} · Тел: ${escapeHtml(p.phone||"")}</p><p>${escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-edit" data-req-id="${escapeHtml(req.id)}" data-table="${escapeHtml(tbl)}" data-id="${escapeHtml(req.listing_id)}">✓ Применить изменения</button><button class="btn danger sm" type="button" data-admin-action="reject-edit" data-req-id="${escapeHtml(req.id)}">✕ Отклонить правку</button></div></article>`);
     }
-    adminQueue.innerHTML=cards.length?cards.join(""):'<p class="muted">Новых заявок на проверку пока нет.</p>';
+    adminQueue.innerHTML=cards.length?cards.join(""):'<p class="muted">Новых заявок на проверку сейчас нет.</p>';
   }
 
   adminQueue.addEventListener("click",async event=>{
@@ -268,14 +444,19 @@ function showNotice(element,message,type=""){element.textContent=message;element
       db.from("listing_change_requests").select("*").eq("owner_id",user.id).eq("status","pending").order("created_at",{ascending:false})
     ]);
     const failure=results.find(result=>result.error);
-    if(failure){compRoot.innerHTML="";prodRoot.innerHTML="";showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.error.message,"error");return}
+    if(failure){
+      compRoot.innerHTML="";
+      prodRoot.innerHTML="";
+      showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.error.message,"error");
+      return;
+    }
 
     const statusLabels={pending:"На проверке",approved:"Опубликовано",rejected:"Нужно исправить"};
     const companies=results[0].data||[];
     compRoot.innerHTML=companies.length?companies.map(item=>{
       const photo=item.photo_url?`<img style="float:right;margin-left:12px" src="${escapeHtml(item.photo_url)}" alt="">`:"";
-      return `<article class="listing">${photo}<h3>${escapeHtml(item.name||"Компания")}<span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")}</p><p>${escapeHtml(item.description||"")}</p><button class="btn secondary" type="button" data-edit="companies" data-id="${escapeHtml(item.id)}">Редактировать</button></article>`;
-    }).join(""):'<p class="muted">У вас пока нет добавленных компаний.</p>';
+      return `<article class="listing">${photo}<h3>${escapeHtml(item.name||"Компания")}<span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn secondary sm" type="button" data-edit="companies" data-id="${escapeHtml(item.id)}">Редактировать</button><button class="btn danger sm" type="button" data-delete="companies" data-id="${escapeHtml(item.id)}">Удалить</button></div></article>`;
+    }).join(""):'<p class="muted">У вас пока нет добавленных компаний. Нажмите «+ Добавить компанию».</p>';
 
     const products=results[1].data||[];
     prodRoot.innerHTML=products.length?products.map(item=>{
@@ -285,7 +466,7 @@ function showNotice(element,message,type=""){element.textContent=message;element
         }
         return `<div class="card-photo-item"><span class="card-photo-num">${idx+1}</span><button class="mini-icon-btn" type="button" data-quick-photo="${escapeHtml(item.id)}" data-slot="${idx}">+ Фото</button></div>`;
       }).join("");
-      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge">${escapeHtml(statusLabels[item.status]||item.status)}</span></div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn secondary" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить товар</button></div></div></article>`;
+      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span></div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn secondary sm" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button><button class="btn danger sm" type="button" data-delete="products" data-id="${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
     }).join(""):'<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
 
     const changes=results[2].data||[];
@@ -309,6 +490,27 @@ function showNotice(element,message,type=""){element.textContent=message;element
     };
   }
 
+  async function deleteListing(table,id){
+    if(!confirm("Удалить это объявление безвозвратно?"))return;
+    showNotice(listingNotice,"Удаляем объявление…");
+    try{
+      const {error}=await db.from(table).delete().eq("id",id).eq("owner_id",user.id);
+      if(error)throw error;
+      showNotice(listingNotice,"Объявление удалено.","success");
+      await loadListings();
+      if(isAdmin())await loadAdminQueue();
+    }catch(error){
+      showNotice(listingNotice,"Не удалось удалить: "+error.message,"error");
+    }
+  }
+
+  document.getElementById("myCompanies").addEventListener("click",event=>{
+    const editBtn=event.target.closest("[data-edit]");
+    if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id);
+    const delBtn=event.target.closest("[data-delete]");
+    if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id);
+  });
+
   document.getElementById("myProducts").addEventListener("click",async event=>{
     const photoBtn=event.target.closest("[data-quick-photo]");
     if(photoBtn){
@@ -318,13 +520,13 @@ function showNotice(element,message,type=""){element.textContent=message;element
       quickPhotoInput.click();
       return;
     }
-    const delBtn=event.target.closest("[data-remove-photo]");
-    if(delBtn&&user){
-      delBtn.disabled=true;
-      const slotIdx=Number(delBtn.dataset.slot||0);
+    const delPhotoBtn=event.target.closest("[data-remove-photo]");
+    if(delPhotoBtn&&user){
+      delPhotoBtn.disabled=true;
+      const slotIdx=Number(delPhotoBtn.dataset.slot||0);
       showNotice(productPhotoNotice,`Удаляем фото ${slotIdx+1}…`);
       try{
-        const id=delBtn.dataset.removePhoto;
+        const id=delPhotoBtn.dataset.removePhoto;
         const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",id).eq("owner_id",user.id).single();
         if(fetchErr)throw fetchErr;
         const photos=[item.photo_url||"",item.photo_url_2||"",item.photo_url_3||""];
@@ -347,12 +549,14 @@ function showNotice(element,message,type=""){element.textContent=message;element
         if(isAdmin())await loadAdminQueue();
       }catch(error){
         showNotice(productPhotoNotice,"Не удалось удалить фото: "+error.message,"error");
-        delBtn.disabled=false;
+        delPhotoBtn.disabled=false;
       }
       return;
     }
     const editBtn=event.target.closest("[data-edit]");
-    if(editBtn)editListing(editBtn.dataset.edit,editBtn.dataset.id);
+    if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id);
+    const delBtn=event.target.closest("[data-delete]");
+    if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id);
   });
 
   quickPhotoInput.addEventListener("change",async()=>{
@@ -390,11 +594,17 @@ function showNotice(element,message,type=""){element.textContent=message;element
     }
   });
 
+  document.getElementById("addCompanyQuickBtn").addEventListener("click",()=>{
+    clearEditor();
+    listingType.value="companies";
+    toggleFields();
+    document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
   document.getElementById("addProductQuickBtn").addEventListener("click",()=>{
     clearEditor();
     listingType.value="products";
     toggleFields();
-    listingForm.scrollIntoView({behavior:"smooth",block:"start"});
+    document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
   });
 
   function toggleFields(){
@@ -402,10 +612,16 @@ function showNotice(element,message,type=""){element.textContent=message;element
     document.getElementById("companyFields").classList.toggle("hidden",!company);
     document.getElementById("productFields").classList.toggle("hidden",company);
     for(const element of document.getElementById("companyFields").querySelectorAll("[required]"))element.required=company;
-    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea"))element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
+    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea")){
+      element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
+    }
   }
   function clearEditor(){
-    editing=null;existingPhoto="";existingProductPhotos=["","",""];listingForm.reset();toggleFields();
+    editing=null;
+    existingPhoto="";
+    existingProductPhotos=["","",""];
+    listingForm.reset();
+    toggleFields();
     document.getElementById("editorTitle").textContent="Добавить объявление";
     document.getElementById("saveButton").textContent=isAdmin()?"Опубликовать сразу":"Отправить на проверку";
     document.getElementById("cancelEdit").classList.add("hidden");
@@ -418,10 +634,16 @@ function showNotice(element,message,type=""){element.textContent=message;element
       editing={table,id,status:data.status};
       existingPhoto=table==="companies"?(data.photo_url||""):"";
       existingProductPhotos=table==="products"?[data.photo_url||"",data.photo_url_2||"",data.photo_url_3||""]:["","",""];
-      listingType.value=table;toggleFields();
-      const fields=table==="companies"?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","product_category","price","product_region","seller_name","product_phone","product_description"];
+      listingType.value=table;
+      toggleFields();
+      const fields=table==="companies"
+        ?["name","category","sale_type","region","address","phone","website","telegram","description"]
+        :["title","product_category","price","product_region","seller_name","product_phone","product_description"];
       const mapping=table==="companies"?{}:{product_category:"category",product_region:"region",product_phone:"phone",product_description:"description"};
-      for(const field of fields){const input=listingForm.elements[field];if(input)input.value=data[mapping[field]||field]||""}
+      for(const field of fields){
+        const input=listingForm.elements[field];
+        if(input)input.value=data[mapping[field]||field]||"";
+      }
       if(isAdmin()){
         document.getElementById("editorTitle").textContent="Редактировать объявление";
         document.getElementById("saveButton").textContent="Сохранить и опубликовать сразу";
@@ -431,11 +653,13 @@ function showNotice(element,message,type=""){element.textContent=message;element
       }
       document.getElementById("cancelEdit").classList.remove("hidden");
       if(table==="companies"){
-        document.getElementById("photoPreview").innerHTML=existingPhoto?`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выберите новое фото для замены или нажмите «Удалить фото».</p>`:"";
+        document.getElementById("photoPreview").innerHTML=existingPhoto
+          ?`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выберите новое фото для замены или нажмите «Удалить фото».</p>`
+          :"";
       }else{
         renderProductSlotPreviews();
       }
-      listingForm.scrollIntoView({behavior:"smooth",block:"start"});
+      document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
     });
   }
 
@@ -445,9 +669,9 @@ function showNotice(element,message,type=""){element.textContent=message;element
       const file=companyFileInput.files?.[0];
       const previewBox=document.getElementById("photoPreview");
       if(file){
-        previewBox.innerHTML=`<div class="row"><img class="preview" src="${URL.createObjectURL(file)}" alt="Предпросмотр"><button class="btn danger" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выбрано новое фото: ${escapeHtml(file.name)}</p>`;
+        previewBox.innerHTML=`<div class="row"><img class="preview" src="${URL.createObjectURL(file)}" alt="Предпросмотр"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выбрано новое фото: ${escapeHtml(file.name)}</p>`;
       }else if(existingPhoto){
-        previewBox.innerHTML=`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выберите новое фото для замены или нажмите «Удалить фото».</p>`;
+        previewBox.innerHTML=`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div>`;
       }else{
         previewBox.innerHTML="";
       }
@@ -478,58 +702,94 @@ function showNotice(element,message,type=""){element.textContent=message;element
 
   authForm.addEventListener("submit",async event=>{
     event.preventDefault();
-    const button=document.getElementById("authSubmit");button.disabled=true;
-    const form=new FormData(authForm),email=String(form.get("email")).trim(),password=String(form.get("password"));
+    const button=document.getElementById("authSubmit");
+    button.disabled=true;
+    const form=new FormData(authForm);
+    const email=String(form.get("email")).trim();
+    const password=String(form.get("password"));
     try{
       const {error}=await db.auth.signInWithPassword({email,password});
       if(error)throw error;
       showNotice(authNotice,"Вход выполнен.","success");
-    }catch(error){showNotice(authNotice,"Не удалось войти: "+error.message,"error")}
-    finally{button.disabled=false}
+    }catch(error){
+      showNotice(authNotice,"Не удалось войти: "+error.message,"error");
+    }finally{
+      button.disabled=false;
+    }
   });
+
   document.getElementById("signupButton").addEventListener("click",async()=>{
-    const form=new FormData(authForm),email=String(form.get("email")).trim(),password=String(form.get("password"));
-    if(!email||password.length<8){showNotice(authNotice,"Укажите e-mail и пароль не короче 8 символов.","error");return}
+    const form=new FormData(authForm);
+    const email=String(form.get("email")).trim();
+    const password=String(form.get("password"));
+    if(!email||password.length<8){
+      showNotice(authNotice,"Укажите e-mail и пароль не короче 8 символов.","error");
+      return;
+    }
     try{
       const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:new URL("account.html",location.href).href}});
       if(error)throw error;
       showNotice(authNotice,data.session?"Аккаунт создан. Вы вошли.":"Проверьте почту и подтвердите e-mail, затем войдите.","success");
-    }catch(error){showNotice(authNotice,"Не удалось создать аккаунт: "+error.message,"error")}
+    }catch(error){
+      showNotice(authNotice,"Не удалось создать аккаунт: "+error.message,"error");
+    }
   });
+
   document.getElementById("resetButton").addEventListener("click",async()=>{
     const email=String(new FormData(authForm).get("email")||"").trim();
-    if(!email){showNotice(authNotice,"Сначала укажите e-mail.","error");return}
+    if(!email){
+      showNotice(authNotice,"Сначала укажите e-mail.","error");
+      return;
+    }
     const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL("account.html",location.href).href});
     showNotice(authNotice,error?"Не удалось отправить ссылку: "+error.message:"Если адрес зарегистрирован, на него придёт ссылка для сброса пароля.",error?"error":"success");
   });
+
   document.getElementById("newPasswordForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const newPassword=String(new FormData(event.currentTarget).get("new_password")||"");
     const {error}=await db.auth.updateUser({password:newPassword});
-    if(error){showNotice(authNotice,"Не удалось обновить пароль: "+error.message,"error");return}
+    if(error){
+      showNotice(authNotice,"Не удалось обновить пароль: "+error.message,"error");
+      return;
+    }
     event.currentTarget.reset();
     event.currentTarget.classList.add("hidden");
     recoveringPassword=false;
     showNotice(authNotice,"Пароль обновлён. Теперь можно войти.","success");
     await db.auth.signOut();
   });
-  document.getElementById("signoutButton").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)showNotice(listingNotice,error.message,"error")});
+
+  document.getElementById("signoutButton").addEventListener("click",async()=>{
+    const {error}=await db.auth.signOut();
+    if(error)showNotice(listingNotice,error.message,"error");
+  });
+
   listingType.addEventListener("change",toggleFields);
   document.getElementById("cancelEdit").addEventListener("click",clearEditor);
-  document.getElementById("myCompanies").addEventListener("click",event=>{
-    const button=event.target.closest("[data-edit]");if(button)editListing(button.dataset.edit,button.dataset.id);
-  });
+
   listingForm.addEventListener("submit",async event=>{
     event.preventDefault();
     if(!user)return;
-    const button=document.getElementById("saveButton");button.disabled=true;
+    const button=document.getElementById("saveButton");
+    button.disabled=true;
     showNotice(listingNotice,"Сохраняем объявление…");
     try{
-      const table=editing?.table||listingType.value,isCompany=table==="companies",form=new FormData(listingForm);
-      const fields=isCompany?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","price","seller_name"];
+      const table=editing?.table||listingType.value;
+      const isCompany=table==="companies";
+      const form=new FormData(listingForm);
+      const fields=isCompany
+        ?["name","category","sale_type","region","address","phone","website","telegram","description"]
+        :["title","price","seller_name"];
       const payload=Object.fromEntries(fields.map(key=>[key,String(form.get(key)||"").trim()]));
-      if(!isCompany){payload.category=String(form.get("product_category")||"");payload.region=String(form.get("product_region")||"").trim();payload.phone=String(form.get("product_phone")||"").trim();payload.description=String(form.get("product_description")||"").trim()}
+      if(!isCompany){
+        payload.category=String(form.get("product_category")||"");
+        payload.region=String(form.get("product_region")||"").trim();
+        payload.phone=String(form.get("product_phone")||"").trim();
+        payload.description=String(form.get("product_description")||"").trim();
+      }
       payload.owner_id=user.id;
+      payload.contact_email=user.email||"";
 
       if(isCompany){
         const image=form.getAll("photo").find(file=>file instanceof File&&file.size);
@@ -563,8 +823,11 @@ function showNotice(element,message,type=""){element.textContent=message;element
       clearEditor();
       await loadListings();
       if(isAdmin())await loadAdminQueue();
-    }catch(error){showNotice(listingNotice,"Не удалось сохранить: "+error.message,"error")}
-    finally{button.disabled=false}
+    }catch(error){
+      showNotice(listingNotice,"Не удалось сохранить: "+error.message,"error");
+    }finally{
+      button.disabled=false;
+    }
   });
 
   const {data:{session},error:sessionError}=await db.auth.getSession();
@@ -579,7 +842,6 @@ function showNotice(element,message,type=""){element.textContent=message;element
     setAuthenticated(nextSession?.user||null);
   });
   toggleFields();
-  if(isAdmin())document.getElementById("saveButton").textContent="Опубликовать сразу";
 })();
 </script>
 </body>
