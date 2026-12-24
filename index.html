@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
-<link id="favicon" rel="icon" type="image/svg+xml" href="">
+<link id="favicon" rel="icon" type="image/png" href="icon-512.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b5e36">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-512.png">
 <style>
 :root{--green:#1b5e36;--green2:#144729;--gold:#c5a45b;--bg:#f6f8f5;--ink:#1b3826;--muted:#5c6e62;--line:#dce5dc}
 *{box-sizing:border-box}
@@ -288,7 +288,6 @@ window.addEventListener("appinstalled",()=>{
 });
 
 const H="https"+"://",H0="http"+"://";
-(function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
 function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
 updateYandexMap("");
 
