@@ -74,7 +74,6 @@ textarea{resize:vertical}
 .photo-slot-preview img{width:100%;height:86px;border-radius:7px;object-fit:cover;display:block;margin-bottom:6px}
 .slot-btns{display:flex;gap:5px;flex-wrap:wrap}
 
-/* Модальные окна (продвижение и оферта) */
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,38,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.2)}
 .tariff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
@@ -257,7 +256,6 @@ textarea{resize:vertical}
   </section>
 </main>
 
-<!-- Модальное окно платного продвижения -->
 <div id="promoModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="row between">
@@ -306,7 +304,6 @@ textarea{resize:vertical}
   </div>
 </div>
 
-<!-- Модальное окно публичной оферты -->
 <div id="offerModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div class="row between">
@@ -339,9 +336,8 @@ const PHOTO_BUCKET="listing-photos";
 const ADMIN_EMAILS=["rose111111@yandex.ru","rose111111+2@yandex.ru"];
 const PRODUCT_PHOTO_KEYS=["photo_url","photo_url_2","photo_url_3"];
 
-// Когда Банк Точка одобрит платёжные ссылки — вставьте их сюда в кавычки:
-const PAY_LINK_7D="";   // Например: "https://nspk.ru..." (100 руб)
-const PAY_LINK_30D="";  // Например: "https://nspk.ru..." (500 руб)
+const PAY_LINK_7D="";
+const PAY_LINK_30D="";
 
 function loadScript(src){
   return new Promise((resolve,reject)=>{
@@ -412,12 +408,10 @@ function formatDateRu(iso){
     return !!user?.email&&ADMIN_EMAILS.includes(user.email.toLowerCase());
   }
 
-  /* Управление модальным окном оферты */
   document.getElementById("openOfferLink").addEventListener("click",e=>{e.preventDefault();offerModal.classList.remove("hidden")});
   document.getElementById("closeOfferModal").addEventListener("click",()=>offerModal.classList.add("hidden"));
   document.getElementById("closeOfferModalBtn").addEventListener("click",()=>offerModal.classList.add("hidden"));
 
-  /* Управление модальным окном продвижения */
   function updatePromoModalUI(){
     if(!promoTarget)return;
     const is30=selectedTariff==="30d";
@@ -569,7 +563,6 @@ function formatDateRu(iso){
     }
 
     const cards=[];
-    /* Заявки на платное продвижение в ТОП */
     for(const item of (compPromoRes.data||[])){
       cards.push(`<article class="listing" style="border-color:#c5a45b;background:#fffdf5"><h3>Запрос на ТОП (Компания): ${escapeHtml(item.name||"Без названия")}<span class="badge gold">Тариф: ${escapeHtml(item.promo_request)}</span></h3><p class="muted">ID: ${escapeHtml(item.id.slice(0,8))} · Регион: ${escapeHtml(item.region||"")} · Тел: ${escapeHtml(item.phone||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-admin-action="promo-7" data-table="companies" data-id="${escapeHtml(item.id)}">★ Включить ТОП 7 дн.</button><button class="btn gold sm" type="button" data-admin-action="promo-30" data-table="companies" data-id="${escapeHtml(item.id)}">★ Включить ТОП 30 дн.</button><button class="btn danger sm" type="button" data-admin-action="promo-reject" data-table="companies" data-id="${escapeHtml(item.id)}">✕ Отклонить запрос</button></div></article>`);
     }
@@ -863,3 +856,30 @@ function formatDateRu(iso){
     document.getElementById("companyFields").classList.toggle("hidden",!company);
     document.getElementById("productFields").classList.toggle("hidden",company);
     for(const element of document.getElementById("companyFields").querySelectorAll("[required]"))element.required=company;
+    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea")){
+      element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
+    }
+  }
+  function clearEditor(){
+    editing=null;
+    existingPhoto="";
+    existingProductPhotos=["","",""];
+    listingForm.reset();
+    toggleFields();
+    document.getElementById("editorTitle").textContent="Добавить объявление";
+    document.getElementById("saveButton").textContent=isAdmin()?"Опубликовать сразу":"Отправить на проверку";
+    document.getElementById("cancelEdit").classList.add("hidden");
+    document.getElementById("photoPreview").innerHTML="";
+    renderProductSlotPreviews();
+  }
+  function editListing(table,id){
+    db.from(table).select("*").eq("id",id).eq("owner_id",user.id).single().then(({data,error})=>{
+      if(error){showNotice(listingNotice,"Не удалось открыть объявление: "+error.message,"error");return}
+      editing={table,id,status:data.status};
+      existingPhoto=table==="companies"?(data.photo_url||""):"";
+      existingProductPhotos=table==="products"?[data.photo_url||"",data.photo_url_2||"",data.photo_url_3||""]:["","",""];
+      listingType.value=table;
+      toggleFields();
+      const fields=table==="companies"
+        ?["name","category","sale_type","region","address","phone","website","telegram","description"]
+        :["title","product_category
