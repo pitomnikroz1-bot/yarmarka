@@ -152,7 +152,6 @@ footer a{color:#f5edda;text-decoration:underline}
 <div class="map-heading"><div><h2>Карта питомников и теплиц России</h2><p>Найдите производителей и продавцов растений в вашем регионе</p></div><span class="pill">Интерактивная карта</span></div>
 <iframe id="russiaMap" class="map-frame" title="Карта питомников России" loading="lazy" allowfullscreen></iframe>
 </div></section>
-
 <main class="wrap" id="catalogSection">
 <div class="tabs" id="tabs">
 <button class="tab active" data-cat="">Все категории</button><button class="tab" data-cat="Питомники">Питомники</button><button class="tab" data-cat="Теплицы">Теплицы</button><button class="tab" data-cat="Садовые центры">Садовые центры</button><button class="tab" data-cat="Саженцы и рассада">Саженцы и рассада</button><button class="tab" data-cat="Комнатные растения">Комнатные растения</button><button class="tab" data-cat="Семена и луковицы">Семена и луковицы</button>
@@ -214,7 +213,6 @@ footer a{color:#f5edda;text-decoration:underline}
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
 </main>
 
-<!-- Модальное окно публичной оферты -->
 <div id="offerModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -255,51 +253,30 @@ function setCompanyFormMode(cat){
   const inp=document.getElementById("companyNameInput");
   const title=document.getElementById("companyFormTitle");
   if(sel&&cat)sel.value=cat;
-  if(cat==="Питомники"){
-    if(title)title.textContent="Разместить питомник";
-    if(inp)inp.placeholder="Название питомника *";
-  }else if(cat==="Теплицы"){
-    if(title)title.textContent="Разместить теплицу";
-    if(inp)inp.placeholder="Название теплицы *";
-  }else{
-    if(title)title.textContent="Разместить компанию";
-    if(inp)inp.placeholder="Название компании или садового центра *";
-  }
+  if(cat==="Питомники"){if(title)title.textContent="Разместить питомник";if(inp)inp.placeholder="Название питомника *"}
+  else if(cat==="Теплицы"){if(title)title.textContent="Разместить теплицу";if(inp)inp.placeholder="Название теплицы *"}
+  else{if(title)title.textContent="Разместить компанию";if(inp)inp.placeholder="Название компании или садового центра *"}
   document.querySelectorAll("[data-form-cat]").forEach(b=>b.classList.toggle("active",b.getAttribute("data-form-cat")===cat));
 }
 document.querySelectorAll("[data-open-form]").forEach(btn=>{
   btn.addEventListener("click",()=>{
-    const cat=btn.getAttribute("data-open-form");
-    setCompanyFormMode(cat);
+    const cat=btn.getAttribute("data-open-form");setCompanyFormMode(cat);
     document.getElementById("companyForm").scrollIntoView({behavior:"smooth"});
     setTimeout(()=>document.getElementById("companyNameInput").focus(),450);
   });
 });
 const openProdBtn=document.getElementById("openProductFormBtn");
-if(openProdBtn){
-  openProdBtn.addEventListener("click",()=>{
-    document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
-    setTimeout(()=>document.getElementById("productTitleInput").focus(),450);
-  });
-}
-document.querySelectorAll("[data-form-cat]").forEach(btn=>{
-  btn.addEventListener("click",()=>setCompanyFormMode(btn.getAttribute("data-form-cat")));
-});
+if(openProdBtn){openProdBtn.addEventListener("click",()=>{document.getElementById("productForm").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("productTitleInput").focus(),450)})}
+document.querySelectorAll("[data-form-cat]").forEach(btn=>{btn.addEventListener("click",()=>setCompanyFormMode(btn.getAttribute("data-form-cat")))});
 setCompanyFormMode("Питомники");
 
 function loadScript(s){return new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.body.appendChild(e)})}
 
 (async function startApp(){
-  try{
-    await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
-  }catch(err){
-    try{
-      await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js");
-    }catch(err2){
-      const root=document.getElementById("catalog");
-      if(root)root.innerHTML='<div class="empty-state"><strong>Ошибка подключения к каталогу</strong><br>Не удалось загрузить модуль базы данных. Обновите страницу.</div>';
-      return;
-    }
+  try{await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js")}
+  catch(err){
+    try{await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js")}
+    catch(err2){const root=document.getElementById("catalog");if(root)root.innerHTML='<div class="empty-state"><strong>Ошибка подключения к каталогу</strong><br>Не удалось загрузить модуль базы данных. Обновите страницу.</div>';return}
   }
   const db=window.supabase.createClient(H+"oufgkfqmbdvotxjbsler.supabase"+".co","sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
   const EMAIL_TO="rose111111@yandex.ru";
@@ -311,9 +288,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
   const isTop=item=>!!item?.promoted_until&&new Date(item.promoted_until).getTime()>Date.now();
 
-  function emailNotify(subj,data){
-    return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{});
-  }
+  function emailNotify(subj,data){return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{})}
   function plantImage(category,name=""){
     const value=`${category||""} ${name||""}`.toLowerCase();
     const companyName=String(name||"").toLowerCase().replace(/[\s_-]/g,"");
@@ -348,20 +323,15 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   }
 
   document.getElementById("catalog").addEventListener("click",e=>{
-    const btn=e.target.closest(".gallery-btn");
-    if(!btn)return;
-    const cover=btn.closest(".cover");
-    if(!cover)return;
-    let photos=[];
-    try{photos=JSON.parse(cover.dataset.photos||"[]")}catch(_){return}
+    const btn=e.target.closest(".gallery-btn");if(!btn)return;
+    const cover=btn.closest(".cover");if(!cover)return;
+    let photos=[];try{photos=JSON.parse(cover.dataset.photos||"[]")}catch(_){return}
     if(photos.length<2)return;
     let idx=Number(cover.dataset.idx||0);
     idx=btn.classList.contains("gallery-next")?(idx+1)%photos.length:(idx-1+photos.length)%photos.length;
     cover.dataset.idx=String(idx);
-    const img=cover.querySelector("img");
-    const badge=cover.querySelector(".gallery-badge");
-    if(img)img.src=photos[idx];
-    if(badge)badge.textContent=`${idx+1} / ${photos.length}`;
+    const img=cover.querySelector("img"),badge=cover.querySelector(".gallery-badge");
+    if(img)img.src=photos[idx];if(badge)badge.textContent=`${idx+1} / ${photos.length}`;
   });
 
   async function loadCatalog(scrollToResults=false){
@@ -387,8 +357,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
         items.push(...(data||[]).map(i=>({...i,_type:"product"})));
       }
       items.sort((a,b)=>{
-        const topA=isTop(a)?1:0;
-        const topB=isTop(b)?1:0;
+        const topA=isTop(a)?1:0,topB=isTop(b)?1:0;
         if(topA!==topB)return topB-topA;
         return new Date(b.created_at||0)-new Date(a.created_at||0);
       });
@@ -409,18 +378,8 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   document.getElementById("kind").addEventListener("change",()=>loadCatalog(false));
 
   function bindPhotoPreview(inputId,previewId){
-    const inp=document.getElementById(inputId);
-    const prev=document.getElementById(previewId);
-    if(!inp||!prev)return;
-    inp.addEventListener("change",()=>{
-      const file=inp.files[0];
-      if(file){
-        prev.src=URL.createObjectURL(file);
-        prev.style.display="block";
-      }else{
-        prev.style.display="none";
-      }
-    });
+    const inp=document.getElementById(inputId),prev=document.getElementById(previewId);if(!inp||!prev)return;
+    inp.addEventListener("change",()=>{const file=inp.files[0];if(file){prev.src=URL.createObjectURL(file);prev.style.display="block"}else{prev.style.display="none"}});
   }
   bindPhotoPreview("companyPhotoFile","companyPhotoPreview");
   bindPhotoPreview("productPhotoFile1","productPhotoPreview1");
@@ -428,9 +387,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   bindPhotoPreview("productPhotoFile3","productPhotoPreview3");
 
   async function uploadPublicPhoto(file,folder){
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){
-      throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
-    }
+    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
     const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
     const path=`${folder}/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
     const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
@@ -446,34 +403,18 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
     try{
       if(table==="companies"){
         const fileInput=document.getElementById("companyPhotoFile");
-        if(fileInput&&fileInput.files[0]){
-          showStatus(st,"Загружаем фотографию…","info");
-          data.photo_url=await uploadPublicPhoto(fileInput.files[0],"public-companies");
-        }
+        if(fileInput&&fileInput.files[0]){showStatus(st,"Загружаем фотографию…","info");data.photo_url=await uploadPublicPhoto(fileInput.files[0],"public-companies")}
       }else{
-        const slots=[
-          {inp:document.getElementById("productPhotoFile1"),key:"photo_url"},
-          {inp:document.getElementById("productPhotoFile2"),key:"photo_url_2"},
-          {inp:document.getElementById("productPhotoFile3"),key:"photo_url_3"}
-        ];
+        const slots=[{inp:document.getElementById("productPhotoFile1"),key:"photo_url"},{inp:document.getElementById("productPhotoFile2"),key:"photo_url_2"},{inp:document.getElementById("productPhotoFile3"),key:"photo_url_3"}];
         const chosen=slots.filter(s=>s.inp&&s.inp.files&&s.inp.files[0]);
-        for(let i=0;i<chosen.length;i++){
-          showStatus(st,`Загружаем фото ${i+1} из ${chosen.length}…`,"info");
-          data[chosen[i].key]=await uploadPublicPhoto(chosen[i].inp.files[0],"public-products");
-        }
+        for(let i=0;i<chosen.length;i++){showStatus(st,`Загружаем фото ${i+1} из ${chosen.length}…`,"info");data[chosen[i].key]=await uploadPublicPhoto(chosen[i].inp.files[0],"public-products")}
       }
       const{error}=await db.from(table).insert([{...data,status:"pending"}]);if(error)throw error;
-      emailNotify(subj,data);
-      form.reset();
-      ["companyPhotoPreview","productPhotoPreview1","productPhotoPreview2","productPhotoPreview3"].forEach(id=>{
-        const img=document.getElementById(id);if(img)img.style.display="none";
-      });
+      emailNotify(subj,data);form.reset();
+      ["companyPhotoPreview","productPhotoPreview1","productPhotoPreview2","productPhotoPreview3"].forEach(id=>{const img=document.getElementById(id);if(img)img.style.display="none"});
       showStatus(st,"Спасибо! Заявка отправлена на модерацию.","success");
-    }catch(e){
-      showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error");
-    }finally{
-      btn.disabled=false;btn.textContent=table==="companies"?"Отправить заявку":"Добавить товар";
-    }
+    }catch(e){showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error")}
+    finally{btn.disabled=false;btn.textContent=table==="companies"?"Отправить заявку":"Добавить товар"}
   }
   document.getElementById("companyForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"companies","companyStatus","Новая заявка: размещение компании")});
   document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"products","productStatus","Новая заявка: саженцы или товар")});
