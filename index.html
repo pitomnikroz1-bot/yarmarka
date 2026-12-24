@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ярмарка растений России — каталог питомников, теплиц и саженцев</title>
 <link id="favicon" rel="icon" type="image/svg+xml" href="">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b5e36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{--green:#1b5e36;--green2:#144729;--gold:#c5a45b;--bg:#f6f8f5;--ink:#1b3826;--muted:#5c6e62;--line:#dce5dc}
 *{box-sizing:border-box}
@@ -102,6 +106,7 @@ footer a{color:#f5edda;text-decoration:underline}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,38,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .modal-backdrop.hidden{display:none!important}
 .modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.2);color:var(--ink);text-align:left}
+#pwaInstallBtn{display:none;position:fixed;right:16px;bottom:16px;z-index:40;background:#1b5e36;color:#fff;border:2px solid #c5a45b;border-radius:999px;padding:11px 18px;font:700 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(16,46,29,.28);cursor:pointer}
 @media(max-width:1050px){.nav-links{display:none}}
 @media(max-width:960px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
 @media(max-width:760px){.search,.forms,.formgrid,.features-grid,.photo-slots{grid-template-columns:1fr}.full{grid-column:auto}.hero-search-bar{margin-top:12px}.cat-strip{padding:14px 0}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat-btn{min-height:92px;padding:10px 6px;font-size:12px}.cat-btn img{height:88px;border-radius:9px}.features-bar{padding:12px 18px}.feature-card{border-right:0;border-bottom:1px solid #dfcea0;padding:12px 8px}.feature-card:last-child{border-bottom:0}.map-frame{height:310px}}
@@ -213,6 +218,8 @@ footer a{color:#f5edda;text-decoration:underline}
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
 </main>
 
+<button id="pwaInstallBtn" type="button">📲 Установить приложение</button>
+
 <div id="offerModal" class="modal-backdrop hidden">
   <div class="modal-box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -238,6 +245,25 @@ footer a{color:#f5edda;text-decoration:underline}
 </footer>
 
 <script>
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+let deferredPwaPrompt=null;
+const pwaBtn=document.getElementById("pwaInstallBtn");
+window.addEventListener("beforeinstallprompt",(e)=>{
+  e.preventDefault();
+  deferredPwaPrompt=e;
+  if(pwaBtn)pwaBtn.style.display="inline-block";
+});
+if(pwaBtn){
+  pwaBtn.addEventListener("click",async()=>{
+    if(!deferredPwaPrompt)return;
+    deferredPwaPrompt.prompt();
+    await deferredPwaPrompt.userChoice;
+    deferredPwaPrompt=null;
+    pwaBtn.style.display="none";
+  });
+}
+window.addEventListener("appinstalled",()=>{if(pwaBtn)pwaBtn.style.display="none";});
+
 const H="https"+"://",H0="http"+"://";
 (function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
 function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
