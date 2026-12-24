@@ -10,16 +10,10 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='120' fill='%231b5e36'/%3E%3Cpath d='M136 312C144 160 272 96 392 112c-8 128-80 232-216 232 56-80 120-136 200-184-96 40-168 96-240 192Z' fill='%23f4f7e9'/%3E%3Cpath d='M248 344c16-72 56-128 120-176' fill='none' stroke='%23d8c17c' stroke-width='20' stroke-linecap='round'/%3E%3C/svg%3E",
+      "src": "icon-512.png",
       "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
