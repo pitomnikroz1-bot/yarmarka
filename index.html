@@ -59,6 +59,8 @@ main{padding-top:20px;padding-bottom:45px}
 .section-head h2,.formbox h2{font-family:Georgia,'Times New Roman',serif;color:#17472a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:17px}
 .card{background:#fff;border:1px solid #e4d5ad;border-radius:15px;overflow:hidden;box-shadow:0 6px 20px rgba(40,70,42,.08);display:flex;flex-direction:column}
+.card.is-top{border:2px solid #c5a45b;background:linear-gradient(180deg,#fffef8 0%,#fff 100%);box-shadow:0 10px 26px rgba(168,133,52,.18)}
+.pill.top-pill{background:#c5a45b;color:#173d24;border-color:#b38f40;font-weight:800}
 .cover{position:relative;height:185px;display:grid;place-items:center;background:linear-gradient(120deg,rgba(225,240,226,.35),rgba(184,217,191,.35)),url("images/plant-flowers.jpg") center/cover no-repeat;overflow:hidden}
 .cover img{display:block;width:100%;height:185px;object-fit:cover}
 .gallery-btn{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(20,55,34,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2;transition:background .15s}
@@ -95,7 +97,11 @@ main{padding-top:20px;padding-bottom:45px}
 .status.info{color:#526257}
 .note{font-size:12px;color:var(--muted);margin-top:14px}
 .empty-state{grid-column:1/-1;background:#fff;border:1px dashed #b9cbb9;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
-footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #c9a653;color:#f5edda;padding:25px;text-align:center;font-size:13px}
+footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #c9a653;color:#f5edda;padding:25px 18px;text-align:center;font-size:13px;line-height:1.65}
+footer a{color:#f5edda;text-decoration:underline}
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,38,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-backdrop.hidden{display:none!important}
+.modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.2);color:var(--ink);text-align:left}
 @media(max-width:1050px){.nav-links{display:none}}
 @media(max-width:960px){.cat-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
 @media(max-width:760px){.search,.forms,.formgrid,.features-grid,.photo-slots{grid-template-columns:1fr}.full{grid-column:auto}.hero-search-bar{margin-top:12px}.cat-strip{padding:14px 0}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cat-btn{min-height:92px;padding:10px 6px;font-size:12px}.cat-btn img{height:88px;border-radius:9px}.features-bar{padding:12px 18px}.feature-card{border-right:0;border-bottom:1px solid #dfcea0;padding:12px 8px}.feature-card:last-child{border-bottom:0}.map-frame{height:310px}}
@@ -208,13 +214,41 @@ footer{background:linear-gradient(180deg,#174b30,#103a25);border-top:3px solid #
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
 </main>
 
-<footer>© 2026 Ярмарка растений России · Бесплатный каталог питомников, теплиц и продавцов растений</footer>
+<!-- Модальное окно публичной оферты -->
+<div id="offerModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h2 style="margin:0;font-size:19px">Публичная оферта на оказание рекламных услуг</h2>
+      <button class="btn btn-outline" type="button" id="closeOfferModal" style="padding:6px 10px">✕</button>
+    </div>
+    <div style="font-size:13px;margin-top:12px;line-height:1.6">
+      <p><strong>1. Общие положения.</strong> Индивидуальный предприниматель Саркисян Армен Самвелович (ИНН 541008711060, ОГРНИП 324547600084978), далее — «Исполнитель», предлагает пользователям сайта «Ярмарка растений» («Заказчик») заключить договор на оказание информационно-рекламных услуг по приоритетному размещению объявлений (статус «ТОП»).</p>
+      <p><strong>2. Акцепт оферты.</strong> Оплата Заказчиком выбранного тарифа (100 рублей за 7 календарных дней или 500 рублей за 30 календарных дней) является полным и безоговорочным акцептом настоящей оферты.</p>
+      <p><strong>3. Порядок оказания услуг.</strong> Исполнитель активирует приоритетный показ карточки Заказчика в каталоге в течение 24 часов с момента подтверждения поступления оплаты на расчётный счёт Исполнителя. По истечении оплаченного срока карточка возвращается в общий порядок отображения.</p>
+      <p><strong>4. Контакты Исполнителя:</strong> E-mail: rose111111@yandex.ru, р/с 40802810720000344725 в ООО «Банк Точка», БИК 044525104.</p>
+    </div>
+    <div style="margin-top:14px">
+      <button class="btn" type="button" id="closeOfferModalBtn">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© 2026 Ярмарка растений России · Каталог питомников, теплиц и продавцов растений</div>
+  <div style="margin-top:6px;opacity:.92">ИП Саркисян Армен Самвелович • ИНН: 541008711060 • ОГРНИП: 324547600084978</div>
+  <div style="margin-top:4px;opacity:.92">E-mail: <a href="mailto:rose111111@yandex.ru">rose111111@yandex.ru</a> • <a href="#offer" id="openOfferLink">Публичная оферта</a> • <a href="account.html">Личный кабинет и продвижение</a></div>
+</footer>
 
 <script>
 const H="https"+"://",H0="http"+"://";
 (function(){const ns=H0+"www.w3.org"+"/2000/svg",svg=`<svg xmlns='${ns}' viewBox='0 0 64 64'><rect x='2' y='2' width='60' height='60' rx='18' fill='%231b5e36'/><path d='M17 39C18 20 34 12 49 14c-1 16-10 29-27 29 7-10 15-17 25-23-12 5-21 12-30 24Z' fill='%23f4f7e9'/><path d='M31 43c2-9 7-16 15-22' fill='none' stroke='%23d8c17c' stroke-width='3' stroke-linecap='round'/></svg>`,icon=document.getElementById("favicon");if(icon)icon.href="data:image/svg+xml,"+svg})();
 function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
 updateYandexMap("");
+
+const offerModal=document.getElementById("offerModal");
+document.getElementById("openOfferLink").addEventListener("click",e=>{e.preventDefault();offerModal.classList.remove("hidden")});
+document.getElementById("closeOfferModal").addEventListener("click",()=>offerModal.classList.add("hidden"));
+document.getElementById("closeOfferModalBtn").addEventListener("click",()=>offerModal.classList.add("hidden"));
 
 function setCompanyFormMode(cat){
   const sel=document.getElementById("companyCategorySelect");
@@ -275,6 +309,7 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
   const cleanPhone=v=>String(v||"").replace(/[^\d+]/g,"");
   const formObject=f=>Object.fromEntries(new FormData(f).entries());
   const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
+  const isTop=item=>!!item?.promoted_until&&new Date(item.promoted_until).getTime()>Date.now();
 
   function emailNotify(subj,data){
     return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{});
@@ -300,14 +335,16 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
     const category=String(c.category||"").toLowerCase().replace(/ё/g,"е");
     const isRoseNursery=(name.includes("роз")&&(name.includes("питом")||category.includes("питом")));
     const photo=isRoseNursery?"images/rose-nursery.webp?v=20261218":c.photo_url||plantImage(c.category,c.name);
-    return `<article class="card"><div class="cover"><img src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"></div><div class="cardbody"><span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
+    const promoted=isTop(c);
+    return `<article class="card${promoted?" is-top":""}"><div class="cover"><img src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"></div><div class="cardbody"><div>${promoted?'<span class="pill top-pill">★ ТОП</span>':""}<span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span></div><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
   }
   function cardProduct(p){
     const photos=[p.photo_url,p.photo_url_2,p.photo_url_3].filter(Boolean);
     if(!photos.length)photos.push(plantImage(p.category,p.title));
     const hasGallery=photos.length>1;
     const photosAttr=esc(JSON.stringify(photos));
-    return `<article class="card"><div class="cover" data-photos="${photosAttr}" data-idx="0"><img src="${esc(photos[0])}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'">${hasGallery?`<button type="button" class="gallery-btn gallery-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="gallery-btn gallery-next" aria-label="Следующее фото">›</button><span class="gallery-badge">1 / ${photos.length}</span>`:""}</div><div class="cardbody"><span class="pill">${esc(p.category)}</span><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
+    const promoted=isTop(p);
+    return `<article class="card${promoted?" is-top":""}"><div class="cover" data-photos="${photosAttr}" data-idx="0"><img src="${esc(photos[0])}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'">${hasGallery?`<button type="button" class="gallery-btn gallery-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="gallery-btn gallery-next" aria-label="Следующее фото">›</button><span class="gallery-badge">1 / ${photos.length}</span>`:""}</div><div class="cardbody"><div>${promoted?'<span class="pill top-pill">★ ТОП</span>':""}<span class="pill">${esc(p.category)}</span></div><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
   }
 
   document.getElementById("catalog").addEventListener("click",e=>{
@@ -349,7 +386,12 @@ function loadScript(s){return new Promise((r,j)=>{const e=document.createElement
         const{data,error}=await r;if(error)throw error;
         items.push(...(data||[]).map(i=>({...i,_type:"product"})));
       }
-      items.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+      items.sort((a,b)=>{
+        const topA=isTop(a)?1:0;
+        const topB=isTop(b)?1:0;
+        if(topA!==topB)return topB-topA;
+        return new Date(b.created_at||0)-new Date(a.created_at||0);
+      });
       cnt.textContent=`Найдено: ${items.length}`;
       document.getElementById("listTitle").textContent=kind==="company"?"Компании":kind==="product"?"Саженцы и товары":"Каталог";
       root.innerHTML=items.length?items.map(i=>i._type==="company"?cardCompany(i):cardProduct(i)).join(""):'<div class="empty-state"><strong>По вашему запросу ничего не найдено</strong><br>Попробуйте изменить слово поиска или выбрать «Все регионы».</div>';
