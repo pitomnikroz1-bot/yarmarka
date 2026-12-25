@@ -317,380 +317,463 @@ textarea{resize:vertical}
   <div>ИНН: 541008711060 • ОГРНИП: 324547600084978</div>
   <div>E-mail: <a href="mailto:rose111111@yandex.ru">rose111111@yandex.ru</a> • <a href="#offer" id="openOfferLink">Публичная оферта</a></div>
 </footer>
-
 <script>
-const H="https"+"://";
-const SUPABASE_URL=H+"oufgkfqmbdvotxjbsler.supabase"+".co";
-const SUPABASE_KEY="sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
-const PHOTO_BUCKET="listing-photos";
-const ADMIN_EMAILS=["rose111111@yandex.ru","rose111111+2@yandex.ru"];
-const PRODUCT_PHOTO_KEYS=["photo_url","photo_url_2","photo_url_3"];
+const H = "https" + "://";
+const SUPABASE_URL = H + "oufgkfqmbdvotxjbsler.supabase" + ".co";
+const SUPABASE_KEY = "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp";
+const PHOTO_BUCKET = "listing-photos";
+const ADMIN_EMAILS = ["rose111111@yandex.ru", "rose111111+2@yandex.ru"];
+const PAY_LINK_7D = H + "tochkaplace.com" + "/ia/47db0a72-d2bd-4190-aee6-3e02b26921af";
+const PAY_LINK_30D = H + "tochkaplace.com" + "/ia/f5827c0f-2d46-4548-97d8-bbe62c960bc0";
 
-const PAY_LINK_7D=H+"tochkaplace.com"+"/ia/47db0a72-d2bd-4190-aee6-3e02b26921af";
-const PAY_LINK_30D=H+"tochkaplace.com"+"/ia/f5827c0f-2d46-4548-97d8-bbe62c960bc0";
-function loadScript(src){
-  return new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.src=src;
-    script.onload=resolve;
-    script.onerror=()=>reject(new Error("Не удалось загрузить модуль входа. Обновите страницу."));
+function loadScript(src) {
+  return new Promise(function(resolve, reject) {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = function() { reject(new Error("Не удалось загрузить модуль входа. Обновите страницу.")); };
     document.head.appendChild(script);
   });
 }
-function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function showNotice(element,message,type=""){
-  element.textContent=message;
-  element.className="notice"+(type?" "+type:"");
-}
-function isPromotedActive(item){
-  return !!item?.promoted_until&&new Date(item.promoted_until).getTime()>Date.now();
-}
-function formatDateRu(iso){
-  if(!iso)return "";
-  return new Date(iso).toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit",year:"numeric"});
-}
-function firstFile(input){
-  return input&&input.files?input.files.item(0):null;
+
+function escapeHtml(value) {
+  const str = value == null ? "" : String(value);
+  return str.replace(/[&<>"']/g, function(c) {
+    return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+  });
 }
 
-(async()=>{
-  try{
-    await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
-  }catch(_){
-    try{
-      await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js");
-    }catch(error){
-      showNotice(document.getElementById("authNotice"),error.message,"error");
+function showNotice(element, message, type) {
+  element.textContent = message;
+  element.className = "notice" + (type ? " " + type : "");
+}
+
+function isPromotedActive(item) {
+  return Boolean(item && item.promoted_until && new Date(item.promoted_until).getTime() > Date.now());
+}
+
+function formatDateRu(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleDateString("ru-RU", {day: "2-digit", month: "2-digit", year: "numeric"});
+}
+
+function firstFile(input) {
+  return input && input.files ? input.files.item(0) : null;
+}
+
+function valOr(v, fallback) {
+  return v ? v : fallback;
+}
+
+(async function() {
+  try {
+    await loadScript(H + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+  } catch (_) {
+    try {
+      await loadScript(H + "unpkg" + ".com/@supabase/supabase-js@2/dist/umd/supabase.js");
+    } catch (error) {
+      showNotice(document.getElementById("authNotice"), error.message, "error");
       return;
     }
   }
 
-  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const authPanel=document.getElementById("authPanel");
-  const dashboard=document.getElementById("dashboard");
-  const authForm=document.getElementById("authForm");
-  const authNotice=document.getElementById("authNotice");
-  const listingForm=document.getElementById("listingForm");
-  const listingNotice=document.getElementById("listingNotice");
-  const listingType=document.getElementById("listingType");
-  const adminPanel=document.getElementById("adminPanel");
-  const adminQueue=document.getElementById("adminQueue");
-  const adminNotice=document.getElementById("adminNotice");
-  const quickPhotoInput=document.getElementById("quickProductPhotoInput");
-  const productPhotoNotice=document.getElementById("productPhotoNotice");
-  const promoModal=document.getElementById("promoModal");
-  const promoModalNotice=document.getElementById("promoModalNotice");
-  const offerModal=document.getElementById("offerModal");
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const authPanel = document.getElementById("authPanel");
+  const dashboard = document.getElementById("dashboard");
+  const authForm = document.getElementById("authForm");
+  const authNotice = document.getElementById("authNotice");
+  const listingForm = document.getElementById("listingForm");
+  const listingNotice = document.getElementById("listingNotice");
+  const listingType = document.getElementById("listingType");
+  const adminPanel = document.getElementById("adminPanel");
+  const adminQueue = document.getElementById("adminQueue");
+  const adminNotice = document.getElementById("adminNotice");
+  const quickPhotoInput = document.getElementById("quickProductPhotoInput");
+  const productPhotoNotice = document.getElementById("productPhotoNotice");
+  const promoModal = document.getElementById("promoModal");
+  const promoModalNotice = document.getElementById("promoModalNotice");
+  const offerModal = document.getElementById("offerModal");
 
-  let user=null;
-  let editing=null;
-  let existingPhoto="";
-  let existingProductPhotos=new Array("","","");
-  let loadedForUser=null;
-  let quickPhotoProductId=null;
-  let quickPhotoSlot=0;
-  let recoveringPassword=new URLSearchParams(location.hash.slice(1)).get("type")==="recovery";
-  let promoTarget=null;
-  let selectedTariff="7d";
+  let user = null;
+  let editing = null;
+  let existingPhoto = "";
+  let existingProductPhotos = new Array("", "", "");
+  let loadedForUser = null;
+  let quickPhotoProductId = null;
+  let quickPhotoSlot = 0;
+  let recoveringPassword = new URLSearchParams(location.hash.slice(1)).get("type") === "recovery";
+  let promoTarget = null;
+  let selectedTariff = "7d";
 
-  function isAdmin(){
-    return !!user?.email&&ADMIN_EMAILS.includes(user.email.toLowerCase());
+  function isAdmin() {
+    return Boolean(user && user.email && ADMIN_EMAILS.includes(user.email.toLowerCase()));
   }
 
-  document.getElementById("openOfferLink").addEventListener("click",e=>{e.preventDefault();offerModal.classList.remove("hidden")});
-  document.getElementById("closeOfferModal").addEventListener("click",()=>offerModal.classList.add("hidden"));
-  document.getElementById("closeOfferModalBtn").addEventListener("click",()=>offerModal.classList.add("hidden"));
+  document.getElementById("openOfferLink").addEventListener("click", function(e) {
+    e.preventDefault();
+    offerModal.classList.remove("hidden");
+  });
+  document.getElementById("closeOfferModal").addEventListener("click", function() {
+    offerModal.classList.add("hidden");
+  });
+  document.getElementById("closeOfferModalBtn").addEventListener("click", function() {
+    offerModal.classList.add("hidden");
+  });
 
-  function updatePromoModalUI(){
-    if(!promoTarget)return;
-    const is30=selectedTariff==="30d";
-    const sum=is30?"500 руб.":"100 руб.";
-    const days=is30?"30 дней":"7 дней";
-    document.querySelectorAll(".tariff-card").forEach(el=>el.classList.toggle("active",el.dataset.tariff===selectedTariff));
-    document.getElementById("promoPaymentPurpose").textContent=`Оплата рекламных услуг на сайте Ярмарка растений (\${days}, sum), ID: {promoTarget.id.slice(0,8)}`;
-    const link=is30?PAY_LINK_30D:PAY_LINK_7D;
-    const linkWrap=document.getElementById("promoLinkWrap");
-    const linkBtn=document.getElementById("promoPayLinkBtn");
-    if(link){
+  function updatePromoModalUI() {
+    if (!promoTarget) return;
+    const is30 = selectedTariff === "30d";
+    const sum = is30 ? "500 руб." : "100 руб.";
+    const days = is30 ? "30 дней" : "7 дней";
+    document.querySelectorAll(".tariff-card").forEach(function(el) {
+      el.classList.toggle("active", el.dataset.tariff === selectedTariff);
+    });
+    document.getElementById("promoPaymentPurpose").textContent =
+      "Оплата рекламных услуг на сайте Ярмарка растений (" + days + ", " + sum + "), ID: " + promoTarget.id.slice(0, 8);
+    const link = is30 ? PAY_LINK_30D : PAY_LINK_7D;
+    const linkWrap = document.getElementById("promoLinkWrap");
+    const linkBtn = document.getElementById("promoPayLinkBtn");
+    if (link) {
       linkWrap.classList.remove("hidden");
-      linkBtn.href=link;
-      linkBtn.textContent=`Оплатить sum ({days} в ТОПе) по ссылке →`;
-    }else{
+      linkBtn.href = link;
+      linkBtn.textContent = "Оплатить " + sum + " (" + days + " в ТОПе) по ссылке →";
+    } else {
       linkWrap.classList.add("hidden");
     }
   }
 
-  function openPromoModal(table,id,title){
-    promoTarget={table,id,title};
-    selectedTariff="7d";
-    showNotice(promoModalNotice,"");
-    document.getElementById("promoTargetTitle").textContent=`Объявление: «\({title}»`; updatePromoModalUI(); promoModal.classList.remove("hidden"); }  document.querySelectorAll(".tariff-card").forEach(card=>{ card.addEventListener("click",()=>{ selectedTariff=card.dataset.tariff\vert{}\vert{}"7d"; updatePromoModalUI(); }); });  document.getElementById("closePromoModal").addEventListener("click",()=>promoModal.classList.add("hidden")); document.getElementById("cancelPromoModal").addEventListener("click",()=>promoModal.classList.add("hidden"));  document.getElementById("copyRequisitesBtn").addEventListener("click",async()=>{ const text=[ "Получатель: ИП Саркисян Армен Самвелович", "ИНН: 541008711060", "ОГРНИП: 324547600084978", "Расчётный счёт: 40802810720000344725", "Банк: ООО «Банк Точка»", "БИК: 044525104", "Корр. счёт: 30101810745374525104", "Назначение: "+document.getElementById("promoPaymentPurpose").textContent ].join("\n"); try{ await navigator.clipboard.writeText(text); showNotice(promoModalNotice,"Реквизиты скопированы в буфер обмена!","success"); }catch(_){ showNotice(promoModalNotice,"Выделите и скопируйте реквизиты вручную.","error"); } });  document.getElementById("confirmPromoPaidBtn").addEventListener("click",async()=>{ if(!promoTarget\vert{}\vert{}!user)return; const btn=document.getElementById("confirmPromoPaidBtn"); btn.disabled=true; const label=selectedTariff==="30d"?"30 дней (500 ₽)":"7 дней (100 ₽)"; try{ const {error}=await db.from(promoTarget.table).update({promo_request:label}).eq("id",promoTarget.id).eq("owner_id",user.id); if(error)throw error; showNotice(promoModalNotice,"Заявка отправлена модератору! После проверки платежа карточка поднимется в ТОП.","success"); await loadListings(); if(isAdmin())await loadAdminQueue(); }catch(error){ showNotice(promoModalNotice,"Ошибка отправки заявки: "+error.message,"error"); }finally{ btn.disabled=false; } });  async function uploadImageFile(image,folder){ if(!["image/jpeg","image/png","image/webp"].includes(image.type)\vert{}\vert{}image.size>8*1024*1024){ throw new Error("Выберите фото в формате JPG, PNG или WebP размером до 8 МБ."); } const safeName=image.name.replace(/[^a-zA-Z0-9._-]/g,"_"); const path=`\){user.id}/folder/{Date.now()}_\({Math.random().toString(36).slice(2,8)}_\){safeName}`;
-    const {error:uploadError}=await db.storage.from(PHOTO_BUCKET).upload(path,image,{upsert:false,contentType:image.type});
-    if(uploadError)throw uploadError;
+  function openPromoModal(table, id, title) {
+    promoTarget = {table: table, id: id, title: title};
+    selectedTariff = "7d";
+    showNotice(promoModalNotice, "", "");
+    document.getElementById("promoTargetTitle").textContent = "Объявление: «" + title + "»";
+    updatePromoModalUI();
+    promoModal.classList.remove("hidden");
+  }
+
+  document.querySelectorAll(".tariff-card").forEach(function(card) {
+    card.addEventListener("click", function() {
+      selectedTariff = valOr(card.dataset.tariff, "7d");
+      updatePromoModalUI();
+    });
+  });
+
+  document.getElementById("closePromoModal").addEventListener("click", function() {
+    promoModal.classList.add("hidden");
+  });
+  document.getElementById("cancelPromoModal").addEventListener("click", function() {
+    promoModal.classList.add("hidden");
+  });
+
+  document.getElementById("copyRequisitesBtn").addEventListener("click", async function() {
+    const text = [
+      "Получатель: ИП Саркисян Армен Самвелович",
+      "ИНН: 541008711060",
+      "ОГРНИП: 324547600084978",
+      "Расчётный счёт: 40802810720000344725",
+      "Банк: ООО «Банк Точка»",
+      "БИК: 044525104",
+      "Корр. счёт: 30101810745374525104",
+      "Назначение: " + document.getElementById("promoPaymentPurpose").textContent
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      showNotice(promoModalNotice, "Реквизиты скопированы в буфер обмена!", "success");
+    } catch (_) {
+      showNotice(promoModalNotice, "Выделите и скопируйте реквизиты вручную.", "error");
+    }
+  });
+
+  document.getElementById("confirmPromoPaidBtn").addEventListener("click", async function() {
+    if (!promoTarget) return;
+    if (!user) return;
+    const btn = document.getElementById("confirmPromoPaidBtn");
+    btn.disabled = true;
+    const label = selectedTariff === "30d" ? "30 дней (500 ₽)" : "7 дней (100 ₽)";
+    try {
+      const res = await db.from(promoTarget.table).update({promo_request: label}).eq("id", promoTarget.id).eq("owner_id", user.id);
+      if (res.error) throw res.error;
+      showNotice(promoModalNotice, "Заявка отправлена модератору! После проверки платежа карточка поднимется в ТОП.", "success");
+      await loadListings();
+      if (isAdmin()) await loadAdminQueue();
+    } catch (error) {
+      showNotice(promoModalNotice, "Ошибка отправки заявки: " + error.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  async function uploadImageFile(image, folder) {
+    const okType = ["image/jpeg", "image/png", "image/webp"].includes(image.type);
+    if (!okType) throw new Error("Выберите фото в формате JPG, PNG или WebP размером до 8 МБ.");
+    if (image.size > 8 * 1024 * 1024) throw new Error("Размер фото не должен превышать 8 МБ.");
+    const safeName = image.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = user.id + "/" + folder + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + "_" + safeName;
+    const up = await db.storage.from(PHOTO_BUCKET).upload(path, image, {upsert: false, contentType: image.type});
+    if (up.error) throw up.error;
     return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  function renderProductSlotPreviews(){
-    for(let i=0;i<3;i++){
-      const box=document.getElementById(`prodPreview\({i+1}`); const file=firstFile(listingForm.elements[`photo_\){i+1}`]);
-      if(!box)continue;
-      const makeMainBtn=i>0?`<button class="btn gold sm" type="button" data-make-main-slot="\${i}">★ Сделать главным</button>`:"";
-      const cur=existingProductPhotos.at(i);
-      if(file){
-        box.innerHTML=`<img src="\${URL.createObjectURL(file)}" alt=""><div class="slot-btns"><button class="btn danger sm" type="button" data-clear-prod-slot="\${i}">Удалить</button></div>`;
-      }else if(cur){
-        box.innerHTML=`<img src="\${escapeHtml(cur)}" alt=""><div class="slot-btns">\${makeMainBtn}<button class="btn danger sm" type="button" data-clear-prod-slot="\({i}">Удалить</button></div>`; }else{ box.innerHTML=""; } } }  function setAuthenticated(nextUser){ user=nextUser; authPanel.classList.toggle("hidden",!!user&&!recoveringPassword); dashboard.classList.toggle("hidden",!user\vert{}\vert{}recoveringPassword); adminPanel.classList.toggle("hidden",!isAdmin()\vert{}\vert{}recoveringPassword); if(user&&!recoveringPassword){ document.getElementById("accountEmail").textContent=user.email\vert{}\vert{}""; if(isAdmin()){ document.getElementById("editorHint").textContent="Вы вошли как владелец сайта: ваши новые объявления и изменения публикуются на сайте сразу без ожидания."; document.getElementById("saveButton").textContent="Опубликовать сразу"; } if(loadedForUser!==user.id){ loadedForUser=user.id; db.rpc("claim_existing_listings").then(({data,error})=>{ if(!error){ const total=(data?.companies\vert{}\vert{}0)+(data?.products\vert{}\vert{}0); if(total)showNotice(listingNotice,`В ваш кабинет привязано объявлений: \){total}.`,"success");
-          }
-          loadListings();
-          if(isAdmin())loadAdminQueue();
-        });
-      }else{
-        loadListings();
-        if(isAdmin())loadAdminQueue();
+  function renderProductSlotPreviews() {
+    for (let i = 0; i < 3; i++) {
+      const box = document.getElementById("prodPreview" + (i + 1));
+      const file = firstFile(listingForm.elements["photo_" + (i + 1)]);
+      if (!box) continue;
+      const makeMainBtn = i > 0 ? '<button class="btn gold sm" type="button" data-make-main-slot="' + i + '">★ Сделать главным</button>' : "";
+      const cur = existingProductPhotos.at(i);
+      if (file) {
+        box.innerHTML = '<img src="' + URL.createObjectURL(file) + '" alt=""><div class="slot-btns"><button class="btn danger sm" type="button" data-clear-prod-slot="' + i + '">Удалить</button></div>';
+      } else if (cur) {
+        box.innerHTML = '<img src="' + escapeHtml(cur) + '" alt=""><div class="slot-btns">' + makeMainBtn + '<button class="btn danger sm" type="button" data-clear-prod-slot="' + i + '">Удалить</button></div>';
+      } else {
+        box.innerHTML = "";
       }
-    }else if(!user){
-      loadedForUser=null;
     }
   }
 
-  async function loadAdminQueue(){
-    if(!isAdmin())return;
-    adminQueue.innerHTML='<p class="muted">Загрузка заявок на модерацию…</p>';
-    const [compRes,prodRes,reqRes,compPromoRes,prodPromoRes]=await Promise.all([
-      db.from("companies").select("*").eq("status","pending").order("created_at",{ascending:false}),
-      db.from("products").select("*").eq("status","pending").order("created_at",{ascending:false}),
-      db.from("listing_change_requests").select("*").eq("status","pending").order("created_at",{ascending:false}),
-      db.from("companies").select("*").not("promo_request","is",null).neq("promo_request",""),
-      db.from("products").select("*").not("promo_request","is",null).neq("promo_request","")
+  function setAuthenticated(nextUser) {
+    user = nextUser;
+    authPanel.classList.toggle("hidden", Boolean(user && !recoveringPassword));
+    dashboard.classList.toggle("hidden", Boolean(!user) || recoveringPassword);
+    adminPanel.classList.toggle("hidden", !isAdmin() || recoveringPassword);
+    if (user && !recoveringPassword) {
+      document.getElementById("accountEmail").textContent = valOr(user.email, "");
+      if (isAdmin()) {
+        document.getElementById("editorHint").textContent = "Вы вошли как владелец сайта: ваши новые объявления и изменения публикуются на сайте сразу без ожидания.";
+        document.getElementById("saveButton").textContent = "Опубликовать сразу";
+      }
+      if (loadedForUser !== user.id) {
+        loadedForUser = user.id;
+        db.rpc("claim_existing_listings").then(function(r) {
+          if (!r.error && r.data) {
+            const total = valOr(r.data.companies, 0) + valOr(r.data.products, 0);
+            if (total) showNotice(listingNotice, "В ваш кабинет привязано объявлений: " + total + ".", "success");
+          }
+          loadListings();
+          if (isAdmin()) loadAdminQueue();
+        });
+      } else {
+        loadListings();
+        if (isAdmin()) loadAdminQueue();
+      }
+    } else if (!user) {
+      loadedForUser = null;
+    }
+  }
+  async function loadAdminQueue() {
+    if (!isAdmin()) return;
+    adminQueue.innerHTML = '<p class="muted">Загрузка заявок на модерацию…</p>';
+    const all = await Promise.all([
+      db.from("companies").select("*").eq("status", "pending").order("created_at", {ascending: false}),
+      db.from("products").select("*").eq("status", "pending").order("created_at", {ascending: false}),
+      db.from("listing_change_requests").select("*").eq("status", "pending").order("created_at", {ascending: false}),
+      db.from("companies").select("*").not("promo_request", "is", null).neq("promo_request", ""),
+      db.from("products").select("*").not("promo_request", "is", null).neq("promo_request", "")
     ]);
-    const err=[compRes,prodRes,reqRes,compPromoRes,prodPromoRes].find(r=>r.error);
-    if(err){
-      adminQueue.innerHTML="";
-      showNotice(adminNotice,"Ошибка загрузки заявок: "+err.error.message,"error");
+    const compRes = all.at(0), prodRes = all.at(1), reqRes = all.at(2), compPromoRes = all.at(3), prodPromoRes = all.at(4);
+    const err = all.find(function(r) { return r.error; });
+    if (err) {
+      adminQueue.innerHTML = "";
+      showNotice(adminNotice, "Ошибка загрузки заявок: " + err.error.message, "error");
       return;
     }
 
-    const cards=new Array();
-    for(const item of (compPromoRes.data||[])){
-      cards.push(`<article class="listing" style="border-color:#c5a45b;background:#fffdf5"><h3>Запрос на ТОП (Компания): \${escapeHtml(item.name||"Без названия")}<span class="badge gold">Тариф: \${escapeHtml(item.promo_request)}</span></h3><p class="muted">ID: \${escapeHtml(item.id.slice(0,8))} · Регион: \({escapeHtml(item.region\vert{}\vert{}"")} · Тел: \){escapeHtml(item.phone||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-admin-action="promo-7" data-table="companies" data-id="\${escapeHtml(item.id)}">★ Включить ТОП 7 дн.</button><button class="btn gold sm" type="button" data-admin-action="promo-30" data-table="companies" data-id="\${escapeHtml(item.id)}">★ Включить ТОП 30 дн.</button><button class="btn danger sm" type="button" data-admin-action="promo-reject" data-table="companies" data-id="\${escapeHtml(item.id)}">✕ Отклонить запрос</button></div></article>`);
-    }
-    for(const item of (prodPromoRes.data||[])){
-      cards.push(`<article class="listing" style="border-color:#c5a45b;background:#fffdf5"><h3>Запрос на ТОП (Товар): \${escapeHtml(item.title||"Без названия")}<span class="badge gold">Тариф: \${escapeHtml(item.promo_request)}</span></h3><p class="muted">ID: \${escapeHtml(item.id.slice(0,8))} · Продавец: \({escapeHtml(item.seller_name\vert{}\vert{}"")} · Тел: \){escapeHtml(item.phone||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-admin-action="promo-7" data-table="products" data-id="\${escapeHtml(item.id)}">★ Включить ТОП 7 дн.</button><button class="btn gold sm" type="button" data-admin-action="promo-30" data-table="products" data-id="\${escapeHtml(item.id)}">★ Включить ТОП 30 дн.</button><button class="btn danger sm" type="button" data-admin-action="promo-reject" data-table="products" data-id="\${escapeHtml(item.id)}">✕ Отклонить запрос</button></div></article>`);
-    }
-    for(const item of (compRes.data||[])){
-      const photo=item.photo_url?`<div class="admin-thumbs"><img src="\${escapeHtml(item.photo_url)}" alt=""></div>`:"";
-      cards.push(`<article class="listing">photo<h3>Новая компания: {escapeHtml(item.name||"Без названия")}<span class="badge">Компания</span></h3><p class="muted">\({escapeHtml(item.category\vert{}\vert{}"")} · \){escapeHtml(item.region||"")} · Тел: \({escapeHtml(item.phone\vert{}\vert{}"")}</p><p>\){escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="companies" data-id="\${escapeHtml(item.id)}">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="companies" data-id="\${escapeHtml(item.id)}">✕ Отклонить</button></div></article>`);
-    }
-    for(const item of (prodRes.data||[])){
-      const imgs=[item.photo_url,item.photo_url_2,item.photo_url_3].filter(Boolean);
-      const photo=imgs.length?`<div class="admin-thumbs">\${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
-      cards.push(`<article class="listing">photo<h3>Новый товар: {escapeHtml(item.title||"Без названия")}<span class="badge">Товар (\${imgs.length} фото)</span></h3><p class="muted">\${escapeHtml(item.category||"")} · \({escapeHtml(item.region\vert{}\vert{}"")} · Цена: \){escapeHtml(item.price||"—")} · Тел: \({escapeHtml(item.phone\vert{}\vert{}"")}</p><p>\){escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="products" data-id="\${escapeHtml(item.id)}">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="products" data-id="\${escapeHtml(item.id)}">✕ Отклонить</button></div></article>`);
-    }
-    for(const req of (reqRes.data||[])){
-      const p=req.payload||{};
-      const tbl=req.entity_table||req.listing_type||"companies";
-      const imgs=[p.photo_url,p.photo_url_2,p.photo_url_3].filter(Boolean);
-      const photo=imgs.length?`<div class="admin-thumbs">\${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
-      cards.push(`<article class="listing">photo<h3>Изменение карточки: {escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">tbl==="companies"?"Компания":"Товар" · Регион: {escapeHtml(p.region||"")} · Тел: \({escapeHtml(p.phone\vert{}\vert{}"")}</p><p>\){escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-edit" data-req-id="\${escapeHtml(req.id)}" data-table="escapeHtml(tbl)" data-id="{escapeHtml(req.listing_id)}">✓ Применить изменения</button><button class="btn danger sm" type="button" data-admin-action="reject-edit" data-req-id="\({escapeHtml(req.id)}">✕ Отклонить правку</button></div></article>`); } adminQueue.innerHTML=cards.length?cards.join(""):'<p class="muted">Новых заявок на проверку сейчас нет.</p>'; }  adminQueue.addEventListener("click",async event=>{ const btn=event.target.closest("[data-admin-action]"); if(!btn\vert{}\vert{}!isAdmin())return; btn.disabled=true; const action=btn.dataset.adminAction,table=btn.dataset.table,id=btn.dataset.id,reqId=btn.dataset.reqId; try{ if(action==="promo-7"\vert{}\vert{}action==="promo-30"){ const days=action==="promo-30"?30:7; const until=new Date(Date.now()+days*24*60*60*1000).toISOString(); const {error}=await db.from(table).update({promoted_until:until,promo_request:"",status:"approved"}).eq("id",id); if(error)throw error; showNotice(adminNotice,`Статус ТОП включён на \){days} дн.!`,"success");
-      }else if(action==="promo-reject"){
-        const {error}=await db.from(table).update({promo_request:""}).eq("id",id);
-        if(error)throw error;
-        showNotice(adminNotice,"Запрос на продвижение отклонён.","success");
-      }else if(action==="approve-new"){
-        const {error}=await db.from(table).update({status:"approved"}).eq("id",id);
-        if(error)throw error;
-        showNotice(adminNotice,"Объявление одобрено и опубликовано на сайте!","success");
-      }else if(action==="reject-new"){
-        const {error}=await db.from(table).update({status:"rejected"}).eq("id",id);
-        if(error)throw error;
-        showNotice(adminNotice,"Объявление отклонено.","success");
-      }else if(action==="approve-edit"){
-        const {data:req,error:fetchErr}=await db.from("listing_change_requests").select("*").eq("id",reqId).single();
-        if(fetchErr)throw fetchErr;
-        const cleanPayload={...(req.payload||{})};
+    const cards = new Array();
+    (compPromoRes.data ? compPromoRes.data : []).forEach(function(item) {
+      cards.push('<article class="listing" style="border-color:#c5a45b;background:#fffdf5"><h3>Запрос на ТОП (Компания): ' + escapeHtml(valOr(item.name, "Без названия")) + '<span class="badge gold">Тариф: ' + escapeHtml(item.promo_request) + '</span></h3><p class="muted">ID: ' + escapeHtml(item.id.slice(0, 8)) + ' · Регион: ' + escapeHtml(valOr(item.region, "")) + ' · Тел: ' + escapeHtml(valOr(item.phone, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-admin-action="promo-7" data-table="companies" data-id="' + escapeHtml(item.id) + '">★ Включить ТОП 7 дн.</button><button class="btn gold sm" type="button" data-admin-action="promo-30" data-table="companies" data-id="' + escapeHtml(item.id) + '">★ Включить ТОП 30 дн.</button><button class="btn danger sm" type="button" data-admin-action="promo-reject" data-table="companies" data-id="' + escapeHtml(item.id) + '">✕ Отклонить запрос</button></div></article>');
+    });
+    (prodPromoRes.data ? prodPromoRes.data : []).forEach(function(item) {
+      cards.push('<article class="listing" style="border-color:#c5a45b;background:#fffdf5"><h3>Запрос на ТОП (Товар): ' + escapeHtml(valOr(item.title, "Без названия")) + '<span class="badge gold">Тариф: ' + escapeHtml(item.promo_request) + '</span></h3><p class="muted">ID: ' + escapeHtml(item.id.slice(0, 8)) + ' · Продавец: ' + escapeHtml(valOr(item.seller_name, "")) + ' · Тел: ' + escapeHtml(valOr(item.phone, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-admin-action="promo-7" data-table="products" data-id="' + escapeHtml(item.id) + '">★ Включить ТОП 7 дн.</button><button class="btn gold sm" type="button" data-admin-action="promo-30" data-table="products" data-id="' + escapeHtml(item.id) + '">★ Включить ТОП 30 дн.</button><button class="btn danger sm" type="button" data-admin-action="promo-reject" data-table="products" data-id="' + escapeHtml(item.id) + '">✕ Отклонить запрос</button></div></article>');
+    });
+    (compRes.data ? compRes.data : []).forEach(function(item) {
+      const photo = item.photo_url ? '<div class="admin-thumbs"><img src="' + escapeHtml(item.photo_url) + '" alt=""></div>' : "";
+      cards.push('<article class="listing">' + photo + '<h3>Новая компания: ' + escapeHtml(valOr(item.name, "Без названия")) + '<span class="badge">Компания</span></h3><p class="muted">' + escapeHtml(valOr(item.category, "")) + ' · ' + escapeHtml(valOr(item.region, "")) + ' · Тел: ' + escapeHtml(valOr(item.phone, "")) + '</p><p>' + escapeHtml(valOr(item.description, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="companies" data-id="' + escapeHtml(item.id) + '">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="companies" data-id="' + escapeHtml(item.id) + '">✕ Отклонить</button></div></article>');
+    });
+    (prodRes.data ? prodRes.data : []).forEach(function(item) {
+      const imgs = [item.photo_url, item.photo_url_2, item.photo_url_3].filter(Boolean);
+      const photo = imgs.length ? '<div class="admin-thumbs">' + imgs.map(function(u) { return '<img src="' + escapeHtml(u) + '" alt="">'; }).join("") + '</div>' : "";
+      cards.push('<article class="listing">' + photo + '<h3>Новый товар: ' + escapeHtml(valOr(item.title, "Без названия")) + '<span class="badge">Товар (' + imgs.length + ' фото)</span></h3><p class="muted">' + escapeHtml(valOr(item.category, "")) + ' · ' + escapeHtml(valOr(item.region, "")) + ' · Цена: ' + escapeHtml(valOr(item.price, "—")) + ' · Тел: ' + escapeHtml(valOr(item.phone, "")) + '</p><p>' + escapeHtml(valOr(item.description, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="products" data-id="' + escapeHtml(item.id) + '">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="products" data-id="' + escapeHtml(item.id) + '">✕ Отклонить</button></div></article>');
+    });
+    (reqRes.data ? reqRes.data : []).forEach(function(req) {
+      const p = valOr(req.payload, {});
+      const tbl = valOr(req.entity_table, valOr(req.listing_type, "companies"));
+      const imgs = [p.photo_url, p.photo_url_2, p.photo_url_3].filter(Boolean);
+      const photo = imgs.length ? '<div class="admin-thumbs">' + imgs.map(function(u) { return '<img src="' + escapeHtml(u) + '" alt="">'; }).join("") + '</div>' : "";
+      cards.push('<article class="listing">' + photo + '<h3>Изменение карточки: ' + escapeHtml(valOr(p.name, valOr(p.title, "Объявление"))) + '<span class="badge gold">Правка</span></h3><p class="muted">' + (tbl === "companies" ? "Компания" : "Товар") + ' · Регион: ' + escapeHtml(valOr(p.region, "")) + ' · Тел: ' + escapeHtml(valOr(p.phone, "")) + '</p><p>' + escapeHtml(valOr(p.description, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-edit" data-req-id="' + escapeHtml(req.id) + '" data-table="' + escapeHtml(tbl) + '" data-id="' + escapeHtml(req.listing_id) + '">✓ Применить изменения</button><button class="btn danger sm" type="button" data-admin-action="reject-edit" data-req-id="' + escapeHtml(req.id) + '">✕ Отклонить правку</button></div></article>');
+    });
+    adminQueue.innerHTML = cards.length ? cards.join("") : '<p class="muted">Новых заявок на проверку сейчас нет.</p>';
+  }
+
+  adminQueue.addEventListener("click", async function(event) {
+    const btn = event.target.closest("[data-admin-action]");
+    if (!btn) return;
+    if (!isAdmin()) return;
+    btn.disabled = true;
+    const action = btn.dataset.adminAction, table = btn.dataset.table, id = btn.dataset.id, reqId = btn.dataset.reqId;
+    try {
+      if (action === "promo-7" || action === "promo-30") {
+        const days = action === "promo-30" ? 30 : 7;
+        const until = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+        const r1 = await db.from(table).update({promoted_until: until, promo_request: "", status: "approved"}).eq("id", id);
+        if (r1.error) throw r1.error;
+        showNotice(adminNotice, "Статус ТОП включён на " + days + " дн.!", "success");
+      } else if (action === "promo-reject") {
+        const r2 = await db.from(table).update({promo_request: ""}).eq("id", id);
+        if (r2.error) throw r2.error;
+        showNotice(adminNotice, "Запрос на продвижение отклонён.", "success");
+      } else if (action === "approve-new") {
+        const r3 = await db.from(table).update({status: "approved"}).eq("id", id);
+        if (r3.error) throw r3.error;
+        showNotice(adminNotice, "Объявление одобрено и опубликовано на сайте!", "success");
+      } else if (action === "reject-new") {
+        const r4 = await db.from(table).update({status: "rejected"}).eq("id", id);
+        if (r4.error) throw r4.error;
+        showNotice(adminNotice, "Объявление отклонено.", "success");
+      } else if (action === "approve-edit") {
+        const fetched = await db.from("listing_change_requests").select("*").eq("id", reqId).single();
+        if (fetched.error) throw fetched.error;
+        const cleanPayload = Object.assign({}, valOr(fetched.data.payload, {}));
         delete cleanPayload.id;
         delete cleanPayload.owner_id;
         delete cleanPayload.contact_email;
-        const {error:updErr}=await db.from(table).update(cleanPayload).eq("id",id);
-        if(updErr)throw updErr;
-        const {error:reqErr}=await db.from("listing_change_requests").update({status:"approved"}).eq("id",reqId);
-        if(reqErr)throw reqErr;
-        showNotice(adminNotice,"Изменения применены и уже видны на сайте!","success");
-      }else if(action==="reject-edit"){
-        const {error}=await db.from("listing_change_requests").update({status:"rejected"}).eq("id",reqId);
-        if(error)throw error;
-        showNotice(adminNotice,"Запрос на изменение отклонён.","success");
+        const upd = await db.from(table).update(cleanPayload).eq("id", id);
+        if (upd.error) throw upd.error;
+        const reqUpd = await db.from("listing_change_requests").update({status: "approved"}).eq("id", reqId);
+        if (reqUpd.error) throw reqUpd.error;
+        showNotice(adminNotice, "Изменения применены и уже видны на сайте!", "success");
+      } else if (action === "reject-edit") {
+        const rej = await db.from("listing_change_requests").update({status: "rejected"}).eq("id", reqId);
+        if (rej.error) throw rej.error;
+        showNotice(adminNotice, "Запрос на изменение отклонён.", "success");
       }
-      await Promise.all([loadAdminQueue(),loadListings()]);
-    }catch(error){
-      showNotice(adminNotice,"Ошибка модерации: "+error.message,"error");
-      btn.disabled=false;
+      await Promise.all([loadAdminQueue(), loadListings()]);
+    } catch (error) {
+      showNotice(adminNotice, "Ошибка модерации: " + error.message, "error");
+      btn.disabled = false;
     }
   });
-  document.getElementById("refreshAdminBtn").addEventListener("click",loadAdminQueue);
+  document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminQueue);
 
-  async function loadListings(){
-    const compRoot=document.getElementById("myCompanies");
-    const prodRoot=document.getElementById("myProducts");
-    compRoot.innerHTML='<p class="muted">Загрузка…</p>';
-    prodRoot.innerHTML='<p class="muted">Загрузка продукции…</p>';
-    const [resComp,resProd,resChg]=await Promise.all([
-      db.from("companies").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
-      db.from("products").select("*").eq("owner_id",user.id).order("created_at",{ascending:false}),
-      db.from("listing_change_requests").select("*").eq("owner_id",user.id).eq("status","pending").order("created_at",{ascending:false})
+  async function loadListings() {
+    const compRoot = document.getElementById("myCompanies");
+    const prodRoot = document.getElementById("myProducts");
+    compRoot.innerHTML = '<p class="muted">Загрузка…</p>';
+    prodRoot.innerHTML = '<p class="muted">Загрузка продукции…</p>';
+    const all = await Promise.all([
+      db.from("companies").select("*").eq("owner_id", user.id).order("created_at", {ascending: false}),
+      db.from("products").select("*").eq("owner_id", user.id).order("created_at", {ascending: false}),
+      db.from("listing_change_requests").select("*").eq("owner_id", user.id).eq("status", "pending").order("created_at", {ascending: false})
     ]);
-    const failure=resComp.error||resProd.error||resChg.error;
-    if(failure){
-      compRoot.innerHTML="";
-      prodRoot.innerHTML="";
-      showNotice(listingNotice,"Не удалось загрузить кабинет: "+failure.message,"error");
+    const resComp = all.at(0), resProd = all.at(1), resChg = all.at(2);
+    const failure = resComp.error || resProd.error || resChg.error;
+    if (failure) {
+      compRoot.innerHTML = "";
+      prodRoot.innerHTML = "";
+      showNotice(listingNotice, "Не удалось загрузить кабинет: " + failure.message, "error");
       return;
     }
 
-    const statusLabels={pending:"На проверке",approved:"Опубликовано",rejected:"Нужно исправить"};
-    const companies=resComp.data||[];
-    compRoot.innerHTML=companies.length?companies.map(item=>{
-      const photo=item.photo_url?`<img style="float:right;margin-left:12px" src="\${escapeHtml(item.photo_url)}" alt="">`:"";
-      const topBadge=isPromotedActive(item)
-        ?`<span class="badge gold">★ ТОП до \${formatDateRu(item.promoted_until)}</span>`
-        :(item.promo_request?`<span class="badge pending">Ожидает проверки оплаты ТОП</span>`:"");
-      const detachBtn=isAdmin()?`<button class="btn secondary sm" type="button" data-detach="companies" data-id="\${escapeHtml(item.id)}">Отвязать от кабинета</button>`:"";
-      return `<article class="listing">photo<h3>{escapeHtml(item.name||"Компания")}<span class="badge \${escapeHtml(item.status||"")}">\({escapeHtml(statusLabels[item.status]\vert{}\vert{}item.status)}</span>\){topBadge}</h3><p class="muted">\({escapeHtml(item.category\vert{}\vert{}"")} · \){escapeHtml(item.region||"")} · \({escapeHtml(item.phone\vert{}\vert{}"")}</p><p>\){escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-promote="companies" data-id="escapeHtml(item.id)" data-title="{escapeHtml(item.name||"Компания")}">🚀 Продвинуть в ТОП</button><button class="btn secondary sm" type="button" data-edit="companies" data-id="escapeHtml(item.id)">Редактировать</button>{detachBtn}<button class="btn danger sm" type="button" data-delete="companies" data-id="\${escapeHtml(item.id)}">Удалить</button></div></article>`;
-    }).join(""):'<p class="muted">У вас пока нет добавленных компаний. Нажмите «+ Добавить компанию».</p>';
+    const statusLabels = {pending: "На проверке", approved: "Опубликовано", rejected: "Нужно исправить"};
+    const companies = resComp.data ? resComp.data : [];
+    compRoot.innerHTML = companies.length ? companies.map(function(item) {
+      const photo = item.photo_url ? '<img style="float:right;margin-left:12px" src="' + escapeHtml(item.photo_url) + '" alt="">' : "";
+      const topBadge = isPromotedActive(item)
+        ? '<span class="badge gold">★ ТОП до ' + formatDateRu(item.promoted_until) + '</span>'
+        : (item.promo_request ? '<span class="badge pending">Ожидает проверки оплаты ТОП</span>' : "");
+      const detachBtn = isAdmin() ? '<button class="btn secondary sm" type="button" data-detach="companies" data-id="' + escapeHtml(item.id) + '">Отвязать от кабинета</button>' : "";
+      return '<article class="listing">' + photo + '<h3>' + escapeHtml(valOr(item.name, "Компания")) + '<span class="badge ' + escapeHtml(valOr(item.status, "")) + '">' + escapeHtml(valOr(statusLabels[item.status], item.status)) + '</span>' + topBadge + '</h3><p class="muted">' + escapeHtml(valOr(item.category, "")) + ' · ' + escapeHtml(valOr(item.region, "")) + ' · ' + escapeHtml(valOr(item.phone, "")) + '</p><p>' + escapeHtml(valOr(item.description, "")) + '</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-promote="companies" data-id="' + escapeHtml(item.id) + '" data-title="' + escapeHtml(valOr(item.name, "Компания")) + '">🚀 Продвинуть в ТОП</button><button class="btn secondary sm" type="button" data-edit="companies" data-id="' + escapeHtml(item.id) + '">Редактировать</button>' + detachBtn + '<button class="btn danger sm" type="button" data-delete="companies" data-id="' + escapeHtml(item.id) + '">Удалить</button></div></article>';
+    }).join("") : '<p class="muted">У вас пока нет добавленных компаний. Нажмите «+ Добавить компанию».</p>';
 
-    const products=resProd.data||[];
-    prodRoot.innerHTML=products.length?products.map(item=>{
-      const slots=[item.photo_url,item.photo_url_2,item.photo_url_3].map((url,idx)=>{
-        const isMain=idx===0;
-        const badgeLabel=isMain?"★ Главное":String(idx+1);
-        if(url){
-          const starBtn=!isMain?`<button class="mini-icon-btn star" type="button" title="Сделать главным фото" data-make-main="escapeHtml(item.id)" data-slot="{idx}">★</button>`:"";
-          return `<div class="card-photo-item \${isMain?"is-main":""}"><span class="card-photo-num isMain?"main":""">{badgeLabel}</span><img src="escapeHtml(url)" alt="Фото {idx+1}" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"><div class="card-photo-tools">\${starBtn}<button class="mini-icon-btn" type="button" title="Заменить фото \${idx+1}" data-quick-photo="escapeHtml(item.id)" data-slot="{idx}">✎</button><button class="mini-icon-btn del" type="button" title="Удалить фото \${idx+1}" data-remove-photo="escapeHtml(item.id)" data-slot="{idx}">✕</button></div></div>`;
+    const products = resProd.data ? resProd.data : [];
+    prodRoot.innerHTML = products.length ? products.map(function(item) {
+      const slots = [item.photo_url, item.photo_url_2, item.photo_url_3].map(function(url, idx) {
+        const isMain = idx === 0;
+        const badgeLabel = isMain ? "★ Главное" : String(idx + 1);
+        if (url) {
+          const starBtn = !isMain ? '<button class="mini-icon-btn star" type="button" title="Сделать главным фото" data-make-main="' + escapeHtml(item.id) + '" data-slot="' + idx + '">★</button>' : "";
+          return '<div class="card-photo-item ' + (isMain ? "is-main" : "") + '"><span class="card-photo-num ' + (isMain ? "main" : "") + '">' + badgeLabel + '</span><img src="' + escapeHtml(url) + '" alt="Фото ' + (idx + 1) + '" onerror="this.onerror=null;this.src=\'images/plant-flowers.jpg\'"><div class="card-photo-tools">' + starBtn + '<button class="mini-icon-btn" type="button" title="Заменить фото ' + (idx + 1) + '" data-quick-photo="' + escapeHtml(item.id) + '" data-slot="' + idx + '">✎</button><button class="mini-icon-btn del" type="button" title="Удалить фото ' + (idx + 1) + '" data-remove-photo="' + escapeHtml(item.id) + '" data-slot="' + idx + '">✕</button></div></div>';
         }
-        return `<div class="card-photo-item \${isMain?"is-main":""}"><span class="card-photo-num isMain?"main":""">{badgeLabel}</span><button class="mini-icon-btn" type="button" data-quick-photo="escapeHtml(item.id)" data-slot="{idx}">+ Фото</button></div>`;
+        return '<div class="card-photo-item ' + (isMain ? "is-main" : "") + '"><span class="card-photo-num ' + (isMain ? "main" : "") + '">' + badgeLabel + '</span><button class="mini-icon-btn" type="button" data-quick-photo="' + escapeHtml(item.id) + '" data-slot="' + idx + '">+ Фото</button></div>';
       }).join("");
-      const topBadge=isPromotedActive(item)
-        ?`<span class="badge gold">★ ТОП до \${formatDateRu(item.promoted_until)}</span>`
-        :(item.promo_request?`<span class="badge pending">Ожидает проверки ТОП</span>`:"");
-      const detachBtn=isAdmin()?`<button class="btn secondary sm" type="button" data-detach="products" data-id="\${escapeHtml(item.id)}">Отвязать</button>`:"";
-      return `<article class="product-card"><div class="card-photo-strip">\${slots}</div><div class="product-card-body"><div><strong>\${escapeHtml(item.title||"Товар")}</strong><span class="badge \${escapeHtml(item.status||"")}">\({escapeHtml(statusLabels[item.status]\vert{}\vert{}item.status)}</span>\){topBadge}</div><div class="muted">\({escapeHtml(item.category\vert{}\vert{}"")}\){item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">\${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="escapeHtml(item.id)" data-title="{escapeHtml(item.title||"Товар")}">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="escapeHtml(item.id)">Изменить</button>{detachBtn}<button class="btn danger sm" type="button" data-delete="products" data-id="\${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
-    }).join(""):'<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
+      const topBadge = isPromotedActive(item)
+        ? '<span class="badge gold">★ ТОП до ' + formatDateRu(item.promoted_until) + '</span>'
+        : (item.promo_request ? '<span class="badge pending">Ожидает проверки ТОП</span>' : "");
+      const detachBtn = isAdmin() ? '<button class="btn secondary sm" type="button" data-detach="products" data-id="' + escapeHtml(item.id) + '">Отвязать</button>' : "";
+      const priceHtml = item.price ? ' · <b>' + escapeHtml(item.price) + '</b>' : "";
+      return '<article class="product-card"><div class="card-photo-strip">' + slots + '</div><div class="product-card-body"><div><strong>' + escapeHtml(valOr(item.title, "Товар")) + '</strong><span class="badge ' + escapeHtml(valOr(item.status, "")) + '">' + escapeHtml(valOr(statusLabels[item.status], item.status)) + '</span>' + topBadge + '</div><div class="muted">' + escapeHtml(valOr(item.category, "")) + priceHtml + '</div><p class="small" style="margin:0">' + escapeHtml(valOr(item.description, "")) + '</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="' + escapeHtml(item.id) + '" data-title="' + escapeHtml(valOr(item.title, "Товар")) + '">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="' + escapeHtml(item.id) + '">Изменить</button>' + detachBtn + '<button class="btn danger sm" type="button" data-delete="products" data-id="' + escapeHtml(item.id) + '">Удалить</button></div></div></article>';
+    }).join("") : '<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
 
-    const changes=resChg.data||[];
-    const changesRoot=document.getElementById("pendingChanges");
-    changesRoot.innerHTML=changes.length?changes.map(change=>`<article class="listing"><strong>Изменение: \${escapeHtml(change.payload?.name||change.payload?.title||"Объявление")}</strong><p class="muted">\({escapeHtml((change.entity_table\vert{}\vert{}change.listing_type)==="companies"?"Компания":"Товар")} · ожидает проверки · \){new Date(change.created_at).toLocaleDateString("ru-RU")}</p></article>`).join(""):'<p class="muted">Нет изменений на проверке.</p>';
+    const changes = resChg.data ? resChg.data : [];
+    const changesRoot = document.getElementById("pendingChanges");
+    changesRoot.innerHTML = changes.length ? changes.map(function(change) {
+      const p = valOr(change.payload, {});
+      const tbl = valOr(change.entity_table, change.listing_type);
+      return '<article class="listing"><strong>Изменение: ' + escapeHtml(valOr(p.name, valOr(p.title, "Объявление"))) + '</strong><p class="muted">' + (tbl === "companies" ? "Компания" : "Товар") + ' · ожидает проверки · ' + new Date(change.created_at).toLocaleDateString("ru-RU") + '</p></article>';
+    }).join("") : '<p class="muted">Нет изменений на проверке.</p>';
   }
 
-  function buildProductPayload(item,overridePhotos){
+  function buildProductPayload(item, overridePhotos) {
     return {
-      title:item.title,category:item.category,price:item.price,region:item.region,
-      seller_name:item.seller_name,phone:item.phone,description:item.description,owner_id:user.id,
-      photo_url:overridePhotos.at(0)||"",photo_url_2:overridePhotos.at(1)||"",photo_url_3:overridePhotos.at(2)||""
+      title: item.title, category: item.category, price: item.price, region: item.region,
+      seller_name: item.seller_name, phone: item.phone, description: item.description, owner_id: user.id,
+      photo_url: valOr(overridePhotos.at(0), ""), photo_url_2: valOr(overridePhotos.at(1), ""), photo_url_3: valOr(overridePhotos.at(2), "")
     };
   }
 
-  async function saveProductPhotosUpdate(item,photos,userMsg,adminMsg){
-    if(item.status==="approved"&&!isAdmin()){
-      const {data:openChanges,error:checkErr}=await db.from("listing_change_requests").select("id").eq("listing_id",item.id).eq("status","pending").limit(1);
-      if(checkErr)throw checkErr;
-      if(openChanges?.length)throw new Error("Для этого товара уже есть правка на проверке. Дождитесь модерации.");
-      const payload=buildProductPayload(item,photos);
-      const {error:reqErr}=await db.from("listing_change_requests").insert({listing_type:"products",listing_id:item.id,owner_id:user.id,payload,status:"pending"});
-      if(reqErr)throw reqErr;
-      showNotice(productPhotoNotice,userMsg,"success");
-    }else{
-      const nextStatus=isAdmin()?"approved":"pending";
-      const {error:updErr}=await db.from("products").update({
-        photo_url:photos.at(0)||"",photo_url_2:photos.at(1)||"",photo_url_3:photos.at(2)||"",status:nextStatus
-      }).eq("id",item.id).eq("owner_id",user.id);
-      if(updErr)throw updErr;
-      showNotice(productPhotoNotice,isAdmin()?adminMsg:userMsg,"success");
+  async function saveProductPhotosUpdate(item, photos, userMsg, adminMsg) {
+    if (item.status === "approved" && !isAdmin()) {
+      const chk = await db.from("listing_change_requests").select("id").eq("listing_id", item.id).eq("status", "pending").limit(1);
+      if (chk.error) throw chk.error;
+      if (chk.data && chk.data.length) throw new Error("Для этого товара уже есть правка на проверке. Дождитесь модерации.");
+      const payload = buildProductPayload(item, photos);
+      const ins = await db.from("listing_change_requests").insert({listing_type: "products", listing_id: item.id, owner_id: user.id, payload: payload, status: "pending"});
+      if (ins.error) throw ins.error;
+      showNotice(productPhotoNotice, userMsg, "success");
+    } else {
+      const nextStatus = isAdmin() ? "approved" : "pending";
+      const upd = await db.from("products").update({
+        photo_url: valOr(photos.at(0), ""), photo_url_2: valOr(photos.at(1), ""), photo_url_3: valOr(photos.at(2), ""), status: nextStatus
+      }).eq("id", item.id).eq("owner_id", user.id);
+      if (upd.error) throw upd.error;
+      showNotice(productPhotoNotice, isAdmin() ? adminMsg : userMsg, "success");
     }
     await loadListings();
-    if(isAdmin())await loadAdminQueue();
+    if (isAdmin()) await loadAdminQueue();
   }
 
-  async function detachListing(table,id){
-    if(!confirm("Отвязать эту карточку от вашего личного кабинета? На самом сайте в каталоге она останется."))return;
-    showNotice(listingNotice,"Отвязываем карточку от кабинета…");
-    try{
-      const {error}=await db.from(table).update({owner_id:null}).eq("id",id).eq("owner_id",user.id);
-      if(error)throw error;
-      showNotice(listingNotice,"Карточка убрана из вашего кабинета и осталась на сайте.","success");
+  async function detachListing(table, id) {
+    if (!confirm("Отвязать эту карточку от вашего личного кабинета? На самом сайте в каталоге она останется.")) return;
+    showNotice(listingNotice, "Отвязываем карточку от кабинета…", "");
+    try {
+      const res = await db.from(table).update({owner_id: null}).eq("id", id).eq("owner_id", user.id);
+      if (res.error) throw res.error;
+      showNotice(listingNotice, "Карточка убрана из вашего кабинета и осталась на сайте.", "success");
       await loadListings();
-    }catch(error){
-      showNotice(listingNotice,"Не удалось отвязать: "+error.message,"error");
+    } catch (error) {
+      showNotice(listingNotice, "Не удалось отвязать: " + error.message, "error");
     }
   }
 
-  async function deleteListing(table,id){
-    if(!confirm("Удалить это объявление безвозвратно?"))return;
-    showNotice(listingNotice,"Удаляем объявление…");
-    try{
-      const {error}=await db.from(table).delete().eq("id",id).eq("owner_id",user.id);
-      if(error)throw error;
-      showNotice(listingNotice,"Объявление удалено.","success");
+  async function deleteListing(table, id) {
+    if (!confirm("Удалить это объявление безвозвратно?")) return;
+    showNotice(listingNotice, "Удаляем объявление…", "");
+    try {
+      const res = await db.from(table).delete().eq("id", id).eq("owner_id", user.id);
+      if (res.error) throw res.error;
+      showNotice(listingNotice, "Объявление удалено.", "success");
       await loadListings();
-      if(isAdmin())await loadAdminQueue();
-    }catch(error){
-      showNotice(listingNotice,"Не удалось удалить: "+error.message,"error");
+      if (isAdmin()) await loadAdminQueue();
+    } catch (error) {
+      showNotice(listingNotice, "Не удалось удалить: " + error.message, "error");
     }
   }
 
-  document.getElementById("myCompanies").addEventListener("click",event=>{
-    const promoBtn=event.target.closest("[data-promote]");
-    if(promoBtn)return openPromoModal(promoBtn.dataset.promote,promoBtn.dataset.id,promoBtn.dataset.title);
-    const editBtn=event.target.closest("[data-edit]");
-    if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id);
-    const detachBtn=event.target.closest("[data-detach]");
-    if(detachBtn)return detachListing(detachBtn.dataset.detach,detachBtn.dataset.id);
-    const delBtn=event.target.closest("[data-delete]");
-    if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id);
-  });
-
-  document.getElementById("myProducts").addEventListener("click",async event=>{
-    const promoBtn=event.target.closest("[data-promote]");
-    if(promoBtn)return openPromoModal(promoBtn.dataset.promote,promoBtn.dataset.id,promoBtn.dataset.title);
-    const mainBtn=event.target.closest("[data-make-main]");
-    if(mainBtn&&user){
-      mainBtn.disabled=true;
-      const slotIdx=Number(mainBtn.dataset.slot||0);
-      if(slotIdx<1)return;
-      showNotice(productPhotoNotice,"Меняем главное фото…");
-      try{
-        const id=mainBtn.dataset.makeMain;
-        const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",id).eq("owner_id",user.id).single();
-        if(fetchErr)throw fetchErr;
-        const photos=new Array(item.photo_url||"",item.photo_url_2||"",item.photo_url_3||"");
-        const tmp=photos.at(0);
-        photos.splice(0,1,photos.at(slotIdx));
-        photos.splice(slotIdx,1,tmp);
-        await saveProductPhotosUpdate(item,photos,"Запрос на смену главного фото отправлен модератору!","Главное фото обновлено и уже отображается на карточке!");
-      }catch(error){
-        showNotice(productPhotoNotice,"Не удалось сменить главное фото: "+error.message,"error");
-        mainBtn.disabled=false;
-      }
-      return;
-    }
-    const photoBtn=event.target.closest("[data-quick-photo]");
-    if(photoBtn){
-      quickPhotoProductId=photoBtn.dataset.quickPhoto;
-      quickPhotoSlot=Number(photoBtn.dataset.slot||0);
-      quickPhotoInput.value="";
-      quickPhotoInput.click();
-      return;
-    }
-    const delPhotoBtn=event.target.closest("[data-remove-photo]");
-    if(delPhotoBtn&&user){
-      delPhotoBtn.disabled=true;
-      const slotIdx=Number(delPhotoBtn.dataset.slot||0);
-      showNotice(productPhotoNotice,`Удаляем фото \({slotIdx+1}…`); try{ const id=delPhotoBtn.dataset.removePhoto; const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",id).eq("owner_id",user.id).single(); if(fetchErr)throw fetchErr; const photos=new Array(item.photo_url\vert{}\vert{}"",item.photo_url_2\vert{}\vert{}"",item.photo_url_3\vert{}\vert{}""); photos.splice(slotIdx,1,""); await saveProductPhotosUpdate(item,photos,"Запрос на удаление фото отправлен модератору!","Фотография удалена и сразу обновлена на сайте!"); }catch(error){ showNotice(productPhotoNotice,"Не удалось удалить фото: "+error.message,"error"); delPhotoBtn.disabled=false; } return; } const editBtn=event.target.closest("[data-edit]"); if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id); const detachBtn=event.target.closest("[data-detach]"); if(detachBtn)return detachListing(detachBtn.dataset.detach,detachBtn.dataset.id); const delBtn=event.target.closest("[data-delete]"); if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id); });  quickPhotoInput.addEventListener("change",async()=>{ const file=firstFile(quickPhotoInput); if(!file\vert{}\vert{}!quickPhotoProductId\vert{}\vert{}!user)return; const slotIdx=quickPhotoSlot; showNotice(productPhotoNotice,`Загружаем фото \){slotIdx+1}…`);
-    try{
-      const {data:item,error:fetchErr}=await db.from("products").select("*").eq("id",quickPhotoProductId).eq("owner_id",user.id).single();
-      if(fetchErr)throw fetchErr;
-      const newUrl=await uploadImageFile(file,"products");
-      const photos=new Array(item.photo_url||"",item.photo_url_2||"",item.photo_url_3||"");
-      photos.splice(slotIdx,1,newUrl);
-      await saveProductPhotosUpdate(item,photos,`Фото \({slotIdx+1} загружено и отправлено модератору на проверку!`,`Фото \){slot
+  document.getElementById("myCompanies").addEventListener("click", function(event) {
+    const promoBtn = event.target.closest("[data-promote]");
+    if (promoBtn) return openPromoModal(promoBtn.dataset.promote, promoBtn.dataset.id, promoBtn.dataset.title);
+    const editBtn = event.target.closest("[data-edit]");
+    if (editBtn) return editListing(editBtn.dataset.edit, editBtn.dataset.id);
+    const detachBtn = event.target.closest("[data-detach]");
+    if (detachBtn) return detachListing(detachBtn.dataset.detach, detachBtn.dataset.id);
+    const delBtn = event.target.closest("[data-delete]");
+    if (delBtn) return deleteListing(delBtn.dataset.delete, del
