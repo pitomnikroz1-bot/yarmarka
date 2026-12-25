@@ -160,7 +160,7 @@ footer a{color:#f5edda;text-decoration:underline}
 </div></section>
 <main class="wrap" id="catalogSection">
 <div class="tabs" id="tabs">
-<button class="tab active" data-cat="">Все категории</button><button class="tab" data-cat="Питомники">Питомники</button><button class="tab" data-cat="Теплицы">Теплицы</button><button class="tab" data-cat="Садовые центры">Садовые центры</button><button class="tab" data-cat="Саженцы и рассада">Саженцы и рассада</button><button class="tab" data-cat="Комнатные растения">Комнатные растения</button><button class="tab" data-cat="Семена и луковицы">Семена и луковицы</button>
+<button class="tab active" data-cat="">Все категории</button><button class="tab" data-cat="Питомники">Питомники</button><button class="tab" data-cat="Теплицы">Теплицы</button><button class="tab" data-cat="Садовые центры">Садовые центры</button><button class="tab" data-cat="Саженцы и рассада">Саженцы и рассада</button><button class="tab" data-cat="Комнатные растения">Комнатные растения</button><button class="tab" data-cat="Срезанные цветы">Срезанные цветы</button><button class="tab" data-cat="Семена и луковицы">Семена и луковицы</button>
 </div>
 <div class="section-head"><h2 id="listTitle">Каталог</h2><span class="muted" id="counter"></span></div>
 <div class="grid" id="catalog"><p class="muted">Загружаем каталог…</p></div>
@@ -178,7 +178,7 @@ footer a{color:#f5edda;text-decoration:underline}
 <p>Заполните карточку организации. После проверки модератором компания появится в общем каталоге и на карте регионов. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
 <form id="companyForm" class="formgrid">
 <input id="companyNameInput" class="full" name="name" placeholder="Название питомника *" required>
-<select id="companyCategorySelect" name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Семена и луковицы</option></select>
+<select id="companyCategorySelect" name="category" required><option value="">Категория *</option><option>Питомники</option><option>Теплицы</option><option>Садовые центры</option><option>Саженцы и рассада</option><option>Комнатные растения</option><option>Срезанные цветы</option><option>Семена и луковицы</option></select>
 <select name="sale_type"><option>Опт и розница</option><option>Опт</option><option>Розница</option></select>
 <input name="region" placeholder="Регион и город *" required><input class="full" name="address" placeholder="Полный адрес участника *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required><input name="phone" type="tel" placeholder="Телефон *" required><input name="telegram" placeholder="Telegram (ссылка или @имя)"><input name="website" placeholder="Сайт или соцсеть">
 <div class="full" style="border:1px dashed var(--line);border-radius:8px;padding:10px;background:#fafcfa">
@@ -191,7 +191,7 @@ footer a{color:#f5edda;text-decoration:underline}
 
 <div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
 <form id="productForm" class="formgrid">
-<input id="productTitleInput" name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Другое</option></select>
+<input id="productTitleInput" name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Срезанные цветы</option><option>Другое</option></select>
 <input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="contact_email" type="email" placeholder="E-mail для ответа *" autocomplete="email" required>
 <div class="full" style="border:1px dashed var(--line);border-radius:8px;padding:10px;background:#fafcfa">
   <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--ink)">Фотографии товара — до 3 штук (JPG, PNG или WebP до 8 МБ):</label>
@@ -218,7 +218,6 @@ footer a{color:#f5edda;text-decoration:underline}
 </section>
 <p class="note">Все заявки проходят проверку модератором перед публикацией. Пожалуйста, не вводите в формы пароли и платёжные данные.</p>
 </main>
-
 <button id="pwaInstallBtn" type="button">📲 Установить приложение</button>
 
 <div id="offerModal" class="modal-backdrop hidden">
@@ -246,226 +245,396 @@ footer a{color:#f5edda;text-decoration:underline}
 </footer>
 
 <script>
-if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
-
-let deferredPwaPrompt=null;
-const pwaBtn=document.getElementById("pwaInstallBtn");
-const headerAppBtn=document.getElementById("headerAppBtn");
-const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
-
-if(isStandalone){
-  if(pwaBtn)pwaBtn.style.display="none";
-  if(headerAppBtn)headerAppBtn.style.display="none";
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(function() {});
 }
 
-window.addEventListener("beforeinstallprompt",(e)=>{
+let deferredPwaPrompt = null;
+const pwaBtn = document.getElementById("pwaInstallBtn");
+const headerAppBtn = document.getElementById("headerAppBtn");
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+if (isStandalone) {
+  if (pwaBtn) pwaBtn.style.display = "none";
+  if (headerAppBtn) headerAppBtn.style.display = "none";
+}
+
+window.addEventListener("beforeinstallprompt", function(e) {
   e.preventDefault();
-  deferredPwaPrompt=e;
+  deferredPwaPrompt = e;
 });
 
-async function handleInstallClick(){
-  if(deferredPwaPrompt){
+async function handleInstallClick() {
+  if (deferredPwaPrompt) {
     deferredPwaPrompt.prompt();
     await deferredPwaPrompt.userChoice;
-    deferredPwaPrompt=null;
-    if(pwaBtn)pwaBtn.style.display="none";
-    if(headerAppBtn)headerAppBtn.style.display="none";
+    deferredPwaPrompt = null;
+    if (pwaBtn) pwaBtn.style.display = "none";
+    if (headerAppBtn) headerAppBtn.style.display = "none";
     return;
   }
-  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
   alert(isIOS
     ? 'Чтобы установить приложение на iPhone/iPad:\n1. Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) внизу экрана.\n2. Выберите пункт «На экран Домой».'
     : 'Чтобы установить приложение:\nОткройте меню браузера (⋮ в правом верхнем углу) и выберите «Установить приложение» или «Добавить на главный экран».'
   );
 }
 
-if(pwaBtn)pwaBtn.addEventListener("click",handleInstallClick);
-if(headerAppBtn)headerAppBtn.addEventListener("click",handleInstallClick);
+if (pwaBtn) pwaBtn.addEventListener("click", handleInstallClick);
+if (headerAppBtn) headerAppBtn.addEventListener("click", handleInstallClick);
 
-window.addEventListener("appinstalled",()=>{
-  if(pwaBtn)pwaBtn.style.display="none";
-  if(headerAppBtn)headerAppBtn.style.display="none";
+window.addEventListener("appinstalled", function() {
+  if (pwaBtn) pwaBtn.style.display = "none";
+  if (headerAppBtn) headerAppBtn.style.display = "none";
 });
 
-const H="https"+"://",H0="http"+"://";
-function updateYandexMap(regionName){const frame=document.getElementById("russiaMap");if(!frame)return;const query=regionName?`питомник растений теплица ${regionName}`:"питомник растений теплица Россия";frame.src=H+"yandex"+".ru/map-widget/v1/?text="+encodeURIComponent(query)+"&z="+(regionName?"8":"4")}
+const H = "https" + "://";
+function updateYandexMap(regionName) {
+  const frame = document.getElementById("russiaMap");
+  if (!frame) return;
+  const query = regionName ? ("питомник растений теплица " + regionName) : "питомник растений теплица Россия";
+  frame.src = H + "yandex" + ".ru/map-widget/v1/?text=" + encodeURIComponent(query) + "&z=" + (regionName ? "8" : "4");
+}
 updateYandexMap("");
 
-const offerModal=document.getElementById("offerModal");
-document.getElementById("openOfferLink").addEventListener("click",e=>{e.preventDefault();offerModal.classList.remove("hidden")});
-document.getElementById("closeOfferModal").addEventListener("click",()=>offerModal.classList.add("hidden"));
-document.getElementById("closeOfferModalBtn").addEventListener("click",()=>offerModal.classList.add("hidden"));
+const offerModal = document.getElementById("offerModal");
+document.getElementById("openOfferLink").addEventListener("click", function(e) {
+  e.preventDefault();
+  offerModal.classList.remove("hidden");
+});
+document.getElementById("closeOfferModal").addEventListener("click", function() {
+  offerModal.classList.add("hidden");
+});
+document.getElementById("closeOfferModalBtn").addEventListener("click", function() {
+  offerModal.classList.add("hidden");
+});
 
-function setCompanyFormMode(cat){
-  const sel=document.getElementById("companyCategorySelect");
-  const inp=document.getElementById("companyNameInput");
-  const title=document.getElementById("companyFormTitle");
-  if(sel&&cat)sel.value=cat;
-  if(cat==="Питомники"){if(title)title.textContent="Разместить питомник";if(inp)inp.placeholder="Название питомника *"}
-  else if(cat==="Теплицы"){if(title)title.textContent="Разместить теплицу";if(inp)inp.placeholder="Название теплицы *"}
-  else{if(title)title.textContent="Разместить компанию";if(inp)inp.placeholder="Название компании или садового центра *"}
-  document.querySelectorAll("[data-form-cat]").forEach(b=>b.classList.toggle("active",b.getAttribute("data-form-cat")===cat));
+function setCompanyFormMode(cat) {
+  const sel = document.getElementById("companyCategorySelect");
+  const inp = document.getElementById("companyNameInput");
+  const title = document.getElementById("companyFormTitle");
+  if (sel && cat) sel.value = cat;
+  if (cat === "Питомники") {
+    if (title) title.textContent = "Разместить питомник";
+    if (inp) inp.placeholder = "Название питомника *";
+  } else if (cat === "Теплицы") {
+    if (title) title.textContent = "Разместить теплицу";
+    if (inp) inp.placeholder = "Название теплицы *";
+  } else {
+    if (title) title.textContent = "Разместить компанию";
+    if (inp) inp.placeholder = "Название компании или садового центра *";
+  }
+  document.querySelectorAll("[data-form-cat]").forEach(function(b) {
+    b.classList.toggle("active", b.getAttribute("data-form-cat") === cat);
+  });
 }
-document.querySelectorAll("[data-open-form]").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    const cat=btn.getAttribute("data-open-form");setCompanyFormMode(cat);
-    document.getElementById("companyForm").scrollIntoView({behavior:"smooth"});
-    setTimeout(()=>document.getElementById("companyNameInput").focus(),450);
+
+document.querySelectorAll("[data-open-form]").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    const cat = btn.getAttribute("data-open-form");
+    setCompanyFormMode(cat);
+    document.getElementById("companyForm").scrollIntoView({behavior: "smooth"});
+    setTimeout(function() { document.getElementById("companyNameInput").focus(); }, 450);
   });
 });
-const openProdBtn=document.getElementById("openProductFormBtn");
-if(openProdBtn){openProdBtn.addEventListener("click",()=>{document.getElementById("productForm").scrollIntoView({behavior:"smooth"});setTimeout(()=>document.getElementById("productTitleInput").focus(),450)})}
-document.querySelectorAll("[data-form-cat]").forEach(btn=>{btn.addEventListener("click",()=>setCompanyFormMode(btn.getAttribute("data-form-cat")))});
+
+const openProdBtn = document.getElementById("openProductFormBtn");
+if (openProdBtn) {
+  openProdBtn.addEventListener("click", function() {
+    document.getElementById("productForm").scrollIntoView({behavior: "smooth"});
+    setTimeout(function() { document.getElementById("productTitleInput").focus(); }, 450);
+  });
+}
+
+document.querySelectorAll("[data-form-cat]").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    setCompanyFormMode(btn.getAttribute("data-form-cat"));
+  });
+});
 setCompanyFormMode("Питомники");
 
-function loadScript(s){return new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.body.appendChild(e)})}
-
-(async function startApp(){
-  try{await loadScript(H+"cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js")}
-  catch(err){
-    try{await loadScript(H+"unpkg"+".com/@supabase/supabase-js@2/dist/umd/supabase.js")}
-    catch(err2){const root=document.getElementById("catalog");if(root)root.innerHTML='<div class="empty-state"><strong>Ошибка подключения к каталогу</strong><br>Не удалось загрузить модуль базы данных. Обновите страницу.</div>';return}
-  }
-  const db=window.supabase.createClient(H+"oufgkfqmbdvotxjbsler.supabase"+".co","sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
-  const EMAIL_TO="rose111111@yandex.ru";
-  const PHOTO_BUCKET="listing-photos";
-  let activeCategory="",searchTimer=null;
-  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"'"}[c]));
-  const cleanPhone=v=>String(v||"").replace(/[^\d+]/g,"");
-  const formObject=f=>Object.fromEntries(new FormData(f).entries());
-  const showStatus=(el,m,t="info")=>{el.textContent=m;el.className="status "+t};
-  const isTop=item=>!!item?.promoted_until&&new Date(item.promoted_until).getTime()>Date.now();
-
-  function emailNotify(subj,data){return fetch(H+"formsubmit"+".co/ajax/"+encodeURIComponent(EMAIL_TO),{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({...data,_subject:subj,_template:"table",_captcha:"false"})}).catch(()=>{})}
-  function plantImage(category,name=""){
-    const value=`${category||""} ${name||""}`.toLowerCase();
-    const companyName=String(name||"").toLowerCase().replace(/[\s_-]/g,"");
-    if(companyName.includes("сибгарден")||companyName.includes("sibgarden"))return "images/sibgarden.webp";
-    if(value.includes("питом")&&value.includes("роз"))return "images/rose-nursery.webp";
-    if(value.includes("роз"))return "images/plant-roses.jpg";
-    if(value.includes("хвой"))return "images/plant-conifers.jpg";
-    if(value.includes("семен")||value.includes("луков")||value.includes("комнат"))return "images/plant-bulbs.jpg";
-    if(value.includes("сажен")||value.includes("рассад")||value.includes("дерев")||value.includes("кустар")||value.includes("плод")||value.includes("ягод"))return "images/plant-saplings.jpg";
-    if(value.includes("питом"))return "images/plant-nursery.jpg";
-    if(value.includes("теплиц")||value.includes("садов"))return "images/plant-flowers.jpg";
-    return "images/plant-flowers.jpg";
-  }
-  function cardCompany(c){
-    const tg=c.telegram?(c.telegram.startsWith("@")?H+"t."+"me/"+c.telegram.slice(1):c.telegram):"";
-    const address=String(c.address||"").trim();
-    const yandexAddress=address?H+"yandex"+".ru/maps/?text="+encodeURIComponent(address):H+"yandex"+".ru/maps/?text="+encodeURIComponent(c.region||"Россия");
-    const name=String(c.name||"").toLowerCase().replace(/ё/g,"е");
-    const category=String(c.category||"").toLowerCase().replace(/ё/g,"е");
-    const isRoseNursery=(name.includes("роз")&&(name.includes("питом")||category.includes("питом")));
-    const photo=isRoseNursery?"images/rose-nursery.webp?v=20261218":c.photo_url||plantImage(c.category,c.name);
-    const promoted=isTop(c);
-    return `<article class="card${promoted?" is-top":""}"><div class="cover"><img src="${esc(photo)}" alt="${esc(c.name)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'"></div><div class="cardbody"><div>${promoted?'<span class="pill top-pill">★ ТОП</span>':""}<span class="pill">${esc(c.category)}</span><span class="pill">${esc(c.sale_type||"Опт и розница")}</span></div><h3>${esc(c.name)}</h3><div class="muted">📍 ${esc(c.region)}</div>${address?`<div class="muted"><a target="_blank" rel="noopener" href="${esc(yandexAddress)}">${esc(address)}</a></div>`:""}<p class="desc">${esc(c.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(c.phone))}">📞 ${esc(c.phone)}</a>${address?`<a class="contact" target="_blank" rel="noopener" href="${esc(yandexAddress)}">На карте</a>`:""}${c.telegram?`<a class="contact" target="_blank" rel="noopener" href="${esc(tg)}">Telegram</a>`:""}${c.website?`<a class="contact" target="_blank" rel="noopener" href="${esc(c.website)}">Сайт</a>`:""}</div></div></article>`;
-  }
-  function cardProduct(p){
-    const photos=[p.photo_url,p.photo_url_2,p.photo_url_3].filter(Boolean);
-    if(!photos.length)photos.push(plantImage(p.category,p.title));
-    const hasGallery=photos.length>1;
-    const photosAttr=esc(JSON.stringify(photos));
-    const promoted=isTop(p);
-    return `<article class="card${promoted?" is-top":""}"><div class="cover" data-photos="${photosAttr}" data-idx="0"><img src="${esc(photos[0])}" alt="${esc(p.title)}" loading="lazy" onerror="this.onerror=null;this.src='images/plant-flowers.jpg'">${hasGallery?`<button type="button" class="gallery-btn gallery-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="gallery-btn gallery-next" aria-label="Следующее фото">›</button><span class="gallery-badge">1 / ${photos.length}</span>`:""}</div><div class="cardbody"><div>${promoted?'<span class="pill top-pill">★ ТОП</span>':""}<span class="pill">${esc(p.category)}</span></div><h3>${esc(p.title)}</h3><div class="muted">📍 ${esc(p.region)} · ${esc(p.seller_name)}</div>${p.price?`<strong>${esc(p.price)}</strong>`:""}<p class="desc">${esc(p.description)}</p><div class="contacts"><a class="contact" href="tel:${esc(cleanPhone(p.phone))}">📞 ${esc(p.phone)}</a></div></div></article>`;
-  }
-
-  document.getElementById("catalog").addEventListener("click",e=>{
-    const btn=e.target.closest(".gallery-btn");if(!btn)return;
-    const cover=btn.closest(".cover");if(!cover)return;
-    let photos=[];try{photos=JSON.parse(cover.dataset.photos||"[]")}catch(_){return}
-    if(photos.length<2)return;
-    let idx=Number(cover.dataset.idx||0);
-    idx=btn.classList.contains("gallery-next")?(idx+1)%photos.length:(idx-1+photos.length)%photos.length;
-    cover.dataset.idx=String(idx);
-    const img=cover.querySelector("img"),badge=cover.querySelector(".gallery-badge");
-    if(img)img.src=photos[idx];if(badge)badge.textContent=`${idx+1} / ${photos.length}`;
+function loadScript(s) {
+  return new Promise(function(r, j) {
+    const e = document.createElement("script");
+    e.src = s;
+    e.onload = r;
+    e.onerror = j;
+    document.body.appendChild(e);
   });
+}
 
-  async function loadCatalog(scrollToResults=false){
-    const root=document.getElementById("catalog"),cnt=document.getElementById("counter"),kind=document.getElementById("kind").value,q=document.getElementById("q").value.trim(),reg=document.getElementById("region").value;
-    if(scrollToResults)document.getElementById("catalogSection").scrollIntoView({behavior:"smooth"});
-    root.innerHTML='<p class="muted">Загружаем каталог…</p>';cnt.textContent="";
-    try{
-      const items=[];
-      if(kind!=="product"){
-        let r=db.from("companies").select("*").eq("status","approved").order("created_at",{ascending:false});
-        if(activeCategory)r=r.eq("category",activeCategory);
-        if(reg)r=r.ilike("region",`%${reg}%`);
-        if(q)r=r.or(`name.ilike.%${q}%,description.ilike.%${q}%,region.ilike.%${q}%,address.ilike.%${q}%`);
-        const{data,error}=await r;if(error)throw error;
-        items.push(...(data||[]).map(i=>({...i,_type:"company"})));
-      }
-      if(kind!=="company"){
-        let r=db.from("products").select("*").eq("status","approved").order("created_at",{ascending:false});
-        if(activeCategory)r=activeCategory==="Саженцы и рассада"?r.or("category.ilike.%Саженцы%,category.ilike.%Рассада%"):r.ilike("category",`%${activeCategory}%`);
-        if(reg)r=r.ilike("region",`%${reg}%`);
-        if(q)r=r.or(`title.ilike.%${q}%,description.ilike.%${q}%,seller_name.ilike.%${q}%,region.ilike.%${q}%`);
-        const{data,error}=await r;if(error)throw error;
-        items.push(...(data||[]).map(i=>({...i,_type:"product"})));
-      }
-      items.sort((a,b)=>{
-        const topA=isTop(a)?1:0,topB=isTop(b)?1:0;
-        if(topA!==topB)return topB-topA;
-        return new Date(b.created_at||0)-new Date(a.created_at||0);
-      });
-      cnt.textContent=`Найдено: ${items.length}`;
-      document.getElementById("listTitle").textContent=kind==="company"?"Компании":kind==="product"?"Саженцы и товары":"Каталог";
-      root.innerHTML=items.length?items.map(i=>i._type==="company"?cardCompany(i):cardProduct(i)).join(""):'<div class="empty-state"><strong>По вашему запросу ничего не найдено</strong><br>Попробуйте изменить слово поиска или выбрать «Все регионы».</div>';
-    }catch(e){
-      root.innerHTML=`<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Причина: ${esc(e&&e.message?e.message:String(e))}</div>`;
+(async function startApp() {
+  try {
+    await loadScript(H + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+  } catch (err) {
+    try {
+      await loadScript(H + "unpkg" + ".com/@supabase/supabase-js@2/dist/umd/supabase.js");
+    } catch (err2) {
+      const root = document.getElementById("catalog");
+      if (root) root.innerHTML = '<div class="empty-state"><strong>Ошибка подключения к каталогу</strong><br>Не удалось загрузить модуль базы данных. Обновите страницу.</div>';
+      return;
     }
   }
 
-  document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));b.classList.add("active");activeCategory=b.dataset.cat;loadCatalog(false)}));
-  document.querySelectorAll("[data-quick-cat]").forEach(b=>b.addEventListener("click",()=>{const c=b.getAttribute("data-quick-cat");activeCategory=c;document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.cat===c));loadCatalog(true)}));
-  document.getElementById("searchBtn").addEventListener("click",()=>loadCatalog(true));
-  document.getElementById("q").addEventListener("keydown",e=>{if(e.key==="Enter")loadCatalog(true)});
-  document.getElementById("q").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>loadCatalog(false),450)});
-  document.getElementById("region").addEventListener("change",e=>{updateYandexMap(e.target.value);loadCatalog(false)});
-  document.getElementById("kind").addEventListener("change",()=>loadCatalog(false));
+  const db = window.supabase.createClient(H + "oufgkfqmbdvotxjbsler.supabase" + ".co", "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
+  const EMAIL_TO = "rose111111@yandex.ru";
+  const PHOTO_BUCKET = "listing-photos";
+  let activeCategory = "", searchTimer = null;
 
-  function bindPhotoPreview(inputId,previewId){
-    const inp=document.getElementById(inputId),prev=document.getElementById(previewId);if(!inp||!prev)return;
-    inp.addEventListener("change",()=>{const file=inp.files[0];if(file){prev.src=URL.createObjectURL(file);prev.style.display="block"}else{prev.style.display="none"}});
+  function esc(v) {
+    const s = v == null ? "" : String(v);
+    return s.replace(/[&<>"']/g, function(c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
   }
-  bindPhotoPreview("companyPhotoFile","companyPhotoPreview");
-  bindPhotoPreview("productPhotoFile1","productPhotoPreview1");
-  bindPhotoPreview("productPhotoFile2","productPhotoPreview2");
-  bindPhotoPreview("productPhotoFile3","productPhotoPreview3");
+  function cleanPhone(v) {
+    return String(v ? v : "").replace(/[^\d+]/g, "");
+  }
+  function formObject(f) {
+    return Object.fromEntries(new FormData(f).entries());
+  }
+  function showStatus(el, m, t) {
+    el.textContent = m;
+    el.className = "status " + (t ? t : "info");
+  }
+  function isTop(item) {
+    return Boolean(item && item.promoted_until && new Date(item.promoted_until).getTime() > Date.now());
+  }
+  function valOr(v, fb) {
+    return v ? v : fb;
+  }
 
-  async function uploadPublicPhoto(file,folder){
-    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
-    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-    const path=`${folder}/${Date.now()}_${Math.random().toString(36).slice(2,8)}_${safeName}`;
-    const {error}=await db.storage.from(PHOTO_BUCKET).upload(path,file,{upsert:false,contentType:file.type});
-    if(error)throw new Error("Не удалось загрузить фото: "+error.message);
+  function emailNotify(subj, data) {
+    const bodyObj = Object.assign({}, data, {_subject: subj, _template: "table", _captcha: "false"});
+    return fetch(H + "formsubmit" + ".co/ajax/" + encodeURIComponent(EMAIL_TO), {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(bodyObj)
+    }).catch(function() {});
+  }
+
+  function plantImage(category, name) {
+    const value = (valOr(category, "") + " " + valOr(name, "")).toLowerCase();
+    const companyName = String(valOr(name, "")).toLowerCase().replace(/[\s_-]/g, "");
+    if (companyName.includes("сибгарден") || companyName.includes("sibgarden")) return "images/sibgarden.webp";
+    if (value.includes("питом") && value.includes("роз")) return "images/rose-nursery.webp";
+    if (value.includes("роз") || value.includes("срезан")) return "images/plant-roses.jpg";
+    if (value.includes("хвой")) return "images/plant-conifers.jpg";
+    if (value.includes("семен") || value.includes("луков") || value.includes("комнат")) return "images/plant-bulbs.jpg";
+    if (value.includes("сажен") || value.includes("рассад") || value.includes("дерев") || value.includes("кустар") || value.includes("плод") || value.includes("ягод")) return "images/plant-saplings.jpg";
+    if (value.includes("питом")) return "images/plant-nursery.jpg";
+    if (value.includes("теплиц") || value.includes("садов")) return "images/plant-flowers.jpg";
+    return "images/plant-flowers.jpg";
+  }
+
+  function cardCompany(c) {
+    const tg = c.telegram ? (c.telegram.startsWith("@") ? H + "t." + "me/" + c.telegram.slice(1) : c.telegram) : "";
+    const address = String(valOr(c.address, "")).trim();
+    const yandexAddress = address
+      ? H + "yandex" + ".ru/maps/?text=" + encodeURIComponent(address)
+      : H + "yandex" + ".ru/maps/?text=" + encodeURIComponent(valOr(c.region, "Россия"));
+    const name = String(valOr(c.name, "")).toLowerCase().replace(/ё/g, "е");
+    const category = String(valOr(c.category, "")).toLowerCase().replace(/ё/g, "е");
+    const isRoseNursery = (name.includes("роз") && (name.includes("питом") || category.includes("питом")));
+    const photo = isRoseNursery ? "images/rose-nursery.webp?v=20261218" : valOr(c.photo_url, plantImage(c.category, c.name));
+    const promoted = isTop(c);
+    const addrHtml = address ? '<div class="muted"><a target="_blank" rel="noopener" href="' + esc(yandexAddress) + '">' + esc(address) + '</a></div>' : "";
+    const mapBtn = address ? '<a class="contact" target="_blank" rel="noopener" href="' + esc(yandexAddress) + '">На карте</a>' : "";
+    const tgBtn = c.telegram ? '<a class="contact" target="_blank" rel="noopener" href="' + esc(tg) + '">Telegram</a>' : "";
+    const webBtn = c.website ? '<a class="contact" target="_blank" rel="noopener" href="' + esc(c.website) + '">Сайт</a>' : "";
+    return '<article class="card' + (promoted ? " is-top" : "") + '"><div class="cover"><img src="' + esc(photo) + '" alt="' + esc(c.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/plant-flowers.jpg\'"></div><div class="cardbody"><div>' + (promoted ? '<span class="pill top-pill">★ ТОП</span>' : "") + '<span class="pill">' + esc(c.category) + '</span><span class="pill">' + esc(valOr(c.sale_type, "Опт и розница")) + '</span></div><h3>' + esc(c.name) + '</h3><div class="muted">📍 ' + esc(c.region) + '</div>' + addrHtml + '<p class="desc">' + esc(c.description) + '</p><div class="contacts"><a class="contact" href="tel:' + esc(cleanPhone(c.phone)) + '">📞 ' + esc(c.phone) + '</a>' + mapBtn + tgBtn + webBtn + '</div></div></article>';
+  }
+
+  function cardProduct(p) {
+    const photos = [p.photo_url, p.photo_url_2, p.photo_url_3].filter(Boolean);
+    if (!photos.length) photos.push(plantImage(p.category, p.title));
+    const hasGallery = photos.length > 1;
+    const photosAttr = esc(JSON.stringify(photos));
+    const promoted = isTop(p);
+    const navHtml = hasGallery
+      ? '<button type="button" class="gallery-btn gallery-prev" aria-label="Предыдущее фото">‹</button><button type="button" class="gallery-btn gallery-next" aria-label="Следующее фото">›</button><span class="gallery-badge">1 / ' + photos.length + '</span>'
+      : "";
+    const priceHtml = p.price ? '<strong>' + esc(p.price) + '</strong>' : "";
+    return '<article class="card' + (promoted ? " is-top" : "") + '"><div class="cover" data-photos="' + photosAttr + '" data-idx="0"><img src="' + esc(photos.at(0)) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'images/plant-flowers.jpg\'">' + navHtml + '</div><div class="cardbody"><div>' + (promoted ? '<span class="pill top-pill">★ ТОП</span>' : "") + '<span class="pill">' + esc(p.category) + '</span></div><h3>' + esc(p.title) + '</h3><div class="muted">📍 ' + esc(p.region) + ' · ' + esc(p.seller_name) + '</div>' + priceHtml + '<p class="desc">' + esc(p.description) + '</p><div class="contacts"><a class="contact" href="tel:' + esc(cleanPhone(p.phone)) + '">📞 ' + esc(p.phone) + '</a></div></div></article>';
+  }
+
+  document.getElementById("catalog").addEventListener("click", function(e) {
+    const btn = e.target.closest(".gallery-btn");
+    if (!btn) return;
+    const cover = btn.closest(".cover");
+    if (!cover) return;
+    let photos = [];
+    try { photos = JSON.parse(valOr(cover.dataset.photos, "[]")); } catch (_) { return; }
+    if (photos.length < 2) return;
+    let idx = Number(valOr(cover.dataset.idx, 0));
+    idx = btn.classList.contains("gallery-next") ? (idx + 1) % photos.length : (idx - 1 + photos.length) % photos.length;
+    cover.dataset.idx = String(idx);
+    const img = cover.querySelector("img"), badge = cover.querySelector(".gallery-badge");
+    if (img) img.src = photos.at(idx);
+    if (badge) badge.textContent = (idx + 1) + " / " + photos.length;
+  });
+
+  async function loadCatalog(scrollToResults) {
+    const root = document.getElementById("catalog"), cnt = document.getElementById("counter");
+    const kind = document.getElementById("kind").value, q = document.getElementById("q").value.trim(), reg = document.getElementById("region").value;
+    if (scrollToResults) document.getElementById("catalogSection").scrollIntoView({behavior: "smooth"});
+    root.innerHTML = '<p class="muted">Загружаем каталог…</p>';
+    cnt.textContent = "";
+    try {
+      const items = [];
+      if (kind !== "product") {
+        let r = db.from("companies").select("*").eq("status", "approved").order("created_at", {ascending: false});
+        if (activeCategory) r = r.eq("category", activeCategory);
+        if (reg) r = r.ilike("region", "%" + reg + "%");
+        if (q) r = r.or("name.ilike.%" + q + "%,description.ilike.%" + q + "%,region.ilike.%" + q + "%,address.ilike.%" + q + "%");
+        const resC = await r;
+        if (resC.error) throw resC.error;
+        (resC.data ? resC.data : []).forEach(function(i) { items.push(Object.assign({}, i, {_type: "company"})); });
+      }
+      if (kind !== "company") {
+        let r = db.from("products").select("*").eq("status", "approved").order("created_at", {ascending: false});
+        if (activeCategory) {
+          r = activeCategory === "Саженцы и рассада"
+            ? r.or("category.ilike.%Саженцы%,category.ilike.%Рассада%")
+            : r.ilike("category", "%" + activeCategory + "%");
+        }
+        if (reg) r = r.ilike("region", "%" + reg + "%");
+        if (q) r = r.or("title.ilike.%" + q + "%,description.ilike.%" + q + "%,seller_name.ilike.%" + q + "%,region.ilike.%" + q + "%");
+        const resP = await r;
+        if (resP.error) throw resP.error;
+        (resP.data ? resP.data : []).forEach(function(i) { items.push(Object.assign({}, i, {_type: "product"})); });
+      }
+      items.sort(function(a, b) {
+        const topA = isTop(a) ? 1 : 0, topB = isTop(b) ? 1 : 0;
+        if (topA !== topB) return topB - topA;
+        return new Date(valOr(b.created_at, 0)) - new Date(valOr(a.created_at, 0));
+      });
+      cnt.textContent = "Найдено: " + items.length;
+      document.getElementById("listTitle").textContent = kind === "company" ? "Компании" : (kind === "product" ? "Саженцы и товары" : "Каталог");
+      root.innerHTML = items.length
+        ? items.map(function(i) { return i._type === "company" ? cardCompany(i) : cardProduct(i); }).join("")
+        : '<div class="empty-state"><strong>По вашему запросу ничего не найдено</strong><br>Попробуйте изменить слово поиска или выбрать «Все регионы».</div>';
+    } catch (e) {
+      root.innerHTML = '<div class="empty-state"><strong>Не удалось загрузить каталог</strong><br>Причина: ' + esc(e && e.message ? e.message : String(e)) + '</div>';
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(function(b) {
+    b.addEventListener("click", function() {
+      document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
+      b.classList.add("active");
+      activeCategory = b.dataset.cat;
+      loadCatalog(false);
+    });
+  });
+
+  document.querySelectorAll("[data-quick-cat]").forEach(function(b) {
+    b.addEventListener("click", function() {
+      const c = b.getAttribute("data-quick-cat");
+      activeCategory = c;
+      document.querySelectorAll(".tab").forEach(function(t) { t.classList.toggle("active", t.dataset.cat === c); });
+      loadCatalog(true);
+    });
+  });
+
+  document.getElementById("searchBtn").addEventListener("click", function() { loadCatalog(true); });
+  document.getElementById("q").addEventListener("keydown", function(e) { if (e.key === "Enter") loadCatalog(true); });
+  document.getElementById("q").addEventListener("input", function() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function() { loadCatalog(false); }, 450);
+  });
+  document.getElementById("region").addEventListener("change", function(e) {
+    updateYandexMap(e.target.value);
+    loadCatalog(false);
+  });
+  document.getElementById("kind").addEventListener("change", function() { loadCatalog(false); });
+
+  function bindPhotoPreview(inputId, previewId) {
+    const inp = document.getElementById(inputId), prev = document.getElementById(previewId);
+    if (!inp || !prev) return;
+    inp.addEventListener("change", function() {
+      const file = inp.files ? inp.files.item(0) : null;
+      if (file) {
+        prev.src = URL.createObjectURL(file);
+        prev.style.display = "block";
+      } else {
+        prev.style.display = "none";
+      }
+    });
+  }
+  bindPhotoPreview("companyPhotoFile", "companyPhotoPreview");
+  bindPhotoPreview("productPhotoFile1", "productPhotoPreview1");
+  bindPhotoPreview("productPhotoFile2", "productPhotoPreview2");
+  bindPhotoPreview("productPhotoFile3", "productPhotoPreview3");
+
+  async function uploadPublicPhoto(file, folder) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      throw new Error("Выберите фото JPG, PNG или WebP размером до 8 МБ.");
+    }
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = folder + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + "_" + safeName;
+    const up = await db.storage.from(PHOTO_BUCKET).upload(path, file, {upsert: false, contentType: file.type});
+    if (up.error) throw new Error("Не удалось загрузить фото: " + up.error.message);
     return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   }
 
-  async function submitForm(form,table,statusId,subj){
-    const st=document.getElementById(statusId),btn=form.querySelector('button[type="submit"]'),data=formObject(form);
-    if(!form.reportValidity())return;
-    if(cleanPhone(data.phone).replace(/\D/g,"").length<6){showStatus(st,"Проверьте номер телефона: укажите полный номер с кодом.","error");form.querySelector('[name="phone"]').focus();return}
-    btn.disabled=true;btn.textContent="Отправляем…";showStatus(st,"Сохраняем заявку…","info");
-    try{
-      if(table==="companies"){
-        const fileInput=document.getElementById("companyPhotoFile");
-        if(fileInput&&fileInput.files[0]){showStatus(st,"Загружаем фотографию…","info");data.photo_url=await uploadPublicPhoto(fileInput.files[0],"public-companies")}
-      }else{
-        const slots=[{inp:document.getElementById("productPhotoFile1"),key:"photo_url"},{inp:document.getElementById("productPhotoFile2"),key:"photo_url_2"},{inp:document.getElementById("productPhotoFile3"),key:"photo_url_3"}];
-        const chosen=slots.filter(s=>s.inp&&s.inp.files&&s.inp.files[0]);
-        for(let i=0;i<chosen.length;i++){showStatus(st,`Загружаем фото ${i+1} из ${chosen.length}…`,"info");data[chosen[i].key]=await uploadPublicPhoto(chosen[i].inp.files[0],"public-products")}
+  async function submitForm(form, table, statusId, subj) {
+    const st = document.getElementById(statusId), btn = form.querySelector('button[type="submit"]'), data = formObject(form);
+    if (!form.reportValidity()) return;
+    if (cleanPhone(data.phone).replace(/\D/g, "").length < 6) {
+      showStatus(st, "Проверьте номер телефона: укажите полный номер с кодом.", "error");
+      form.querySelector('[name="phone"]').focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Отправляем…";
+    showStatus(st, "Сохраняем заявку…", "info");
+    try {
+      if (table === "companies") {
+        const fileInput = document.getElementById("companyPhotoFile");
+        const f0 = fileInput && fileInput.files ? fileInput.files.item(0) : null;
+        if (f0) {
+          showStatus(st, "Загружаем фотографию…", "info");
+          data.photo_url = await uploadPublicPhoto(f0, "public-companies");
+        }
+      } else {
+        const slots = [
+          {inp: document.getElementById("productPhotoFile1"), key: "photo_url"},
+          {inp: document.getElementById("productPhotoFile2"), key: "photo_url_2"},
+          {inp: document.getElementById("productPhotoFile3"), key: "photo_url_3"}
+        ];
+        const chosen = slots.filter(function(s) { return s.inp && s.inp.files && s.inp.files.item(0); });
+        for (let i = 0; i < chosen.length; i++) {
+          showStatus(st, "Загружаем фото " + (i + 1) + " из " + chosen.length + "…", "info");
+          const s = chosen.at(i);
+          data[s.key] = await uploadPublicPhoto(s.inp.files.item(0), "public-products");
+        }
       }
-      const{error}=await db.from(table).insert([{...data,status:"pending"}]);if(error)throw error;
-      emailNotify(subj,data);form.reset();
-      ["companyPhotoPreview","productPhotoPreview1","productPhotoPreview2","productPhotoPreview3"].forEach(id=>{const img=document.getElementById(id);if(img)img.style.display="none"});
-      showStatus(st,"Спасибо! Заявка отправлена на модерацию.","success");
-    }catch(e){showStatus(st,"Не удалось отправить заявку: "+(e&&e.message?e.message:"Попробуйте ещё раз"),"error")}
-    finally{btn.disabled=false;btn.textContent=table==="companies"?"Отправить заявку":"Добавить товар"}
+      const ins = await db.from(table).insert([Object.assign({}, data, {status: "pending"})]);
+      if (ins.error) throw ins.error;
+      emailNotify(subj, data);
+      form.reset();
+      ["companyPhotoPreview", "productPhotoPreview1", "productPhotoPreview2", "productPhotoPreview3"].forEach(function(id) {
+        const img = document.getElementById(id);
+        if (img) img.style.display = "none";
+      });
+      showStatus(st, "Спасибо! Заявка отправлена на модерацию.", "success");
+    } catch (e) {
+      showStatus(st, "Не удалось отправить заявку: " + (e && e.message ? e.message : "Попробуйте ещё раз"), "error");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = table === "companies" ? "Отправить заявку" : "Добавить товар";
+    }
   }
-  document.getElementById("companyForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"companies","companyStatus","Новая заявка: размещение компании")});
-  document.getElementById("productForm").addEventListener("submit",e=>{e.preventDefault();submitForm(e.currentTarget,"products","productStatus","Новая заявка: саженцы или товар")});
+
+  document.getElementById("companyForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    submitForm(e.currentTarget, "companies", "companyStatus", "Новая заявка: размещение компании");
+  });
+  document.getElementById("productForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    submitForm(e.currentTarget, "products", "productStatus", "Новая заявка: саженцы или товар");
+  });
   loadCatalog(false);
 })();
 </script>
