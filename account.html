@@ -819,4 +819,304 @@ function firstFile(input){
       photos.splice(slotIdx,1,newUrl);
       await saveProductPhotosUpdate(item,photos,`Фото ${slotIdx+1} загружено и отправлено модератору на проверку!`,`Фото ${slotIdx+1} сразу опубликовано на сайте!`);
     }catch(error){
-      showNotice(productPhotoNotice,"Не удалось загрузить
+      showNotice(productPhotoNotice,"Не удалось загрузить фото: "+error.message,"error");
+    }finally{
+      quickPhotoProductId=null;
+    }
+  });
+
+  document.getElementById("addCompanyQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="companies";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
+  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
+
+  function toggleFields(){
+    const company=listingType.value==="companies";
+    document.getElementById("companyFields").classList.toggle("hidden",!company);
+    document.getElementById("productFields").classList.toggle("hidden",company);
+    for(const element of document.getElementById("companyFields").querySelectorAll("[required]"))element.required=company;
+    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea")){
+      element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
+    }
+  }
+  function clearEditor(){
+    editing=null;existingPhoto="";existingProductPhotos=new Array("","","");listingForm.reset();toggleFields();
+    document.getElementById("editorTitle").textContent="Добавить объявление";
+    document.getElementById("saveButton").textContent=isAdmin()?"Опубликовать сразу":"Отправить на проверку";
+    document.getElementById("cancelEdit").classList.add("hidden");
+    listingType.disabled=false;
+    document.getElementById("photoPreview").innerHTML="";
+    renderProductSlotPreviews();
+  }
+
+  async function editListing(table,id){
+    const {data,error}=await db.from(table).select("*").eq("id",id).eq("owner_id",user.id).single();
+    if(error){
+      showNotice(listingNotice,"Не удалось открыть объявление: "+error.message,"error");
+      return;
+    }
+    editing={table,id,status:data.status};
+    listingType.value=table;
+    listingType.disabled=true;
+    toggleFields();
+    document.getElementById("editorTitle").textContent="Редактировать объявление";
+    document.getElementById("saveButton").textContent=isAdmin()?"Сохранить и опубликовать":"Отправить изменения на проверку";
+    document.getElementById("cancelEdit").classList.remove("hidden");
+
+    if(table==="companies"){
+      existingPhoto=data.photo_url||"";
+      for(const field of ["name","category","sale_type","region","address","phone","website","telegram","description"]){
+        if(listingForm.elements[field])listingForm.elements[field].value=data[field]||"";
+      }
+      document.getElementById("photoPreview").innerHTML=existingPhoto
+        ?`<img class="preview" src="${escapeHtml(existingPhoto)}" alt=""><div style="margin-top:6px"><button class="btn danger sm" type="button" id="removeCompanyPhoto">Удалить фото</button></div>`
+        :"";
+    }else{
+      existingProductPhotos=new Array(data.photo_url||"",data.photo_url_2||"",data.photo_url_3||"");
+      listingForm.elements.title.value=data.title||"";
+      listingForm.elements.product_category.value=data.category||"";
+      listingForm.elements.price.value=data.price||"";
+      listingForm.elements.product_region.value=data.region||"";
+      listingForm.elements.seller_name.value=data.seller_name||"";
+      listingForm.elements.product_phone.value=data.phone||"";
+      listingForm.elements.product_description.value=data.description||"";
+      renderProductSlotPreviews();
+    }
+    document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  document.getElementById("photoPreview").addEventListener("click",e=>{
+    if(e.target.id==="removeCompanyPhoto"){
+      existingPhoto="";
+      listingForm.elements.photo.value="";
+      document.getElementById("photoPreview").innerHTML="";
+    }
+  });
+  listingForm.elements.photo.addEventListener("change",()=>{
+    const f=firstFile(listingForm.elements.photo);
+    document.getElementById("photoPreview").innerHTML=f
+      ?`<img class="preview" src="${URL.createObjectURL(f)}" alt=""><div style="margin-top:6px"><button class="btn danger sm" type="button" id="removeCompanyPhoto">Удалить фото</button></div>`
+      :"";
+  });
+  for(let i=1;i<=3;i++){
+    listingForm.elements[`photo_${i}`].addEventListener("change",renderProductSlotPreviews);
+  }
+  document.getElementById("productFields").addEventListener("click",e=>{
+    const clr=e.target.closest("[data-clear-prod-slot]");
+    if(clr){
+      const idx=Number(clr.dataset.clearProdSlot);
+      existingProductPhotos.splice(idx,1,"");
+      listingForm.elements[`photo_${idx+1}`].value="";
+      renderProductSlotPreviews();
+      return;
+    }
+    const mk=e.target.closest("[data-make-main-slot]");
+    if(mk){
+      const idx=Number(mk.dataset.makeMainSlot);
+      const tmp=existingProductPhotos.at(0);
+      existingProductPhotos.splice(0,1,existingProductPhotos.at(idx));
+      existingProductPhotos.splice(idx,1,tmp);
+      renderProductSlotPreviews();
+    }
+  });
+
+  listingType.addEventListener("change",toggleFields);
+  document.getElementById("cancelEdit").addEventListener("click",clearEditor);
+
+  listingForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!user)return;
+    const btn=document.getElementById("saveButton");
+    btn.disabled=true;
+    showNotice(listingNotice,"Сохраняем данные…");
+    const table=editing?editing.table:listingType.value;
+    try{
+      let payload;
+      if(table==="companies"){
+        let photoUrl=existingPhoto;
+        const file=firstFile(listingForm.elements.photo);
+        if(file)photoUrl=await uploadImageFile(file,"companies");
+        payload={
+          name:listingForm.elements.name.value.trim(),
+          category:listingForm.elements.category.value,
+          sale_type:listingForm.elements.sale_type.value,
+          region:listingForm.elements.region.value.trim(),
+          address:listingForm.elements.address.value.trim(),
+          phone:listingForm.elements.phone.value.trim(),
+          website:listingForm.elements.website.value.trim(),
+          telegram:listingForm.elements.telegram.value.trim(),
+          description:listingForm.elements.description.value.trim(),
+          photo_url:photoUrl,
+          owner_id:user.id
+        };
+      }else{
+        const photos=existingProductPhotos.slice();
+        for(let i=0;i<3;i++){
+          const f=firstFile(listingForm.elements[`photo_${i+1}`]);
+          if(f)photos.splice(i,1,await uploadImageFile(f,"products"));
+        }
+        payload={
+          title:listingForm.elements.title.value.trim(),
+          category:listingForm.elements.product_category.value,
+          price:listingForm.elements.price.value.trim(),
+          region:listingForm.elements.product_region.value.trim(),
+          seller_name:listingForm.elements.seller_name.value.trim(),
+          phone:listingForm.elements.product_phone.value.trim(),
+          description:listingForm.elements.product_description.value.trim(),
+          photo_url:photos.at(0)||"",
+          photo_url_2:photos.at(1)||"",
+          photo_url_3:photos.at(2)||"",
+          owner_id:user.id
+        };
+      }
+
+      if(editing){
+        if(editing.status==="approved"&&!isAdmin()){
+          const {data:openChanges,error:chkErr}=await db.from("listing_change_requests").select("id").eq("listing_id",editing.id).eq("status","pending").limit(1);
+          if(chkErr)throw chkErr;
+          if(openChanges?.length)throw new Error("По этому объявлению уже есть заявка на изменение. Дождитесь проверки модератором.");
+          const {error}=await db.from("listing_change_requests").insert({
+            listing_type:table,
+            listing_id:editing.id,
+            owner_id:user.id,
+            payload,
+            status:"pending"
+          });
+          if(error)throw error;
+          showNotice(listingNotice,"Изменения отправлены модератору на проверку!","success");
+        }else{
+          const nextStatus=isAdmin()?"approved":"pending";
+          const {error}=await db.from(table).update({...payload,status:nextStatus}).eq("id",editing.id).eq("owner_id",user.id);
+          if(error)throw error;
+          showNotice(listingNotice,isAdmin()?"Объявление обновлено и опубликовано на сайте!":"Объявление обновлено и отправлено на проверку!","success");
+        }
+      }else{
+        const nextStatus=isAdmin()?"approved":"pending";
+        const {error}=await db.from(table).insert({...payload,contact_email:user.email,status:nextStatus});
+        if(error)throw error;
+        showNotice(listingNotice,isAdmin()?"Объявление опубликовано на сайте!":"Объявление добавлено и отправлено модератору на проверку!","success");
+      }
+      clearEditor();
+      await loadListings();
+      if(isAdmin())await loadAdminQueue();
+    }catch(error){
+      showNotice(listingNotice,"Ошибка сохранения: "+error.message,"error");
+    }finally{
+      btn.disabled=false;
+    }
+  });
+
+  authForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const btn=document.getElementById("authSubmit");
+    btn.disabled=true;
+    showNotice(authNotice,"Выполняем вход…");
+    try{
+      const email=authForm.elements.email.value.trim();
+      const password=authForm.elements.password.value;
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      showNotice(authNotice,"");
+      setAuthenticated(data.user);
+    }catch(error){
+      const msg=error.message==="Invalid login credentials"
+        ?"Неверный e-mail или пароль. Проверьте данные или нажмите «Создать аккаунт»."
+        :error.message;
+      showNotice(authNotice,msg,"error");
+    }finally{
+      btn.disabled=false;
+    }
+  });
+
+  document.getElementById("signupButton").addEventListener("click",async()=>{
+    const email=authForm.elements.email.value.trim();
+    const password=authForm.elements.password.value;
+    if(!email||password.length<8){
+      showNotice(authNotice,"Введите корректный e-mail и пароль длиной не менее 8 символов.","error");
+      return;
+    }
+    const btn=document.getElementById("signupButton");
+    btn.disabled=true;
+    showNotice(authNotice,"Создаём аккаунт…");
+    try{
+      const {data,error}=await db.auth.signUp({
+        email,
+        password,
+        options:{emailRedirectTo:location.origin+location.pathname}
+      });
+      if(error)throw error;
+      if(data.session){
+        showNotice(authNotice,"Аккаунт создан! Выполняем вход…","success");
+        setAuthenticated(data.user);
+      }else{
+        showNotice(authNotice,"Письмо для подтверждения регистрации отправлено на "+email+". Перейдите по ссылке из письма.","success");
+      }
+    }catch(error){
+      showNotice(authNotice,"Не удалось создать аккаунт: "+error.message,"error");
+    }finally{
+      btn.disabled=false;
+    }
+  });
+
+  document.getElementById("resetButton").addEventListener("click",async()=>{
+    const email=authForm.elements.email.value.trim();
+    if(!email){
+      showNotice(authNotice,"Сначала введите ваш e-mail в поле выше, затем нажмите «Забыли пароль?».","error");
+      return;
+    }
+    const btn=document.getElementById("resetButton");
+    btn.disabled=true;
+    try{
+      const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(error)throw error;
+      showNotice(authNotice,"Ссылка для сброса пароля отправлена на "+email+".","success");
+    }catch(error){
+      showNotice(authNotice,"Ошибка отправки письма: "+error.message,"error");
+    }finally{
+      btn.disabled=false;
+    }
+  });
+
+  const newPassForm=document.getElementById("newPasswordForm");
+  if(recoveringPassword){
+    authForm.classList.add("hidden");
+    newPassForm.classList.remove("hidden");
+    showNotice(authNotice,"Введите новый пароль для вашего аккаунта.");
+  }
+  newPassForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const pwd=newPassForm.elements.new_password.value;
+    try{
+      const {data,error}=await db.auth.updateUser({password:pwd});
+      if(error)throw error;
+      recoveringPassword=false;
+      history.replaceState(null,"",location.pathname);
+      newPassForm.classList.add("hidden");
+      authForm.classList.remove("hidden");
+      showNotice(authNotice,"Новый пароль успешно сохранён!","success");
+      setAuthenticated(data.user);
+    }catch(error){
+      showNotice(authNotice,"Не удалось обновить пароль: "+error.message,"error");
+    }
+  });
+
+  document.getElementById("signoutButton").addEventListener("click",async()=>{
+    await db.auth.signOut();
+    clearEditor();
+    setAuthenticated(null);
+  });
+
+  db.auth.onAuthStateChange((event,session)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      recoveringPassword=true;
+      authForm.classList.add("hidden");
+      newPassForm.classList.remove("hidden");
+    }
+    setAuthenticated(session?.user||null);
+  });
+
+  const {data:{session}}=await db.auth.getSession();
+  setAuthenticated(session?.user||null);
+})();
+</script>
+</body>
+</html>
+
