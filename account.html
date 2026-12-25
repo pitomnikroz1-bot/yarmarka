@@ -326,8 +326,8 @@ const PHOTO_BUCKET="listing-photos";
 const ADMIN_EMAILS=["rose111111@yandex.ru","rose111111+2@yandex.ru"];
 const PRODUCT_PHOTO_KEYS=["photo_url","photo_url_2","photo_url_3"];
 
-const PAY_LINK_7D=H+"tochkaplace.com";
-const PAY_LINK_30D=H+"tochkaplace.com";
+const PAY_LINK_7D=H+"tochkaplace.com"+"/ia/47db0a72-d2bd-4190-aee6-3e02b26921af";
+const PAY_LINK_30D=H+"tochkaplace.com"+"/ia/f5827c0f-2d46-4548-97d8-bbe62c960bc0";
 function loadScript(src){
   return new Promise((resolve,reject)=>{
     const script=document.createElement("script");
@@ -693,4 +693,4 @@ function firstFile(input){
       const newUrl=await uploadImageFile(file,"products");
       const photos=new Array(item.photo_url||"",item.photo_url_2||"",item.photo_url_3||"");
       photos.splice(slotIdx,1,newUrl);
-      await saveProductPhotosUpdate(item,photos,`Фото \({slotIdx+1} загружено и отправлено модератору на проверку!`,`Фото \){slotIdx+1} сразу опубликова
+      await saveProductPhotosUpdate(item,photos,`Фото \({slotIdx+1} загружено и отправлено модератору на проверку!`,`Фото \){slot
