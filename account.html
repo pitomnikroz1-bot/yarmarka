@@ -327,9 +327,8 @@ const PHOTO_BUCKET="listing-photos";
 const ADMIN_EMAILS=["rose111111@yandex.ru","rose111111+2@yandex.ru"];
 const PRODUCT_PHOTO_KEYS=["photo_url","photo_url_2","photo_url_3"];
 
-const PAY_LINK_7D="";
-const PAY_LINK_30D="";
-
+const PAY_LINK_7D=H+"tochkaplace.com";
+const PAY_LINK_30D=H+"tochkaplace.com";
 function loadScript(src){
   return new Promise((resolve,reject)=>{
     const script=document.createElement("script");
@@ -565,14 +564,14 @@ function formatDateRu(iso){
     }
     for(const item of (prodRes.data||[])){
       const imgs=[item.photo_url,item.photo_url_2,item.photo_url_3].filter(Boolean);
-      const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
+      const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="\${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
       cards.push(`<article class="listing">${photo}<h3>Новый товар: ${escapeHtml(item.title||"Без названия")}<span class="badge">Товар (${imgs.length} фото)</span></h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · Цена: ${escapeHtml(item.price||"—")} · Тел: ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-new" data-table="products" data-id="${escapeHtml(item.id)}">✓ Одобрить и опубликовать</button><button class="btn danger sm" type="button" data-admin-action="reject-new" data-table="products" data-id="${escapeHtml(item.id)}">✕ Отклонить</button></div></article>`);
     }
     for(const req of (reqRes.data||[])){
       const p=req.payload||{};
       const tbl=req.entity_table||req.listing_type||"companies";
       const imgs=[p.photo_url,p.photo_url_2,p.photo_url_3].filter(Boolean);
-      const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
+      const photo=imgs.length?`<div class="admin-thumbs">${imgs.map(u=>`<img src="\${escapeHtml(u)}" alt="">`).join("")}</div>`:"";
       cards.push(`<article class="listing">${photo}<h3>Изменение карточки: ${escapeHtml(p.name||p.title||"Объявление")}<span class="badge gold">Правка</span></h3><p class="muted">${tbl==="companies"?"Компания":"Товар"} · Регион: ${escapeHtml(p.region||"")} · Тел: ${escapeHtml(p.phone||"")}</p><p>${escapeHtml(p.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-admin-action="approve-edit" data-req-id="${escapeHtml(req.id)}" data-table="${escapeHtml(tbl)}" data-id="${escapeHtml(req.listing_id)}">✓ Применить изменения</button><button class="btn danger sm" type="button" data-admin-action="reject-edit" data-req-id="${escapeHtml(req.id)}">✕ Отклонить правку</button></div></article>`);
     }
     adminQueue.innerHTML=cards.length?cards.join(""):'<p class="muted">Новых заявок на проверку сейчас нет.</p>';
@@ -671,7 +670,7 @@ function formatDateRu(iso){
         ?`<span class="badge gold">★ ТОП до ${formatDateRu(item.promoted_until)}</span>`
         :(item.promo_request?`<span class="badge pending">Ожидает проверки ТОП</span>`:"");
       const detachBtn=isAdmin()?`<button class="btn secondary sm" type="button" data-detach="products" data-id="${escapeHtml(item.id)}">Отвязать</button>`:"";
-      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||"Товар")}">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button>${detachBtn}<button class="btn danger sm" type="button" data-delete="products" data-id="${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
+      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>\${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||"Товар")}">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button>${detachBtn}<button class="btn danger sm" type="button" data-delete="products" data-id="${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
     }).join(""):'<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
 
     const changes=results[2].data||[];
@@ -816,9 +815,4 @@ function formatDateRu(iso){
   });
 
   document.getElementById("addCompanyQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="companies";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
-  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
-
-  function toggleFields(){
-    const company=listingType.value==="companies";
-    document.getElementById("companyFields").classList.toggle("hidden",!company);
-    
+  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggle
