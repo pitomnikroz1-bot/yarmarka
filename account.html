@@ -652,7 +652,8 @@ function formatDateRu(iso){
       const topBadge=isPromotedActive(item)
         ?`<span class="badge gold">★ ТОП до ${formatDateRu(item.promoted_until)}</span>`
         :(item.promo_request?`<span class="badge pending">Ожидает проверки оплаты ТОП</span>`:"");
-      return `<article class="listing">${photo}<h3>${escapeHtml(item.name||"Компания")}<span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-promote="companies" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.name||"Компания")}">🚀 Продвинуть в ТОП</button><button class="btn secondary sm" type="button" data-edit="companies" data-id="${escapeHtml(item.id)}">Редактировать</button><button class="btn danger sm" type="button" data-delete="companies" data-id="${escapeHtml(item.id)}">Удалить</button></div></article>`;
+      const detachBtn=isAdmin()?`<button class="btn secondary sm" type="button" data-detach="companies" data-id="${escapeHtml(item.id)}">Отвязать от кабинета</button>`:"";
+      return `<article class="listing">${photo}<h3>${escapeHtml(item.name||"Компания")}<span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</h3><p class="muted">${escapeHtml(item.category||"")} · ${escapeHtml(item.region||"")} · ${escapeHtml(item.phone||"")}</p><p>${escapeHtml(item.description||"")}</p><div class="row" style="margin-top:8px"><button class="btn gold sm" type="button" data-promote="companies" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.name||"Компания")}">🚀 Продвинуть в ТОП</button><button class="btn secondary sm" type="button" data-edit="companies" data-id="${escapeHtml(item.id)}">Редактировать</button>${detachBtn}<button class="btn danger sm" type="button" data-delete="companies" data-id="${escapeHtml(item.id)}">Удалить</button></div></article>`;
     }).join(""):'<p class="muted">У вас пока нет добавленных компаний. Нажмите «+ Добавить компанию».</p>';
 
     const products=results[1].data||[];
@@ -669,7 +670,8 @@ function formatDateRu(iso){
       const topBadge=isPromotedActive(item)
         ?`<span class="badge gold">★ ТОП до ${formatDateRu(item.promoted_until)}</span>`
         :(item.promo_request?`<span class="badge pending">Ожидает проверки ТОП</span>`:"");
-      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||"Товар")}">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button><button class="btn danger sm" type="button" data-delete="products" data-id="${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
+      const detachBtn=isAdmin()?`<button class="btn secondary sm" type="button" data-detach="products" data-id="${escapeHtml(item.id)}">Отвязать</button>`:"";
+      return `<article class="product-card"><div class="card-photo-strip">${slots}</div><div class="product-card-body"><div><strong>${escapeHtml(item.title||"Товар")}</strong><span class="badge ${escapeHtml(item.status||"")}">${escapeHtml(statusLabels[item.status]||item.status)}</span>${topBadge}</div><div class="muted">${escapeHtml(item.category||"")}${item.price?` · <b>${escapeHtml(item.price)}</b>`:""}</div><p class="small" style="margin:0">${escapeHtml(item.description||"")}</p><div class="product-card-actions"><button class="btn gold sm" type="button" data-promote="products" data-id="${escapeHtml(item.id)}" data-title="${escapeHtml(item.title||"Товар")}">🚀 В ТОП</button><button class="btn secondary sm" type="button" data-edit="products" data-id="${escapeHtml(item.id)}">Изменить</button>${detachBtn}<button class="btn danger sm" type="button" data-delete="products" data-id="${escapeHtml(item.id)}">Удалить</button></div></div></article>`;
     }).join(""):'<p class="muted" style="grid-column:1/-1">В разделе «Продукция» пока нет товаров. Нажмите «+ Добавить товар».</p>';
 
     const changes=results[2].data||[];
@@ -700,6 +702,19 @@ function formatDateRu(iso){
     if(isAdmin())await loadAdminQueue();
   }
 
+  async function detachListing(table,id){
+    if(!confirm("Отвязать эту карточку от вашего личного кабинета? На самом сайте в каталоге она останется."))return;
+    showNotice(listingNotice,"Отвязываем карточку от кабинета…");
+    try{
+      const {error}=await db.from(table).update({owner_id:null}).eq("id",id).eq("owner_id",user.id);
+      if(error)throw error;
+      showNotice(listingNotice,"Карточка убрана из вашего кабинета и осталась на сайте.","success");
+      await loadListings();
+    }catch(error){
+      showNotice(listingNotice,"Не удалось отвязать: "+error.message,"error");
+    }
+  }
+
   async function deleteListing(table,id){
     if(!confirm("Удалить это объявление безвозвратно?"))return;
     showNotice(listingNotice,"Удаляем объявление…");
@@ -719,6 +734,8 @@ function formatDateRu(iso){
     if(promoBtn)return openPromoModal(promoBtn.dataset.promote,promoBtn.dataset.id,promoBtn.dataset.title);
     const editBtn=event.target.closest("[data-edit]");
     if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id);
+    const detachBtn=event.target.closest("[data-detach]");
+    if(detachBtn)return detachListing(detachBtn.dataset.detach,detachBtn.dataset.id);
     const delBtn=event.target.closest("[data-delete]");
     if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id);
   });
@@ -773,6 +790,8 @@ function formatDateRu(iso){
     }
     const editBtn=event.target.closest("[data-edit]");
     if(editBtn)return editListing(editBtn.dataset.edit,editBtn.dataset.id);
+    const detachBtn=event.target.closest("[data-detach]");
+    if(detachBtn)return detachListing(detachBtn.dataset.detach,detachBtn.dataset.id);
     const delBtn=event.target.closest("[data-delete]");
     if(delBtn)return deleteListing(delBtn.dataset.delete,delBtn.dataset.id);
   });
@@ -811,120 +830,4 @@ function formatDateRu(iso){
   function clearEditor(){
     editing=null;existingPhoto="";existingProductPhotos=["","",""];listingForm.reset();toggleFields();
     document.getElementById("editorTitle").textContent="Добавить объявление";
-    document.getElementById("saveButton").textContent=isAdmin()?"Опубликовать сразу":"Отправить на проверку";
-    document.getElementById("cancelEdit").classList.add("hidden");
-    document.getElementById("photoPreview").innerHTML="";
-    renderProductSlotPreviews();
-  }
-  function editListing(table,id){
-    db.from(table).select("*").eq("id",id).eq("owner_id",user.id).single().then(({data,error})=>{
-      if(error){showNotice(listingNotice,"Не удалось открыть объявление: "+error.message,"error");return}
-      editing={table,id,status:data.status};
-      existingPhoto=table==="companies"?(data.photo_url||""):"";
-      existingProductPhotos=table==="products"?[data.photo_url||"",data.photo_url_2||"",data.photo_url_3||""]:["","",""];
-      listingType.value=table;toggleFields();
-      const fields=table==="companies"?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","product_category","price","product_region","seller_name","product_phone","product_description"];
-      const mapping=table==="companies"?{}:{product_category:"category",product_region:"region",product_phone:"phone",product_description:"description"};
-      for(const field of fields){const input=listingForm.elements[field];if(input)input.value=data[mapping[field]||field]||""}
-      if(isAdmin()){document.getElementById("editorTitle").textContent="Редактировать объявление";document.getElementById("saveButton").textContent="Сохранить и опубликовать сразу"}
-      else{document.getElementById("editorTitle").textContent=data.status==="approved"?"Запросить изменения опубликованного объявления":"Редактировать объявление";document.getElementById("saveButton").textContent=data.status==="approved"?"Отправить изменения на проверку":"Сохранить и отправить на проверку"}
-      document.getElementById("cancelEdit").classList.remove("hidden");
-      if(table==="companies"){
-        document.getElementById("photoPreview").innerHTML=existingPhoto?`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выберите новое фото для замены или нажмите «Удалить фото».</p>`:"";
-      }else{renderProductSlotPreviews()}
-      document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"});
-    });
-  }
-
-  const companyFileInput=listingForm.querySelector('input[name="photo"]');
-  if(companyFileInput){
-    companyFileInput.addEventListener("change",()=>{
-      const file=companyFileInput.files?.[0];const previewBox=document.getElementById("photoPreview");
-      if(file)previewBox.innerHTML=`<div class="row"><img class="preview" src="${URL.createObjectURL(file)}" alt="Предпросмотр"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div><p class="small muted">Выбрано новое фото: ${escapeHtml(file.name)}</p>`;
-      else if(existingPhoto)previewBox.innerHTML=`<div class="row"><img class="preview" src="${escapeHtml(existingPhoto)}" alt="Текущее фото"><button class="btn danger sm" type="button" id="removeCurrentPhotoBtn">Удалить фото</button></div>`;
-      else previewBox.innerHTML="";
-    });
-  }
-  document.getElementById("photoPreview").addEventListener("click",event=>{if(event.target.id==="removeCurrentPhotoBtn"){existingPhoto="";if(companyFileInput)companyFileInput.value="";document.getElementById("photoPreview").innerHTML='<p class="small muted">Фото будет удалено после сохранения.</p>'}});
-
-  for(let i=0;i<3;i++){const inp=listingForm.elements[`photo_${i+1}`];if(inp)inp.addEventListener("change",renderProductSlotPreviews)}
-  document.getElementById("productFields").addEventListener("click",event=>{
-    const mainBtn=event.target.closest("[data-make-main-slot]");
-    if(mainBtn){const idx=Number(mainBtn.dataset.makeMainSlot||0);if(idx>0){[existingProductPhotos[0],existingProductPhotos[idx]]=[existingProductPhotos[idx],existingProductPhotos[0]];renderProductSlotPreviews()}return}
-    const clearBtn=event.target.closest("[data-clear-prod-slot]");
-    if(!clearBtn)return;const idx=Number(clearBtn.dataset.clearProdSlot||0);existingProductPhotos[idx]="";const inp=listingForm.elements[`photo_${idx+1}`];if(inp)inp.value="";renderProductSlotPreviews();
-  });
-
-  authForm.addEventListener("submit",async event=>{
-    event.preventDefault();const button=document.getElementById("authSubmit");button.disabled=true;
-    const form=new FormData(authForm);
-    try{const {error}=await db.auth.signInWithPassword({email:String(form.get("email")).trim(),password:String(form.get("password"))});if(error)throw error;showNotice(authNotice,"Вход выполнен.","success")}
-    catch(error){showNotice(authNotice,"Не удалось войти: "+error.message,"error")}
-    finally{button.disabled=false}
-  });
-  document.getElementById("signupButton").addEventListener("click",async()=>{
-    const form=new FormData(authForm);const email=String(form.get("email")).trim(),password=String(form.get("password"));
-    if(!email||password.length<8){showNotice(authNotice,"Укажите e-mail и пароль не короче 8 символов.","error");return}
-    try{const {data,error}=await db.auth.signUp({email,password,options:{emailRedirectTo:new URL("account.html",location.href).href}});if(error)throw error;showNotice(authNotice,data.session?"Аккаунт создан. Вы вошли.":"Проверьте почту и подтвердите e-mail, затем войдите.","success")}
-    catch(error){showNotice(authNotice,"Не удалось создать аккаунт: "+error.message,"error")}
-  });
-  document.getElementById("resetButton").addEventListener("click",async()=>{
-    const email=String(new FormData(authForm).get("email")||"").trim();
-    if(!email){showNotice(authNotice,"Сначала укажите e-mail.","error");return}
-    const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:new URL("account.html",location.href).href});
-    showNotice(authNotice,error?"Не удалось отправить ссылку: "+error.message:"Если адрес зарегистрирован, на него придёт ссылка для сброса пароля.",error?"error":"success");
-  });
-  document.getElementById("newPasswordForm").addEventListener("submit",async event=>{
-    event.preventDefault();const newPassword=String(new FormData(event.currentTarget).get("new_password")||"");
-    const {error}=await db.auth.updateUser({password:newPassword});
-    if(error){showNotice(authNotice,"Не удалось обновить пароль: "+error.message,"error");return}
-    event.currentTarget.reset();event.currentTarget.classList.add("hidden");recoveringPassword=false;
-    showNotice(authNotice,"Пароль обновлён. Теперь можно войти.","success");await db.auth.signOut();
-  });
-  document.getElementById("signoutButton").addEventListener("click",async()=>{const {error}=await db.auth.signOut();if(error)showNotice(listingNotice,error.message,"error")});
-
-  listingType.addEventListener("change",toggleFields);
-  document.getElementById("cancelEdit").addEventListener("click",clearEditor);
-
-  listingForm.addEventListener("submit",async event=>{
-    event.preventDefault();if(!user)return;const button=document.getElementById("saveButton");button.disabled=true;showNotice(listingNotice,"Сохраняем объявление…");
-    try{
-      const table=editing?.table||listingType.value,isCompany=table==="companies",form=new FormData(listingForm);
-      const fields=isCompany?["name","category","sale_type","region","address","phone","website","telegram","description"]:["title","price","seller_name"];
-      const payload=Object.fromEntries(fields.map(key=>[key,String(form.get(key)||"").trim()]));
-      if(!isCompany){payload.category=String(form.get("product_category")||"");payload.region=String(form.get("product_region")||"").trim();payload.phone=String(form.get("product_phone")||"").trim();payload.description=String(form.get("product_description")||"").trim()}
-      payload.owner_id=user.id;
-      if(isCompany){const image=form.getAll("photo").find(file=>file instanceof File&&file.size);payload.photo_url=image?await uploadImageFile(image,table):(existingPhoto||"")}
-      else{for(let i=0;i<3;i++){const f=listingForm.elements[`photo_${i+1}`]?.files?.[0];payload[PRODUCT_PHOTO_KEYS[i]]=f?await uploadImageFile(f,"products"):(existingProductPhotos[i]||"")}}
-      if(editing?.status==="approved"&&!isAdmin()){
-        const {data:openChanges,error:checkError}=await db.from("listing_change_requests").select("id").eq("listing_id",editing.id).eq("status","pending").limit(1);
-        if(checkError)throw checkError;if(openChanges?.length)throw new Error("Для этого объявления уже есть изменение на проверке.");
-        const {error}=await db.from("listing_change_requests").insert({listing_type:table,listing_id:editing.id,owner_id:user.id,payload,status:"pending"});if(error)throw error;
-        showNotice(listingNotice,"Изменения отправлены на проверку.","success");
-      }else if(editing){
-        const nextStatus=isAdmin()?"approved":"pending";
-        const {error}=await db.from(table).update({...payload,status:nextStatus}).eq("id",editing.id).eq("owner_id",user.id);if(error)throw error;
-        showNotice(listingNotice,isAdmin()?"Изменения сразу опубликованы на сайте!":"Объявление сохранено и отправлено на проверку.","success");
-      }else{
-        const nextStatus=isAdmin()?"approved":"pending";
-        const {error}=await db.from(table).insert({...payload,status:nextStatus});if(error)throw error;
-        showNotice(listingNotice,isAdmin()?"Объявление сразу опубликовано на сайте!":"Объявление создано и отправлено на проверку.","success");
-      }
-      clearEditor();await loadListings();if(isAdmin())await loadAdminQueue();
-    }catch(error){showNotice(listingNotice,"Не удалось сохранить: "+error.message,"error")}
-    finally{button.disabled=false}
-  });
-
-  const {data:{session},error:sessionError}=await db.auth.getSession();
-  if(sessionError)showNotice(authNotice,"Не удалось проверить вход: "+sessionError.message,"error");
-  if(recoveringPassword)document.getElementById("newPasswordForm").classList.remove("hidden");
-  setAuthenticated(session?.user||null);
-  db.auth.onAuthStateChange((event,nextSession)=>{
-    if(event==="PASSWORD_RECOVERY"){recoveringPassword=true;document.getElementById("newPasswordForm").classList.remove("hidden")}
-    setAuthenticated(nextSession?.user||null);
-  });
-  toggleFields();
-})();
-</script>
-</body>
-</html>
+    document.getElementById("saveButton").textContent
