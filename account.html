@@ -815,4 +815,8 @@ function formatDateRu(iso){
   });
 
   document.getElementById("addCompanyQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="companies";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
-  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggle
+  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
+
+  function toggleFields(){
+    const company=listingType.value==="companies";
+    document.get
