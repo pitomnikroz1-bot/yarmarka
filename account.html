@@ -154,7 +154,6 @@ textarea{resize:vertical}
       <input id="quickProductPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
       <div id="myProducts" class="product-grid"></div>
     </div>
-
     <div class="panel" id="editorPanel">
       <h2 id="editorTitle">Добавить объявление</h2>
       <p class="muted" id="editorHint">Новые объявления проходят проверку модератором. Изменения опубликованных объявлений отправляются на проверку, а старая версия остаётся на сайте до одобрения.</p>
@@ -815,8 +814,4 @@ function formatDateRu(iso){
   });
 
   document.getElementById("addCompanyQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="companies";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
-  document.getElementById("addProductQuickBtn").addEventListener("click",()=>{clearEditor();listingType.value="products";toggleFields();document.getElementById("editorPanel").scrollIntoView({behavior:"smooth",block:"start"})});
-
-  function toggleFields(){
-    const company=listingType.value==="companies";
-    document.get
+  
