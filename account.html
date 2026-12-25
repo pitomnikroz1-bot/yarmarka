@@ -821,13 +821,4 @@ function formatDateRu(iso){
   function toggleFields(){
     const company=listingType.value==="companies";
     document.getElementById("companyFields").classList.toggle("hidden",!company);
-    document.getElementById("productFields").classList.toggle("hidden",company);
-    for(const element of document.getElementById("companyFields").querySelectorAll("[required]"))element.required=company;
-    for(const element of document.getElementById("productFields").querySelectorAll("input,select,textarea")){
-      element.required=!company&&["title","product_category","product_region","seller_name","product_phone","product_description"].includes(element.name);
-    }
-  }
-  function clearEditor(){
-    editing=null;existingPhoto="";existingProductPhotos=["","",""];listingForm.reset();toggleFields();
-    document.getElementById("editorTitle").textContent="Добавить объявление";
-    document.getElementById("saveButton").textContent
+    
