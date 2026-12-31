@@ -86,7 +86,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
     <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div>
         <h2 style="margin:0">Здравствуйте, <span id="userEmailLabel"></span></h2>
-        <div class="muted">Добавляйте компании и саженцы, редактируйте описания и поднимайте объявления в ТОП.</div>
+        <div class="muted">Добавляйте компании, саженцы, плоды и ягоды, поднимайте объявления в ТОП.</div>
       </div>
       <span id="adminBadge" class="pill top hidden">Режим администратора</span>
     </div>
@@ -137,11 +137,12 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
       </div>
 
       <div class="box">
-        <h2>Добавить саженцы или товар</h2>
+        <h2>Добавить саженцы, плоды или товар</h2>
         <form id="cabProductForm" class="formgrid">
           <input name="title" placeholder="Название товара / сорт *" required>
           <select name="category" required>
             <option value="">Категория *</option>
+            <option>Плоды и ягоды</option>
             <option>Плодовые деревья</option>
             <option>Ягодные кустарники</option>
             <option>Саженцы</option>
@@ -165,7 +166,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
             <option value="3-летка">3-летка</option>
             <option value="Крупномер">Крупномер (4+ лет)</option>
           </select>
-          <input name="price" placeholder="Цена (например, 450 ₽)">
+          <input name="price" placeholder="Цена (например, 450 ₽ или 300 ₽/кг)">
           <input name="region" placeholder="Регион и город *" required>
           <input name="seller_name" placeholder="Питомник / продавец *" required>
           <input name="phone" type="tel" placeholder="Телефон *" required>
@@ -177,7 +178,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
               <div class="photo-slot"><b>Фото 3</b><input id="cabProdPhoto3" type="file" accept="image/jpeg,image/png,image/webp"></div>
             </div>
           </div>
-          <textarea class="full" name="description" rows="3" placeholder="Описание, подвой, морозостойкость, наличие *" required></textarea>
+          <textarea class="full" name="description" rows="3" placeholder="Описание, сорт, условия доставки или самовывоза, наличие *" required></textarea>
           <button class="btn full" type="submit">Добавить товар</button>
         </form>
         <div id="cabProductStatus" class="status"></div>
@@ -190,7 +191,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
     </div>
 
     <div class="box">
-      <h2>Мои саженцы и товары</h2>
+      <h2>Мои саженцы, плоды и товары</h2>
       <div id="myProducts"><p class="muted">Загружаем…</p></div>
     </div>
   </div>
