@@ -41,8 +41,9 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 .photo-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .photo-slot{border:1px dashed #b9cbb9;border-radius:8px;padding:7px;background:#fff;font-size:12px}
 .photo-slot input[type="file"]{padding:2px;border:0;font-size:11px}
+.photo-slot img{display:block;width:100%;height:70px;object-fit:cover;border-radius:6px;margin:4px 0}
 .modal-backdrop{position:fixed;inset:0;background:rgba(16,38,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
-.modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.22)}
 @media(max-width:760px){.grid2,.formgrid,.photo-slots{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
@@ -86,7 +87,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
     <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div>
         <h2 style="margin:0">Здравствуйте, <span id="userEmailLabel"></span></h2>
-        <div class="muted">Добавляйте компании, саженцы, плоды и ягоды, поднимайте объявления в ТОП.</div>
+        <div class="muted">Добавляйте и редактируйте компании, саженцы, плоды и ягоды, поднимайте объявления в ТОП.</div>
       </div>
       <span id="adminBadge" class="pill top hidden">Режим администратора</span>
     </div>
@@ -196,6 +197,16 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
     </div>
   </div>
 </main>
+<div id="editModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 id="editModalTitle" style="margin:0">Редактировать карточку</h3>
+      <button id="closeEditModal" class="btn btn-outline" type="button" style="padding:5px 10px">✕</button>
+    </div>
+    <form id="editForm" class="formgrid"></form>
+    <div id="editStatus" class="status"></div>
+  </div>
+</div>
 
 <div id="promoModal" class="modal-backdrop hidden">
   <div class="modal-box">
@@ -250,6 +261,9 @@ function loadScript(s) {
   const PHOTO_BUCKET = "listing-photos";
   let currentUser = null;
   let promoTarget = null;
+  let editTarget = null;
+  let myCompaniesMap = {};
+  let myProductsMap = {};
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
@@ -267,6 +281,11 @@ function loadScript(s) {
   }
   function isTop(item) {
     return Boolean(item && item.promoted_until && new Date(item.promoted_until).getTime() > Date.now());
+  }
+  function optList(arr, cur) {
+    return arr.map(function(v) {
+      return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>';
+    }).join("");
   }
 
   async function uploadPhoto(file, folder) {
@@ -346,7 +365,7 @@ function loadScript(s) {
     const data = Object.fromEntries(new FormData(form).entries());
     data.user_id = currentUser.id;
     data.contact_email = currentUser.email;
-    data.status = "pending";
+    data.status = String(currentUser.email).toLowerCase() === ADMIN_EMAIL ? "approved" : "pending";
     showStatus(st, "Сохраняем компанию…", "info");
     try {
       const f1 = document.getElementById("cabCompanyPhoto1").files[0];
@@ -359,7 +378,7 @@ function loadScript(s) {
       if (ins.error) throw ins.error;
       emailNotify("Новая компания из ЛК: " + data.name, data);
       form.reset();
-      showStatus(st, "Компания добавлена и отправлена на модерацию!", "success");
+      showStatus(st, "Компания сохранена!", "success");
       loadMyListings();
       if (String(currentUser.email).toLowerCase() === ADMIN_EMAIL) loadPendingModeration();
     } catch (err) {
@@ -374,7 +393,7 @@ function loadScript(s) {
     const data = Object.fromEntries(new FormData(form).entries());
     data.user_id = currentUser.id;
     data.contact_email = currentUser.email;
-    data.status = "pending";
+    data.status = String(currentUser.email).toLowerCase() === ADMIN_EMAIL ? "approved" : "pending";
     showStatus(st, "Сохраняем товар…", "info");
     try {
       const f1 = document.getElementById("cabProdPhoto1").files[0];
@@ -387,7 +406,7 @@ function loadScript(s) {
       if (ins.error) throw ins.error;
       emailNotify("Новый товар из ЛК: " + data.title, data);
       form.reset();
-      showStatus(st, "Товар добавлен и отправлен на модерацию!", "success");
+      showStatus(st, "Товар сохранён!", "success");
       loadMyListings();
       if (String(currentUser.email).toLowerCase() === ADMIN_EMAIL) loadPendingModeration();
     } catch (err) {
@@ -401,17 +420,100 @@ function loadScript(s) {
     const resC = await db.from("companies").select("*").or("user_id.eq." + currentUser.id + ",contact_email.eq." + currentUser.email).order("created_at", {ascending: false});
     const resP = await db.from("products").select("*").or("user_id.eq." + currentUser.id + ",contact_email.eq." + currentUser.email).order("created_at", {ascending: false});
 
+    myCompaniesMap = {};
     const comps = resC.data || [];
     cBox.innerHTML = comps.length ? comps.map(function(c) {
-      return '<div class="item"><div>' + statusBadge(c.status) + (isTop(c) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(c.category) + '</span><h3>' + esc(c.name) + '</h3><div class="muted">📍 ' + esc(c.region) + ' · ' + esc(c.phone) + '</div></div><div class="actions"><button class="btn btn-gold" type="button" data-promo="companies|' + esc(c.id) + '|' + esc(c.name) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="companies|' + esc(c.id) + '">Удалить</button></div></div>';
+      myCompaniesMap[c.id] = c;
+      const phCount = [c.photo_url, c.photo_url_2, c.photo_url_3].filter(Boolean).length;
+      return '<div class="item"><div>' + statusBadge(c.status) + (isTop(c) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(c.category) + '</span><span class="pill">Фото: ' + phCount + '/3</span><h3>' + esc(c.name) + '</h3><div class="muted">📍 ' + esc(c.region) + ' · ' + esc(c.phone) + '</div></div><div class="actions"><button class="btn btn-outline" type="button" data-edit="companies|' + esc(c.id) + '">✎ Редактировать</button><button class="btn btn-gold" type="button" data-promo="companies|' + esc(c.id) + '|' + esc(c.name) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="companies|' + esc(c.id) + '">Удалить</button></div></div>';
     }).join("") : '<p class="muted">У вас пока нет добавленных компаний.</p>';
 
+    myProductsMap = {};
     const prods = resP.data || [];
     pBox.innerHTML = prods.length ? prods.map(function(p) {
+      myProductsMap[p.id] = p;
+      const phCount = [p.photo_url, p.photo_url_2, p.photo_url_3].filter(Boolean).length;
       const meta = [p.root_type, p.seedling_age].filter(Boolean).map(function(m) { return '<span class="pill">' + esc(m) + '</span>'; }).join("");
-      return '<div class="item"><div>' + statusBadge(p.status) + (isTop(p) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(p.category) + '</span>' + meta + '<h3>' + esc(p.title) + '</h3><div class="muted">📍 ' + esc(p.region) + (p.price ? ' · ' + esc(p.price) : '') + '</div></div><div class="actions"><button class="btn btn-gold" type="button" data-promo="products|' + esc(p.id) + '|' + esc(p.title) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="products|' + esc(p.id) + '">Удалить</button></div></div>';
+      return '<div class="item"><div>' + statusBadge(p.status) + (isTop(p) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(p.category) + '</span>' + meta + '<span class="pill">Фото: ' + phCount + '/3</span><h3>' + esc(p.title) + '</h3><div class="muted">📍 ' + esc(p.region) + (p.price ? ' · ' + esc(p.price) : '') + '</div></div><div class="actions"><button class="btn btn-outline" type="button" data-edit="products|' + esc(p.id) + '">✎ Редактировать</button><button class="btn btn-gold" type="button" data-promo="products|' + esc(p.id) + '|' + esc(p.title) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="products|' + esc(p.id) + '">Удалить</button></div></div>';
     }).join("") : '<p class="muted">У вас пока нет добавленных товаров.</p>';
   }
+
+  function openEditModal(table, id) {
+    const item = table === "companies" ? myCompaniesMap[id] : myProductsMap[id];
+    if (!item) return;
+    editTarget = {table: table, id: id, item: item};
+    const form = document.getElementById("editForm");
+    document.getElementById("editStatus").textContent = "";
+    document.getElementById("editModalTitle").textContent = table === "companies" ? "Редактировать компанию / питомник" : "Редактировать товар";
+
+    const photoInputsHtml = '<div class="full"><label class="muted" style="display:block;margin-bottom:4px">Заменить или добавить фото (выберите только те, которые хотите обновить):</label><div class="photo-slots">' +
+      [1, 2, 3].map(function(n) {
+        const key = n === 1 ? "photo_url" : "photo_url_" + n;
+        const imgTag = item[key] ? '<img src="' + esc(item[key]) + '" alt="">' : '<div class="muted" style="margin:6px 0">Нет фото</div>';
+        return '<div class="photo-slot"><b>Фото ' + n + '</b>' + imgTag + '<input id="editPhoto' + n + '" type="file" accept="image/jpeg,image/png,image/webp"></div>';
+      }).join("") +
+    '</div></div>';
+
+    if (table === "companies") {
+      form.innerHTML =
+        '<input class="full" name="name" value="' + esc(item.name) + '" placeholder="Название *" required>' +
+        '<select name="category" required>' + optList(["Питомники","Теплицы","Садовые центры","Саженцы и рассада","Комнатные растения","Срезанные цветы","Семена и луковицы"], item.category) + '</select>' +
+        '<select name="sale_type">' + optList(["Опт и розница","Опт","Розница"], item.sale_type || "Опт и розница") + '</select>' +
+        '<input name="region" value="' + esc(item.region) + '" placeholder="Регион и город *" required>' +
+        '<input name="phone" value="' + esc(item.phone) + '" placeholder="Телефон *" required>' +
+        '<input class="full" name="address" value="' + esc(item.address || "") + '" placeholder="Полный адрес *" required>' +
+        '<input name="telegram" value="' + esc(item.telegram || "") + '" placeholder="Telegram">' +
+        '<input name="website" value="' + esc(item.website || "") + '" placeholder="Сайт или соцсеть">' +
+        photoInputsHtml +
+        '<textarea class="full" name="description" rows="3" required>' + esc(item.description || "") + '</textarea>' +
+        '<button class="btn full" type="submit">Сохранить изменения</button>';
+    } else {
+      form.innerHTML =
+        '<input name="title" value="' + esc(item.title) + '" placeholder="Название товара *" required>' +
+        '<select name="category" required>' + optList(["Плоды и ягоды","Плодовые деревья","Ягодные кустарники","Саженцы","Рассада","Розы","Хвойные","Семена и луковицы","Комнатные растения","Срезанные цветы","Другое"], item.category) + '</select>' +
+        '<select name="root_type"><option value="">Корневая система (необяз.)</option><option value="ЗКС"' + (item.root_type === "ЗКС" ? " selected" : "") + '>ЗКС</option><option value="ОКС"' + (item.root_type === "ОКС" ? " selected" : "") + '>ОКС</option></select>' +
+        '<select name="seedling_age"><option value="">Возраст саженца (необяз.)</option>' + optList(["1-летка","2-летка","3-летка","Крупномер"], item.seedling_age || "") + '</select>' +
+        '<input name="price" value="' + esc(item.price || "") + '" placeholder="Цена">' +
+        '<input name="region" value="' + esc(item.region || "") + '" placeholder="Регион и город *" required>' +
+        '<input name="seller_name" value="' + esc(item.seller_name || "") + '" placeholder="Продавец *" required>' +
+        '<input name="phone" value="' + esc(item.phone || "") + '" placeholder="Телефон *" required>' +
+        photoInputsHtml +
+        '<textarea class="full" name="description" rows="3" required>' + esc(item.description || "") + '</textarea>' +
+        '<button class="btn full" type="submit">Сохранить изменения</button>';
+    }
+    document.getElementById("editModal").classList.remove("hidden");
+  }
+
+  document.getElementById("editForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    if (!editTarget) return;
+    const st = document.getElementById("editStatus");
+    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const folder = editTarget.table === "companies" ? "user-companies" : "user-products";
+    if (String(currentUser.email).toLowerCase() !== ADMIN_EMAIL) {
+      data.status = "pending";
+    }
+    showStatus(st, "Сохраняем изменения…", "info");
+    try {
+      const f1 = document.getElementById("editPhoto1").files[0];
+      const f2 = document.getElementById("editPhoto2").files[0];
+      const f3 = document.getElementById("editPhoto3").files[0];
+      if (f1) data.photo_url = await uploadPhoto(f1, folder);
+      if (f2) data.photo_url_2 = await uploadPhoto(f2, folder);
+      if (f3) data.photo_url_3 = await uploadPhoto(f3, folder);
+      const upd = await db.from(editTarget.table).update(data).eq("id", editTarget.id);
+      if (upd.error) throw upd.error;
+      showStatus(st, "Изменения успешно сохранены!", "success");
+      await loadMyListings();
+      setTimeout(function() { document.getElementById("editModal").classList.add("hidden"); }, 700);
+    } catch (err) {
+      showStatus(st, "Ошибка: " + err.message, "error");
+    }
+  });
+
+  document.getElementById("closeEditModal").addEventListener("click", function() {
+    document.getElementById("editModal").classList.add("hidden");
+  });
 
   async function loadPendingModeration() {
     const box = document.getElementById("pendingList");
@@ -427,6 +529,13 @@ function loadScript(s) {
   }
 
   document.body.addEventListener("click", async function(e) {
+    const editBtn = e.target.closest("[data-edit]");
+    if (editBtn) {
+      const parts = editBtn.getAttribute("data-edit").split("|");
+      openEditModal(parts[0], parts[1]);
+      return;
+    }
+
     const delBtn = e.target.closest("[data-del]");
     if (delBtn) {
       if (!confirm("Удалить эту карточку?")) return;
