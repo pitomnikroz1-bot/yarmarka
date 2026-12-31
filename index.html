@@ -140,20 +140,20 @@ footer a{color:#f5edda;text-decoration:underline}
     <div class="search">
       <input id="q" placeholder="Поиск: розы, яблоня, малина, туя, смородина…">
       <select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
-      <select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы и товары</option></select>
+      <select id="kind"><option value="">Все объявления</option><option value="company">Компании</option><option value="product">Саженцы, плоды и товары</option></select>
       <button class="btn" id="searchBtn" type="button">Найти</button>
     </div>
   </div>
 </section>
 
 <div class="cat-strip"><div class="wrap cat-grid">
+<button class="cat-btn" data-quick-cat="Плоды и ягоды"><img src="images/plant-saplings.jpg" alt="Плоды и ягоды" loading="lazy">Плоды<br>и ягоды</button>
 <button class="cat-btn" data-quick-cat="Плодовые деревья"><img src="images/plant-saplings.jpg" alt="Плодовые деревья" loading="lazy">Плодовые<br>деревья</button>
 <button class="cat-btn" data-quick-cat="Ягодные кустарники"><img src="images/plant-saplings.jpg" alt="Ягодные кустарники" loading="lazy">Ягодные<br>кустарники</button>
 <button class="cat-btn" data-quick-cat="Розы"><img src="images/plant-roses.jpg" alt="Цветущие розы" loading="lazy">Розы</button>
 <button class="cat-btn" data-quick-cat="Хвойные"><img src="images/plant-conifers.jpg" alt="Хвойные деревья" loading="lazy">Хвойные<br>растения</button>
 <button class="cat-btn" data-quick-cat="Саженцы и рассада"><img src="images/plant-saplings.jpg" alt="Саженцы и рассада" loading="lazy">Саженцы<br>и рассада</button>
 <button class="cat-btn" data-quick-cat="Питомники"><img src="images/plant-nursery.jpg" alt="Декоративные растения" loading="lazy">Питомники<br>и декоративные</button>
-<button class="cat-btn" data-quick-cat="Семена и луковицы"><img src="images/plant-bulbs.jpg" alt="Луковичные цветы" loading="lazy">Семена<br>и луковицы</button>
 <button class="cat-btn" data-quick-cat=""><img src="images/plant-flowers.jpg" alt="Разнообразные садовые растения" loading="lazy">Все<br>категории</button>
 </div></div>
 
@@ -170,6 +170,7 @@ footer a{color:#f5edda;text-decoration:underline}
 <main class="wrap" id="catalogSection">
 <div class="tabs" id="tabs">
 <button class="tab active" data-cat="">Все категории</button>
+<button class="tab" data-cat="Плоды и ягоды">Плоды и ягоды</button>
 <button class="tab" data-cat="Плодовые деревья">Плодовые деревья</button>
 <button class="tab" data-cat="Ягодные кустарники">Ягодные кустарники</button>
 <button class="tab" data-cat="Питомники">Питомники</button>
@@ -222,9 +223,9 @@ footer a{color:#f5edda;text-decoration:underline}
 <textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea><button class="btn full" type="submit">Отправить заявку</button>
 </form><div class="status" id="companyStatus" aria-live="polite"></div></div>
 
-<div class="formbox"><h2>Добавить саженцы или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
+<div class="formbox"><h2>Добавить саженцы, плоды или товар</h2><p>Укажите данные продавца. Объявление будет опубликовано после модерации. Укажите e-mail — сообщим результат проверки; адрес не публикуется.</p>
 <form id="productForm" class="formgrid">
-<input id="productTitleInput" name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Срезанные цветы</option><option>Другое</option></select>
+<input id="productTitleInput" name="title" placeholder="Название товара / сорт *" required><select name="category" required><option value="">Категория *</option><option>Плоды и ягоды</option><option>Плодовые деревья</option><option>Ягодные кустарники</option><option>Саженцы</option><option>Рассада</option><option>Розы</option><option>Хвойные</option><option>Семена и луковицы</option><option>Комнатные растения</option><option>Срезанные цветы</option><option>Другое</option></select>
 <select name="root_type"><option value="">Корневая система (необяз.)</option><option value="ЗКС">ЗКС (закрытая, в контейнере)</option><option value="ОКС">ОКС (открытая корневая)</option></select>
 <select name="seedling_age"><option value="">Возраст саженца (необяз.)</option><option value="1-летка">1-летка</option><option value="2-летка">2-летка</option><option value="3-летка">3-летка</option><option value="Крупномер">Крупномер (4+ лет)</option></select>
-<input name="price" placeholder="Цена (например, 350 ₽)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name
+<input name="price" placeholder="Цена (например, 350 ₽ или 300 ₽/кг)"><input name="region" placeholder="Регион и город *" required><input name="seller_name" placeholder="Компания / продавец *" required><input name="phone" type="tel" placeholder="Телефон *" required><input class="full" name="contact_email" type="email" placeholder
