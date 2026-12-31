@@ -123,8 +123,12 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
           <input name="telegram" placeholder="Telegram (@имя или ссылка)">
           <input name="website" placeholder="Сайт или соцсеть">
           <div class="full">
-            <label class="muted" style="display:block;margin-bottom:4px">Фото карточки (JPG, PNG, WebP до 8 МБ):</label>
-            <input id="cabCompanyPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+            <label class="muted" style="display:block;margin-bottom:4px">Фотографии карточки (до 3 штук, JPG/PNG/WebP до 8 МБ):</label>
+            <div class="photo-slots">
+              <div class="photo-slot"><b>Фото 1</b><input id="cabCompanyPhoto1" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="photo-slot"><b>Фото 2</b><input id="cabCompanyPhoto2" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="photo-slot"><b>Фото 3</b><input id="cabCompanyPhoto3" type="file" accept="image/jpeg,image/png,image/webp"></div>
+            </div>
           </div>
           <textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea>
           <button class="btn full" type="submit">Сохранить и отправить на проверку</button>
@@ -344,8 +348,12 @@ function loadScript(s) {
     data.status = "pending";
     showStatus(st, "Сохраняем компанию…", "info");
     try {
-      const f = document.getElementById("cabCompanyPhoto").files[0];
-      if (f) data.photo_url = await uploadPhoto(f, "user-companies");
+      const f1 = document.getElementById("cabCompanyPhoto1").files[0];
+      const f2 = document.getElementById("cabCompanyPhoto2").files[0];
+      const f3 = document.getElementById("cabCompanyPhoto3").files[0];
+      if (f1) data.photo_url = await uploadPhoto(f1, "user-companies");
+      if (f2) data.photo_url_2 = await uploadPhoto(f2, "user-companies");
+      if (f3) data.photo_url_3 = await uploadPhoto(f3, "user-companies");
       const ins = await db.from("companies").insert([data]);
       if (ins.error) throw ins.error;
       emailNotify("Новая компания из ЛК: " + data.name, data);
