@@ -31,8 +31,13 @@ header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0
 .btn-gold:hover{background:#ece2c4}
 .btn:disabled{opacity:.65;cursor:wait}
 .hero-banner{background:#f3f7f2;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.hero-banner-wrap{width:100%;max-width:none;margin:0;position:relative}
-.hero-banner-img{display:block;width:100%;height:auto;max-height:680px;object-fit:cover;object-position:center}
+.hero-banner-wrap{width:100%;max-width:1440px;margin:0 auto;position:relative;overflow:hidden}
+.hero-banner-img{display:block;width:100%;height:auto;object-fit:contain}
+.hero-hotspot{position:absolute;cursor:pointer;border-radius:999px;background:transparent;border:0;padding:0;transition:background .15s,box-shadow .15s}
+.hero-hotspot:hover{background:rgba(255,255,255,.14);box-shadow:0 0 0 3px rgba(255,255,255,.45)}
+.hs-find{left:26.5%;top:72.5%;width:22.5%;height:11.5%}
+.hs-add{left:50.5%;top:72.5%;width:22.5%;height:11.5%}
+.hs-app{left:77.2%;top:80.5%;width:19.5%;height:9.5%}
 .hero-search-bar{max-width:960px;margin:-24px auto 0;padding:0 18px;position:relative;z-index:5}
 .search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:9px;background:rgba(255,255,255,.98);padding:11px;border-radius:14px;border:1px solid #d5e2d5;box-shadow:0 10px 28px rgba(16,46,29,.16)}
 input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
@@ -118,7 +123,6 @@ footer a{color:#f5edda;text-decoration:underline}
 <nav class="nav-links"><a href="#catalogSection">Каталог</a><a href="#russia-map-section">Карта регионов</a><a href="#forms">Участникам</a><a href="account.html">Личный кабинет</a></nav>
 <div class="nav-actions">
   <button type="button" class="btn" data-open-form="Питомники">+ Добавить питомник</button>
-  <button type="button" class="btn btn-outline" data-open-form="Садовые центры">+ Добавить компанию</button>
   <button type="button" class="btn btn-gold" id="openProductFormBtn">+ Добавить саженцы или товар</button>
   <button type="button" class="btn btn-outline" id="headerAppBtn">📲 Приложение</button>
 </div>
@@ -127,8 +131,11 @@ footer a{color:#f5edda;text-decoration:underline}
 <section class="hero-banner">
   <div class="hero-banner-wrap">
     <img id="heroImg" class="hero-banner-img" src="IMG_20261221_203142.jpg?v=2" alt="Ярмарка растений России — Единый каталог питомников, теплиц и садовых центров России" onerror="this.onerror=null;this.src='images/rose-nursery.webp'">
+    <button type="button" class="hero-hotspot hs-find" id="bannerFindBtn" aria-label="Найти поставщика"></button>
+    <button type="button" class="hero-hotspot hs-add" data-open-form="Садовые центры" aria-label="Добавить компанию"></button>
+    <button type="button" class="hero-hotspot hs-app" id="bannerAppBtn" aria-label="Установить приложение"></button>
   </div>
-  <div class="hero-search-bar">
+  <div class="hero-search-bar" id="searchAnchor">
     <div class="search">
       <input id="q" placeholder="Поиск: розы, туя, яблоня, тюльпаны…">
       <select id="region"><option value="">Все регионы</option><option>Новосибирская область</option><option>Алтайский край</option><option>Краснодарский край</option><option>Московская область</option><option>Свердловская область</option><option>Ленинградская область</option><option>Республика Татарстан</option><option>Ростовская область</option></select>
@@ -252,11 +259,13 @@ if ("serviceWorker" in navigator) {
 let deferredPwaPrompt = null;
 const pwaBtn = document.getElementById("pwaInstallBtn");
 const headerAppBtn = document.getElementById("headerAppBtn");
+const bannerAppBtn = document.getElementById("bannerAppBtn");
 const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
 if (isStandalone) {
   if (pwaBtn) pwaBtn.style.display = "none";
   if (headerAppBtn) headerAppBtn.style.display = "none";
+  if (bannerAppBtn) bannerAppBtn.style.display = "none";
 }
 
 window.addEventListener("beforeinstallprompt", function(e) {
@@ -271,6 +280,7 @@ async function handleInstallClick() {
     deferredPwaPrompt = null;
     if (pwaBtn) pwaBtn.style.display = "none";
     if (headerAppBtn) headerAppBtn.style.display = "none";
+    if (bannerAppBtn) bannerAppBtn.style.display = "none";
     return;
   }
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -282,10 +292,22 @@ async function handleInstallClick() {
 
 if (pwaBtn) pwaBtn.addEventListener("click", handleInstallClick);
 if (headerAppBtn) headerAppBtn.addEventListener("click", handleInstallClick);
+if (bannerAppBtn) bannerAppBtn.addEventListener("click", handleInstallClick);
+
+const bannerFindBtn = document.getElementById("bannerFindBtn");
+if (bannerFindBtn) {
+  bannerFindBtn.addEventListener("click", function() {
+    const kindSel = document.getElementById("kind");
+    if (kindSel) kindSel.value = "company";
+    document.getElementById("searchAnchor").scrollIntoView({behavior: "smooth"});
+    setTimeout(function() { document.getElementById("q").focus(); }, 400);
+  });
+}
 
 window.addEventListener("appinstalled", function() {
   if (pwaBtn) pwaBtn.style.display = "none";
   if (headerAppBtn) headerAppBtn.style.display = "none";
+  if (bannerAppBtn) bannerAppBtn.style.display = "none";
 });
 
 const H = "https" + "://";
