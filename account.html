@@ -9,4 +9,467 @@
 *{box-sizing:border-box}
 body{margin:0;line-height:1.5}
 a{color:var(--green)}
-header{background:#fff;
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px;position:sticky;top:0;z-index:15}
+.nav{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;color:var(--green);font-size:19px;text-decoration:none}
+.wrap{max-width:1100px;margin:auto;padding:24px 18px 60px}
+.box{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;margin-bottom:20px;box-shadow:0 4px 18px rgba(27,56,38,.05)}
+h1,h2,h3{margin:0 0 10px;color:#17472a}
+.muted{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.full{grid-column:1/-1}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:#1b3826}
+.btn{border:0;border-radius:9px;background:var(--green);color:#fff;padding:10px 16px;font:700 14px inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--green2)}
+.btn-outline{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn-gold{background:#f5efdd;color:#17472a;border:1.5px solid #c5a45b}
+.btn-danger{background:#fff;color:#b42318;border:1.5px solid #f0b4ae}
+.btn:disabled{opacity:.6;cursor:wait}
+.status{margin-top:10px;font-size:14px;min-height:20px}
+.status.success{color:#176b37;font-weight:700}
+.status.error{color:#b42318;font-weight:700}
+.status.info{color:var(--muted)}
+.item{border:1px solid #e2eadf;border-radius:12px;padding:15px;margin-bottom:12px;background:#fafcfa;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.pill{display:inline-block;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700;background:#eef5f0;color:var(--green);margin:0 6px 6px 0}
+.pill.pending{background:#fff6df;color:#8a5a00}
+.pill.approved{background:#e7f6ec;color:#176b37}
+.pill.rejected{background:#fdecea;color:#b42318}
+.pill.top{background:#c5a45b;color:#173d24}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+.photo-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.photo-slot{border:1px dashed #b9cbb9;border-radius:8px;padding:7px;background:#fff;font-size:12px}
+.photo-slot input[type="file"]{padding:2px;border:0;font-size:11px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(16,38,24,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal-box{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 18px 48px rgba(0,0,0,.22)}
+@media(max-width:760px){.grid2,.formgrid,.photo-slots{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">🌿 Ярмарка растений — Личный кабинет</a>
+    <div class="actions">
+      <a class="btn btn-outline" href="index.html">← На главную</a>
+      <button id="logoutBtn" class="btn btn-danger hidden" type="button">Выйти</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="authView" class="grid2">
+    <div class="box">
+      <h2>Вход в кабинет</h2>
+      <p class="muted">Управляйте карточками питомника, саженцами и продвижением в ТОП.</p>
+      <form id="loginForm" class="formgrid">
+        <input class="full" name="email" type="email" placeholder="Ваш E-mail *" required>
+        <input class="full" name="password" type="password" placeholder="Пароль *" required>
+        <button class="btn full" type="submit">Войти</button>
+      </form>
+      <div id="loginStatus" class="status"></div>
+    </div>
+
+    <div class="box">
+      <h2>Регистрация участника</h2>
+      <p class="muted">Создайте аккаунт питомника, теплицы или частного продавца.</p>
+      <form id="signupForm" class="formgrid">
+        <input class="full" name="email" type="email" placeholder="E-mail (тот же, что в заявках) *" required>
+        <input class="full" name="password" type="password" placeholder="Придумайте пароль (от 6 символов) *" minlength="6" required>
+        <button class="btn btn-outline full" type="submit">Зарегистрироваться</button>
+      </form>
+      <div id="signupStatus" class="status"></div>
+    </div>
+  </div>
+
+  <div id="cabinetView" class="hidden">
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <h2 style="margin:0">Здравствуйте, <span id="userEmailLabel"></span></h2>
+        <div class="muted">Добавляйте компании и саженцы, редактируйте описания и поднимайте объявления в ТОП.</div>
+      </div>
+      <span id="adminBadge" class="pill top hidden">Режим администратора</span>
+    </div>
+
+    <div id="adminPanel" class="box hidden" style="border:2px solid #c5a45b;background:#fffef8">
+      <h2>Модерация заявок (администратор)</h2>
+      <p class="muted">Новые карточки с сайта и из личных кабинетов, ожидающие проверки.</p>
+      <div id="pendingList"><p class="muted">Загружаем заявки…</p></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <h2>Добавить компанию / питомник</h2>
+        <form id="cabCompanyForm" class="formgrid">
+          <input class="full" name="name" placeholder="Название питомника или компании *" required>
+          <select name="category" required>
+            <option value="">Категория *</option>
+            <option>Питомники</option>
+            <option>Теплицы</option>
+            <option>Садовые центры</option>
+            <option>Саженцы и рассада</option>
+            <option>Комнатные растения</option>
+            <option>Срезанные цветы</option>
+            <option>Семена и луковицы</option>
+          </select>
+          <select name="sale_type">
+            <option>Опт и розница</option>
+            <option>Опт</option>
+            <option>Розница</option>
+          </select>
+          <input name="region" placeholder="Регион и город *" required>
+          <input name="phone" type="tel" placeholder="Телефон *" required>
+          <input class="full" name="address" placeholder="Полный адрес *" required>
+          <input name="telegram" placeholder="Telegram (@имя или ссылка)">
+          <input name="website" placeholder="Сайт или соцсеть">
+          <div class="full">
+            <label class="muted" style="display:block;margin-bottom:4px">Фото карточки (JPG, PNG, WebP до 8 МБ):</label>
+            <input id="cabCompanyPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <textarea class="full" name="description" rows="3" placeholder="Ассортимент и описание *" required></textarea>
+          <button class="btn full" type="submit">Сохранить и отправить на проверку</button>
+        </form>
+        <div id="cabCompanyStatus" class="status"></div>
+      </div>
+
+      <div class="box">
+        <h2>Добавить саженцы или товар</h2>
+        <form id="cabProductForm" class="formgrid">
+          <input name="title" placeholder="Название товара / сорт *" required>
+          <select name="category" required>
+            <option value="">Категория *</option>
+            <option>Плодовые деревья</option>
+            <option>Ягодные кустарники</option>
+            <option>Саженцы</option>
+            <option>Рассада</option>
+            <option>Розы</option>
+            <option>Хвойные</option>
+            <option>Семена и луковицы</option>
+            <option>Комнатные растения</option>
+            <option>Срезанные цветы</option>
+            <option>Другое</option>
+          </select>
+          <select name="root_type">
+            <option value="">Корневая система (необяз.)</option>
+            <option value="ЗКС">ЗКС (закрытая, в контейнере)</option>
+            <option value="ОКС">ОКС (открытая корневая)</option>
+          </select>
+          <select name="seedling_age">
+            <option value="">Возраст саженца (необяз.)</option>
+            <option value="1-летка">1-летка</option>
+            <option value="2-летка">2-летка</option>
+            <option value="3-летка">3-летка</option>
+            <option value="Крупномер">Крупномер (4+ лет)</option>
+          </select>
+          <input name="price" placeholder="Цена (например, 450 ₽)">
+          <input name="region" placeholder="Регион и город *" required>
+          <input name="seller_name" placeholder="Питомник / продавец *" required>
+          <input name="phone" type="tel" placeholder="Телефон *" required>
+          <div class="full">
+            <label class="muted" style="display:block;margin-bottom:4px">Фотографии товара (до 3 штук):</label>
+            <div class="photo-slots">
+              <div class="photo-slot"><b>Фото 1</b><input id="cabProdPhoto1" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="photo-slot"><b>Фото 2</b><input id="cabProdPhoto2" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="photo-slot"><b>Фото 3</b><input id="cabProdPhoto3" type="file" accept="image/jpeg,image/png,image/webp"></div>
+            </div>
+          </div>
+          <textarea class="full" name="description" rows="3" placeholder="Описание, подвой, морозостойкость, наличие *" required></textarea>
+          <button class="btn full" type="submit">Добавить товар</button>
+        </form>
+        <div id="cabProductStatus" class="status"></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Мои компании и питомники</h2>
+      <div id="myCompanies"><p class="muted">Загружаем…</p></div>
+    </div>
+
+    <div class="box">
+      <h2>Мои саженцы и товары</h2>
+      <div id="myProducts"><p class="muted">Загружаем…</p></div>
+    </div>
+  </div>
+</main>
+
+<div id="promoModal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Продвижение карточки в ТОП</h3>
+      <button id="closePromoModal" class="btn btn-outline" type="button" style="padding:5px 10px">✕</button>
+    </div>
+    <p class="muted" id="promoItemTitle"></p>
+    <p style="font-size:14px">Карточка со статусом <strong>★ ТОП</strong> закрепляется в самом верху каталога и выделяется золотой рамкой.</p>
+    <div class="grid2" style="margin:12px 0">
+      <div style="border:1px solid #d5e2d5;border-radius:10px;padding:12px">
+        <strong>7 дней в ТОП — 100 ₽</strong>
+        <div class="muted">Недельное размещение</div>
+      </div>
+      <div style="border:2px solid #c5a45b;border-radius:10px;padding:12px;background:#fffef8">
+        <strong>30 дней в ТОП — 500 ₽</strong>
+        <div class="muted">Максимальный охват</div>
+      </div>
+    </div>
+    <p style="font-size:13px;background:#f4f7f1;padding:10px;border-radius:8px">
+      Реквизиты для оплаты: ИП Саркисян Армен Самвелович, ИНН 541008711060, р/с 40802810720000344725 в ООО «Банк Точка», БИК 044525104. После оплаты нажмите кнопку ниже — мы активируем ТОП в течение 24 часов.
+    </p>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn btn-gold" type="button" data-send-promo="7 дней (100 ₽)">Я оплатил 7 дней (100 ₽)</button>
+      <button class="btn" type="button" data-send-promo="30 дней (500 ₽)">Я оплатил 30 дней (500 ₽)</button>
+    </div>
+    <div id="promoStatus" class="status"></div>
+  </div>
+</div>
+
+<script>
+const H = "https" + "://";
+function loadScript(s) {
+  return new Promise(function(r, j) {
+    const e = document.createElement("script");
+    e.src = s;
+    e.onload = r;
+    e.onerror = j;
+    document.body.appendChild(e);
+  });
+}
+
+(async function initCabinet() {
+  try {
+    await loadScript(H + "cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js");
+  } catch (_) {
+    await loadScript(H + "unpkg" + ".com/@supabase/supabase-js@2/dist/umd/supabase.js");
+  }
+
+  const db = window.supabase.createClient(H + "oufgkfqmbdvotxjbsler.supabase" + ".co", "sb_publishable_O322WGjhK-x25fvZIGeAQg_jb8gUjhp");
+  const ADMIN_EMAIL = "rose111111@yandex.ru";
+  const PHOTO_BUCKET = "listing-photos";
+  let currentUser = null;
+  let promoTarget = null;
+
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
+      return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+    });
+  }
+  function showStatus(el, msg, type) {
+    el.textContent = msg;
+    el.className = "status " + (type || "info");
+  }
+  function statusBadge(st) {
+    if (st === "approved") return '<span class="pill approved">Опубликовано</span>';
+    if (st === "rejected") return '<span class="pill rejected">Отклонено</span>';
+    return '<span class="pill pending">На модерации</span>';
+  }
+  function isTop(item) {
+    return Boolean(item && item.promoted_until && new Date(item.promoted_until).getTime() > Date.now());
+  }
+
+  async function uploadPhoto(file, folder) {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      throw new Error("Поддерживаются только JPG, PNG или WebP до 8 МБ.");
+    }
+    const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = folder + "/" + Date.now() + "_" + Math.random().toString(36).slice(2, 8) + "_" + safe;
+    const up = await db.storage.from(PHOTO_BUCKET).upload(path, file, {upsert: false, contentType: file.type});
+    if (up.error) throw new Error(up.error.message);
+    return db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+
+  function emailNotify(subj, data) {
+    return fetch(H + "formsubmit" + ".co/ajax/" + encodeURIComponent(ADMIN_EMAIL), {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(Object.assign({}, data, {_subject: subj, _template: "table", _captcha: "false"}))
+    }).catch(function() {});
+  }
+
+  document.getElementById("loginForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const st = document.getElementById("loginStatus");
+    const fd = new FormData(e.currentTarget);
+    showStatus(st, "Выполняем вход…", "info");
+    const res = await db.auth.signInWithPassword({email: fd.get("email"), password: fd.get("password")});
+    if (res.error) return showStatus(st, "Ошибка входа: " + res.error.message, "error");
+    checkSession();
+  });
+
+  document.getElementById("signupForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const st = document.getElementById("signupStatus");
+    const fd = new FormData(e.currentTarget);
+    showStatus(st, "Создаём аккаунт…", "info");
+    const res = await db.auth.signUp({email: fd.get("email"), password: fd.get("password")});
+    if (res.error) return showStatus(st, "Ошибка регистрации: " + res.error.message, "error");
+    showStatus(st, "Аккаунт создан! Если требуется подтверждение почты — проверьте письмо или войдите в форме слева.", "success");
+    checkSession();
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async function() {
+    await db.auth.signOut();
+    checkSession();
+  });
+
+  async function checkSession() {
+    const res = await db.auth.getUser();
+    currentUser = res.data ? res.data.user : null;
+    const authView = document.getElementById("authView");
+    const cabView = document.getElementById("cabinetView");
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (!currentUser) {
+      authView.classList.remove("hidden");
+      cabView.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      return;
+    }
+    authView.classList.add("hidden");
+    cabView.classList.remove("hidden");
+    logoutBtn.classList.remove("hidden");
+    document.getElementById("userEmailLabel").textContent = currentUser.email;
+
+    const isAdmin = String(currentUser.email).toLowerCase() === ADMIN_EMAIL;
+    document.getElementById("adminBadge").classList.toggle("hidden", !isAdmin);
+    document.getElementById("adminPanel").classList.toggle("hidden", !isAdmin);
+
+    loadMyListings();
+    if (isAdmin) loadPendingModeration();
+  }
+
+  document.getElementById("cabCompanyForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const st = document.getElementById("cabCompanyStatus");
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.user_id = currentUser.id;
+    data.contact_email = currentUser.email;
+    data.status = "pending";
+    showStatus(st, "Сохраняем компанию…", "info");
+    try {
+      const f = document.getElementById("cabCompanyPhoto").files[0];
+      if (f) data.photo_url = await uploadPhoto(f, "user-companies");
+      const ins = await db.from("companies").insert([data]);
+      if (ins.error) throw ins.error;
+      emailNotify("Новая компания из ЛК: " + data.name, data);
+      form.reset();
+      showStatus(st, "Компания добавлена и отправлена на модерацию!", "success");
+      loadMyListings();
+      if (String(currentUser.email).toLowerCase() === ADMIN_EMAIL) loadPendingModeration();
+    } catch (err) {
+      showStatus(st, "Ошибка: " + err.message, "error");
+    }
+  });
+
+  document.getElementById("cabProductForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const st = document.getElementById("cabProductStatus");
+    const data = Object.fromEntries(new FormData(form).entries());
+    data.user_id = currentUser.id;
+    data.contact_email = currentUser.email;
+    data.status = "pending";
+    showStatus(st, "Сохраняем товар…", "info");
+    try {
+      const f1 = document.getElementById("cabProdPhoto1").files[0];
+      const f2 = document.getElementById("cabProdPhoto2").files[0];
+      const f3 = document.getElementById("cabProdPhoto3").files[0];
+      if (f1) data.photo_url = await uploadPhoto(f1, "user-products");
+      if (f2) data.photo_url_2 = await uploadPhoto(f2, "user-products");
+      if (f3) data.photo_url_3 = await uploadPhoto(f3, "user-products");
+      const ins = await db.from("products").insert([data]);
+      if (ins.error) throw ins.error;
+      emailNotify("Новый товар из ЛК: " + data.title, data);
+      form.reset();
+      showStatus(st, "Товар добавлен и отправлен на модерацию!", "success");
+      loadMyListings();
+      if (String(currentUser.email).toLowerCase() === ADMIN_EMAIL) loadPendingModeration();
+    } catch (err) {
+      showStatus(st, "Ошибка: " + err.message, "error");
+    }
+  });
+
+  async function loadMyListings() {
+    const cBox = document.getElementById("myCompanies");
+    const pBox = document.getElementById("myProducts");
+    const resC = await db.from("companies").select("*").or("user_id.eq." + currentUser.id + ",contact_email.eq." + currentUser.email).order("created_at", {ascending: false});
+    const resP = await db.from("products").select("*").or("user_id.eq." + currentUser.id + ",contact_email.eq." + currentUser.email).order("created_at", {ascending: false});
+
+    const comps = resC.data || [];
+    cBox.innerHTML = comps.length ? comps.map(function(c) {
+      return '<div class="item"><div>' + statusBadge(c.status) + (isTop(c) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(c.category) + '</span><h3>' + esc(c.name) + '</h3><div class="muted">📍 ' + esc(c.region) + ' · ' + esc(c.phone) + '</div></div><div class="actions"><button class="btn btn-gold" type="button" data-promo="companies|' + esc(c.id) + '|' + esc(c.name) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="companies|' + esc(c.id) + '">Удалить</button></div></div>';
+    }).join("") : '<p class="muted">У вас пока нет добавленных компаний.</p>';
+
+    const prods = resP.data || [];
+    pBox.innerHTML = prods.length ? prods.map(function(p) {
+      const meta = [p.root_type, p.seedling_age].filter(Boolean).map(function(m) { return '<span class="pill">' + esc(m) + '</span>'; }).join("");
+      return '<div class="item"><div>' + statusBadge(p.status) + (isTop(p) ? '<span class="pill top">★ В ТОПе</span>' : "") + '<span class="pill">' + esc(p.category) + '</span>' + meta + '<h3>' + esc(p.title) + '</h3><div class="muted">📍 ' + esc(p.region) + (p.price ? ' · ' + esc(p.price) : '') + '</div></div><div class="actions"><button class="btn btn-gold" type="button" data-promo="products|' + esc(p.id) + '|' + esc(p.title) + '">★ В ТОП</button><button class="btn btn-danger" type="button" data-del="products|' + esc(p.id) + '">Удалить</button></div></div>';
+    }).join("") : '<p class="muted">У вас пока нет добавленных товаров.</p>';
+  }
+
+  async function loadPendingModeration() {
+    const box = document.getElementById("pendingList");
+    const cRes = await db.from("companies").select("*").eq("status", "pending").order("created_at", {ascending: false});
+    const pRes = await db.from("products").select("*").eq("status", "pending").order("created_at", {ascending: false});
+    const list = [];
+    (cRes.data || []).forEach(function(i) { list.push(Object.assign({}, i, {_table: "companies", _label: i.name})); });
+    (pRes.data || []).forEach(function(i) { list.push(Object.assign({}, i, {_table: "products", _label: i.title})); });
+
+    box.innerHTML = list.length ? list.map(function(item) {
+      return '<div class="item"><div><span class="pill pending">' + (item._table === "companies" ? "Компания" : "Товар") + '</span><span class="pill">' + esc(item.category) + '</span><h3>' + esc(item._label) + '</h3><div class="muted">📍 ' + esc(item.region) + ' · 📞 ' + esc(item.phone) + ' · ✉ ' + esc(item.contact_email || "") + '</div><div style="font-size:13px;margin-top:6px">' + esc(item.description) + '</div></div><div class="actions"><button class="btn" type="button" data-mod="approve|' + item._table + '|' + esc(item.id) + '">✓ Одобрить</button><button class="btn btn-danger" type="button" data-mod="reject|' + item._table + '|' + esc(item.id) + '">✕ Отклонить</button></div></div>';
+    }).join("") : '<p class="muted">Новых заявок на проверку пока нет.</p>';
+  }
+
+  document.body.addEventListener("click", async function(e) {
+    const delBtn = e.target.closest("[data-del]");
+    if (delBtn) {
+      if (!confirm("Удалить эту карточку?")) return;
+      const parts = delBtn.getAttribute("data-del").split("|");
+      await db.from(parts[0]).delete().eq("id", parts[1]);
+      loadMyListings();
+      return;
+    }
+
+    const modBtn = e.target.closest("[data-mod]");
+    if (modBtn) {
+      const parts = modBtn.getAttribute("data-mod").split("|");
+      const newStatus = parts[0] === "approve" ? "approved" : "rejected";
+      await db.from(parts[1]).update({status: newStatus}).eq("id", parts[2]);
+      loadPendingModeration();
+      loadMyListings();
+      return;
+    }
+
+    const promoBtn = e.target.closest("[data-promo]");
+    if (promoBtn) {
+      const parts = promoBtn.getAttribute("data-promo").split("|");
+      promoTarget = {table: parts[0], id: parts[1], title: parts[2]};
+      document.getElementById("promoItemTitle").textContent = "Объявление: " + parts[2];
+      document.getElementById("promoStatus").textContent = "";
+      document.getElementById("promoModal").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("closePromoModal").addEventListener("click", function() {
+    document.getElementById("promoModal").classList.add("hidden");
+  });
+
+  document.querySelectorAll("[data-send-promo]").forEach(function(btn) {
+    btn.addEventListener("click", async function() {
+      if (!promoTarget) return;
+      const plan = btn.getAttribute("data-send-promo");
+      const st = document.getElementById("promoStatus");
+      showStatus(st, "Отправляем уведомление администратору…", "info");
+      await emailNotify("Заявка на ТОП: " + promoTarget.title, {
+        user_email: currentUser.email,
+        table: promoTarget.table,
+        id: promoTarget.id,
+        title: promoTarget.title,
+        tariff: plan
+      });
+      showStatus(st, "Уведомление отправлено! Статус ТОП будет включён после проверки платежа.", "success");
+    });
+  });
+
+  checkSession();
+})();
+</script>
+</body>
+</html>
